@@ -10701,7 +10701,7 @@ html.gp-android:not(.dark) #ui-controls {
                                         <div id="tts-speed-menu-lyrics" class="hidden absolute top-full left-0 right-0 mt-1 z-50 p-2 rounded-xl bg-slate-900/95 border border-slate-700 shadow-2xl backdrop-blur-xl">
                                             <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1 flex items-center justify-between">
                                                 <span>Tempo</span>
-                                                <button onclick="speechSynthesis.cancel(); ttsSetButtonState(document.getElementById('btn-speak-lyrics'), 'idle'); toggleTtsSpeedMenu('tts-speed-menu-lyrics', false);" class="text-rose-400 hover:text-rose-300 transition-colors font-sans">⏹ Stopp</button>
+                                                <button onclick="stopAllTtsPlayback(document.getElementById('btn-speak-lyrics')); toggleTtsSpeedMenu('tts-speed-menu-lyrics', false);" class="text-rose-400 hover:text-rose-300 transition-colors font-sans">⏹ Stopp</button>
                                             </div>
                                             <div class="mt-1.5 px-1 py-1 rounded-lg bg-blue-500/10 border border-blue-500/20 text-center">
                                                 <span class="text-[10px] font-bold text-blue-400 font-mono">⚡ Tempo: Auto (Echtzeit-Sync)</span>
@@ -10803,7 +10803,7 @@ html.gp-android:not(.dark) #ui-controls {
                                 <div id="tts-speed-menu-floating" class="hidden absolute bottom-12 right-2 z-50 p-2 rounded-xl bg-slate-900/95 border border-slate-700 shadow-2xl backdrop-blur-xl min-w-[170px]">
                                     <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1 flex items-center justify-between">
                                         <span>Tempo</span>
-                                        <button onclick="speechSynthesis.cancel(); ttsSetButtonState(document.getElementById('btn-speak-lyrics-visible'), 'idle'); toggleTtsSpeedMenu('tts-speed-menu-floating', false);" class="text-rose-400 hover:text-rose-300 transition-colors font-sans">⏹ Stopp</button>
+                                        <button onclick="stopAllTtsPlayback(document.getElementById('btn-speak-lyrics-visible')); toggleTtsSpeedMenu('tts-speed-menu-floating', false);" class="text-rose-400 hover:text-rose-300 transition-colors font-sans">⏹ Stopp</button>
                                     </div>
                                     <div class="mt-1.5 px-2 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-center">
                                         <span class="text-[10px] font-bold text-blue-400 font-mono">⚡ Tempo: Auto (Echtzeit-Sync)</span>
@@ -18437,13 +18437,25 @@ html.gp-android:not(.dark) #ui-controls {
                 speechSynthesis.speak(u);
             });
         }
+        window.stopAllTtsPlayback = function(btnEl) {
+            ttsSyncedPlaybackActive = false;
+            ttsQueueActive = false;
+            if (window.ReadAloudService) {
+                try { window.ReadAloudService.stop(); } catch (e) {}
+            }
+            if (typeof speechSynthesis !== 'undefined') {
+                try { speechSynthesis.cancel(); } catch (e) {}
+            }
+            window._ttsUtterances = [];
+            if (window._ttsKeepAlive) {
+                clearInterval(window._ttsKeepAlive);
+                window._ttsKeepAlive = null;
+            }
+            ttsSetButtonState(btnEl || document.getElementById('btn-speak-lyrics-visible'), 'idle');
+        };
         window.speakLyrics = function(btnEl) {
-            if (ttsSyncedPlaybackActive || ttsQueueActive) {
-                ttsSyncedPlaybackActive = false;
-                ttsQueueActive = false;
-                if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
-                if (window._ttsKeepAlive) { clearInterval(window._ttsKeepAlive); window._ttsKeepAlive = null; }
-                ttsSetButtonState(btnEl, 'idle');
+            if (ttsSyncedPlaybackActive || ttsQueueActive || (window.ReadAloudService && window.ReadAloudService.isPlaying())) {
+                window.stopAllTtsPlayback(btnEl);
                 return;
             }
             if (typeof speechSynthesis !== 'undefined') {
