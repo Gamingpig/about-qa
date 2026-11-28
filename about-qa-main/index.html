@@ -18443,30 +18443,32 @@ html.gp-android:not(.dark) #ui-controls {
             const voice = ttsPickVoice(lyricsLang);
             ttsSetButtonState(btnEl, 'speaking');
             ttsSyncedPlaybackActive = true;
-            const referenceMs = (typeof currentMs === 'number' && trackIsPlaying) ? (currentMs + liveSyncOffset) : lines[0].timeMs;
-            let startIndex = lines.findIndex(l => l.timeMs >= referenceMs);
-            if (startIndex === -1) startIndex = 0;
-            const items = [];
-            for (let i = startIndex; i < lines.length; i++) {
-                const line = lines[i];
-                if (!line.tokens || line.tokens.length === 0) continue;
-                const hasWordTiming = line.tokens.some(t => typeof t.timeMs === 'number');
-                if (!hasWordTiming) {
-                    const lineText = line.tokens.map(t => t.cleanText || t.text).join(' ').trim();
-                    if (!lineText || lineText === '♪') continue;
-                    items.push({ text: lineText, timeMs: line.timeMs, lineIdx: i });
-                } else {
-                    for (const group of groupTokensForSpeech(line.tokens)) {
-                        const groupText = group.map(t => t.cleanText || t.text).join(' ').trim();
-                        if (!groupText) continue;
-                        const firstTokenTime = group.find(t => typeof t.timeMs === 'number')?.timeMs ?? line.timeMs;
-                        items.push({ text: groupText, timeMs: firstTokenTime, lineIdx: i });
+            try {
+                const referenceMs = (typeof currentMs === 'number' && trackIsPlaying) ? (currentMs + liveSyncOffset) : lines[0].timeMs;
+                let startIndex = lines.findIndex(l => l.timeMs >= referenceMs);
+                if (startIndex === -1) startIndex = 0;
+                const items = [];
+                for (let i = startIndex; i < lines.length; i++) {
+                    const line = lines[i];
+                    if (!line.tokens || line.tokens.length === 0) continue;
+                    const hasWordTiming = line.tokens.some(t => typeof t.timeMs === 'number');
+                    if (!hasWordTiming) {
+                        const lineText = line.tokens.map(t => t.cleanText || t.text).join(' ').trim();
+                        if (!lineText || lineText === '♪') continue;
+                        items.push({ text: lineText, timeMs: line.timeMs, lineIdx: i });
+                    } else {
+                        for (const group of groupTokensForSpeech(line.tokens)) {
+                            const groupText = group.map(t => t.cleanText || t.text).join(' ').trim();
+                            if (!groupText) continue;
+                            const firstTokenTime = group.find(t => typeof t.timeMs === 'number')?.timeMs ?? line.timeMs;
+                            items.push({ text: groupText, timeMs: firstTokenTime, lineIdx: i });
+                        }
                     }
                 }
-            }
-            let cursor = 0;
-            for (let i = 0; i < items.length; i++) {
-                if (!ttsSyncedPlaybackActive) break;
+                let cursor = 0;
+                for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
+                    if (!item || !ttsSyncedPlaybackActive) break;
                 while (!trackIsPlaying && ttsSyncedPlaybackActive) {
                     if (typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking && !speechSynthesis.paused) {
                         speechSynthesis.pause();
@@ -18517,8 +18519,10 @@ html.gp-android:not(.dark) #ui-controls {
                 await speakUtteranceAndWait(item.text, voice, finalRate, lyricsLang);
                 cursor = (performance.now() - itemStart);
             }
-            ttsSyncedPlaybackActive = false;
-            ttsSetButtonState(btnEl, 'idle');
+            } finally {
+                ttsSyncedPlaybackActive = false;
+                ttsSetButtonState(btnEl, 'idle');
+            }
         }
         // Liest die Release-Notes vor.
         window.speakChangelog = function() {
