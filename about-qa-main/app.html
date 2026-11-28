@@ -18185,25 +18185,66 @@ html.gp-android:not(.dark) #ui-controls {
                 }
             });
         }
-        function ttsPickVoice(targetLang) {
+        function detectArtistGender(artistStr) {
+            if (!artistStr) return null;
+            const primary = String(artistStr).toLowerCase()
+                .split(/\s*(?:,|&|\/|feat\.?|ft\.?|with|\+)\s*/i)[0]
+                .replace(/[^\w\säöüß]/gi, ' ')
+                .trim();
+            if (!primary) return null;
+            const tokens = primary.split(/\s+/).filter(Boolean);
+            const first = tokens[0] || '';
+            const femaleSet = new Set([
+                'taylor', 'billie', 'ariana', 'dua', 'olivia', 'sabrina', 'adele', 'shakira', 'beyonce', 'rihanna',
+                'katy', 'selena', 'miley', 'madonna', 'avril', 'nina', 'lea', 'ayla', 'shirin', 'loredana', 'sarah',
+                'lena', 'helene', 'anna', 'emma', 'sophia', 'mia', 'luna', 'chloe', 'ellie', 'ava', 'sia', 'lorde',
+                'doja', 'sza', 'kehlani', 'gracie', 'tate', 'charli', 'camila', 'halsey', 'pink', 'britney',
+                'christina', 'celine', 'whitney', 'mariah', 'alicia', 'kesha', 'lizzo', 'cardi', 'nicki', 'karol',
+                'rosalia', 'indila', 'zaz', 'louane', 'vanessa', 'julia', 'laura', 'lisa', 'marie', 'claire', 'jennifer'
+            ]);
+            const maleSet = new Set([
+                'ed', 'justin', 'shawn', 'bruno', 'drake', 'weeknd', 'eminem', 'post', 'travis', 'kanye', 'kendrick',
+                'harry', 'liam', 'louis', 'niall', 'zayn', 'charlie', 'lewis', 'calvin', 'david', 'martin', 'alan',
+                'avicii', 'tiesto', 'marcus', 'lukas', 'jonas', 'tim', 'ben', 'max', 'felix', 'mark', 'nico', 'kontra',
+                'apache', 'cro', 'bonez', 'raf', 'bausa', 'luciano', 'pashanim', 'sido', 'bushido', 'capital', 'samra',
+                'bad', 'maluma', 'pitbull', 'usher', 'chris', 'john', 'michael', 'elton', 'freddie', 'elvis', 'frank',
+                'paul', 'robin', 'peter', 'jan', 'tobias', 'vincent', 'leon', 'luca', 'noah', 'finn', 'elias', 'alex'
+            ]);
+            if (femaleSet.has(primary) || femaleSet.has(first) || /\b(lady|miss|queen|princess|girl)\b/i.test(primary)) return 'female';
+            if (maleSet.has(primary) || maleSet.has(first) || /\b(mr|king|prince|boy|dj|lil)\b/i.test(primary)) return 'male';
+            return null;
+        }
+        function ttsPickVoice(targetLang, preferredGender = 'male') {
             const l = targetLang || currentLang || 'de';
             const voices = getVoicesForLang(l);
             if (voices.length === 0) {
-                // Fallback auf beliebige Stimmen
                 const allVoices = (typeof speechSynthesis !== 'undefined') ? speechSynthesis.getVoices() : [];
                 return allVoices[0] || null;
             }
             const saved = getTtsVoiceId(l);
-            return (saved && voices.find(v => v.name === saved)) || voices[0];
+            if (saved && preferredGender === 'male') {
+                const savedVoice = voices.find(v => v.name === saved);
+                if (savedVoice) return savedVoice;
+            }
+            const maleRe = /\b(stefan|markus|conrad|killian|florian|daniel|ryan|guy|george|david|alex|christopher|eric|andrew|brian|steffan|thomas|oliver|hans|lukas|paul|ben|male|mann|masculine)\b/i;
+            const femaleRe = /\b(katja|amala|hedda|seraphina|elke|claire|anna|petra|marlene|vicki|zira|samantha|jenny|aria|ava|emma|sonia|libby|female|frau|feminine)\b/i;
+            const genderRe = preferredGender === 'female' ? femaleRe : maleRe;
+            const match = voices.find(v => genderRe.test(v.name || ''));
+            if (match) return match;
+            if (preferredGender === 'male') {
+                const nonFemale = voices.find(v => !femaleRe.test(v.name || ''));
+                if (nonFemale) return nonFemale;
+            }
+            return voices[0];
         }
         function ttsPreparePhonetics(str) {
             if (!str) return '';
-            // Wandelt "Gamingpig" (egal in welcher Schreibweise, auch mit Bindestrich, Genitiv etc.)
-            // für die Sprachausgabe zuverlässig in "Gaming Pigg" um, damit die Engine nicht "Gamingpich" spricht.
+            // Wandelt "Gamingpig" für die Sprachausgabe zuverlässig in "Gaming Pick" um,
+            // damit die deutsche TTS weder "gemingpich" noch "G-G" liest.
             return str
-                .replace(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi, (email) => email.replace(/gamingpig/gi, 'gaming-pigg'))
-                .replace(/gaming[\s\-_]*pigs?\b/gi, 'Gaming Pigg')
-                .replace(/gaming[\s\-_]*pig/gi, 'Gaming Pigg');
+                .replace(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi, (email) => email.replace(/gamingpig/gi, 'gaming-pick'))
+                .replace(/gaming[\s\-_]*pigs?\b/gi, 'Gaming Pick')
+                .replace(/gaming[\s\-_]*pig/gi, 'Gaming Pick');
         }
         function splitIntoSpeechChunks(text, maxLen = 180) {
             const sentences = text.split(/(?<=[.!?])\s+/);
@@ -18438,9 +18479,11 @@ html.gp-android:not(.dark) #ui-controls {
             return groups;
         }
         async function speakLyricsSynced(lines, btnEl) {
-            // Songtext-Sprache automatisch erkennen & passende Stimme wählen
+            // Songtext-Sprache & Geschlecht anhand des Sängers erkennen
             const lyricsLang = detectLyricsLanguage(lines);
-            const voice = ttsPickVoice(lyricsLang);
+            const artistStr = (typeof currentRawArtist !== 'undefined' && currentRawArtist) || document.getElementById('track-artist-text')?.innerText || '';
+            const singerGender = detectArtistGender(artistStr) || 'male';
+            const voice = ttsPickVoice(lyricsLang, singerGender);
             ttsSetButtonState(btnEl, 'speaking');
             ttsSyncedPlaybackActive = true;
             try {

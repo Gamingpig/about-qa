@@ -95,24 +95,32 @@
             return this.BCP47_MAP[key] || 'de-DE';
         }
 
-        getBestVoice(bcp47Locale) {
+        getBestVoice(bcp47Locale, preferredGender = 'male') {
             if (!this.voices || this.voices.length === 0) {
                 this.loadVoices();
             }
             const targetLocale = (bcp47Locale || 'de-DE').toLowerCase();
             const langPrefix = targetLocale.split('-')[0];
+            const maleRe = /\b(stefan|markus|conrad|killian|florian|daniel|ryan|guy|george|david|alex|christopher|eric|andrew|brian|steffan|thomas|oliver|hans|lukas|paul|ben|male|mann|masculine)\b/i;
+            const femaleRe = /\b(katja|amala|hedda|seraphina|elke|claire|anna|petra|marlene|vicki|zira|samantha|jenny|aria|ava|emma|sonia|libby|female|frau|feminine)\b/i;
+            const genderRe = preferredGender === 'female' ? femaleRe : maleRe;
 
-            let matched = this.voices.find(v => v.lang && v.lang.toLowerCase().replace('_', '-') === targetLocale);
-            if (matched) return matched;
+            const exactPool = this.voices.filter(v => v.lang && v.lang.toLowerCase().replace('_', '-') === targetLocale);
+            const prefixPool = this.voices.filter(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix));
+            const pool = exactPool.length ? exactPool : prefixPool;
 
-            matched = this.voices.find(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix) && (v.localService || v.default));
-            if (matched) return matched;
+            if (pool.length) {
+                const genderMatch = pool.find(v => genderRe.test(v.name || ''));
+                if (genderMatch) return genderMatch;
+                if (preferredGender === 'male') {
+                    const nonFemale = pool.find(v => !femaleRe.test(v.name || ''));
+                    if (nonFemale) return nonFemale;
+                }
+                return pool.find(v => v.localService || v.default) || pool[0];
+            }
 
-            matched = this.voices.find(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix));
-            if (matched) return matched;
-
-            matched = this.voices.find(v => v.default);
-            return matched || this.voices[0] || null;
+            const def = this.voices.find(v => v.default);
+            return def || this.voices[0] || null;
         }
 
         cleanText(input) {
@@ -133,9 +141,9 @@
 
             return text
                 .replace(/\s+/g, ' ')
-                .replace(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi, (email) => email.replace(/gamingpig/gi, 'gaming-pigg'))
-                .replace(/gaming[\s\-_]*pigs?\b/gi, 'Gaming Pigg')
-                .replace(/gaming[\s\-_]*pig/gi, 'Gaming Pigg')
+                .replace(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi, (email) => email.replace(/gamingpig/gi, 'gaming-pick'))
+                .replace(/gaming[\s\-_]*pigs?\b/gi, 'Gaming Pick')
+                .replace(/gaming[\s\-_]*pig/gi, 'Gaming Pick')
                 .trim();
         }
 
