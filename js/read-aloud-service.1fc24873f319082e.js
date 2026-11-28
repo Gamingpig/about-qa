@@ -147,15 +147,24 @@
                 .trim();
         }
 
-        splitIntoChunks(text, maxLen = 180) {
+        splitIntoChunks(text, maxLen = 280) {
             if (!text) return [];
             const sentences = text.match(/[^.!?\n]+[.!?\n]*/g) || [text];
             const chunks = [];
+            let buffer = '';
             for (const sentence of sentences) {
                 const trimmed = sentence.trim();
                 if (!trimmed) continue;
+                if (buffer && (buffer.length + 1 + trimmed.length) <= maxLen) {
+                    buffer += ' ' + trimmed;
+                    continue;
+                }
+                if (buffer) {
+                    chunks.push(buffer);
+                    buffer = '';
+                }
                 if (trimmed.length <= maxLen) {
-                    chunks.push(trimmed);
+                    buffer = trimmed;
                     continue;
                 }
                 let rest = trimmed;
@@ -166,8 +175,9 @@
                     if (part) chunks.push(part);
                     rest = rest.slice(cut).trim();
                 }
-                if (rest) chunks.push(rest);
+                if (rest) buffer = rest;
             }
+            if (buffer) chunks.push(buffer);
             return chunks;
         }
 
