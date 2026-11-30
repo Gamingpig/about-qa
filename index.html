@@ -9850,6 +9850,272 @@ html.gp-android:not(.dark) #ui-controls {
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen selection:bg-blue-500/30 overflow-x-hidden">
     <!-- ========================================================= -->
+    <!-- 🚀 FIRST-VISIT UPDATE INSTALLER & DEVICE CALIBRATION (QA) -->
+    <!-- ========================================================= -->
+    <style>
+      #gp-upd-overlay { position: fixed; inset: 0; z-index: 999998; background: radial-gradient(circle at top center, #0f172a 0%, #030712 72%); color: #f8fafc; display: none; align-items: center; justify-content: center; padding: 20px; font-family: system-ui, -apple-system, sans-serif; }
+      #gp-upd-overlay.active { display: flex; }
+      .gp-upd-card { width: 100%; max-width: 450px; background: rgba(15,23,42,0.85); backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px); border: 1px solid rgba(255,255,255,0.14); border-radius: 28px; padding: 30px 24px; text-align: center; box-shadow: 0 28px 80px rgba(0,0,0,0.7); }
+      .gp-upd-stage { width: 110px; height: 90px; margin: 0 auto 16px; position: relative; display: flex; align-items: center; justify-content: center; }
+      .gp-upd-logo { width: 72px; height: 72px; border-radius: 20px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.4); display: flex; align-items: center; justify-content: center; }
+      .gp-upd-logo img { width: 48px; height: 48px; border-radius: 12px; }
+      .gp-upd-gear { position: absolute; border-radius: 50%; background: #0f172a; border: 1px solid rgba(251,191,36,0.55); display: flex; align-items: center; justify-content: center; }
+      .gp-upd-g1 { width: 30px; height: 30px; bottom: 2px; right: 10px; font-size: 16px; animation: gpSpinCW 4.5s linear infinite; }
+      .gp-upd-g2 { width: 24px; height: 24px; top: 2px; left: 10px; font-size: 12px; border-color: rgba(56,189,248,0.55); animation: gpSpinCCW 3.5s linear infinite; }
+      @keyframes gpSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes gpSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+      .gp-upd-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: #7dd3fc; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
+      .gp-upd-btn { width: 100%; padding: 13px 18px; border-radius: 14px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; color: #fff; background: linear-gradient(135deg, #0284c7, #4f46e5); margin-top: 14px; }
+      .gp-upd-bar-bg { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin: 14px 0 8px; }
+      .gp-upd-bar-fill { width: 0%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399); transition: width 0.5s ease; }
+      .gp-upd-scan { text-align: left; background: rgba(2,6,23,0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 11px; font-size: 11.5px; color: #94a3b8; font-family: monospace; line-height: 1.55; margin-top: 10px; }
+      #gp-boot-screen { position: fixed; inset: 0; z-index: 1000000; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+      #gp-boot-screen.active { display: flex; }
+      .gp-boot-logo { width: 90px; height: 90px; border-radius: 26px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.45); display: flex; align-items: center; justify-content: center; margin-bottom: 24px; box-shadow: 0 0 42px rgba(56,189,248,0.35); }
+      .gp-boot-logo img { width: 58px; height: 58px; border-radius: 16px; }
+      .gp-boot-track { width: min(220px, 70vw); height: 5px; border-radius: 999px; background: rgba(255,255,255,0.15); overflow: hidden; margin-bottom: 12px; }
+      .gp-boot-fill { width: 0%; height: 100%; border-radius: 999px; background: #fff; transition: width 2s cubic-bezier(0.22,1,0.36,1); }
+    </style>
+    <div id="gp-upd-overlay">
+      <div class="gp-upd-card" id="gp-upd-step1">
+        <div class="gp-upd-stage">
+          <div class="gp-upd-gear gp-upd-g2">⚙️</div>
+          <div class="gp-upd-logo"><img src="icon-192.png" alt="Gamingpig"></div>
+          <div class="gp-upd-gear gp-upd-g1">⚙️</div>
+        </div>
+        <div class="gp-upd-pill" id="gp-upd-top-pill">Update verfügbar · v24.245.105</div>
+        <h2 id="gp-upd-top-title" style="font-size:22px;font-weight:800;margin-bottom:8px;">Neues Update bereit</h2>
+        <p id="gp-upd-top-msg" style="font-size:14px;color:#cbd5e1;line-height:1.55;">Die Wartungsarbeiten sind abgeschlossen. Tippe auf den Button, um dein Gerät zu prüfen und das Update anzuwenden.</p>
+        <button type="button" class="gp-upd-btn" id="gp-upd-start-btn">⬇️ Update jetzt installieren &amp; optimieren</button>
+      </div>
+      <div class="gp-upd-card" id="gp-upd-step2" style="display:none;">
+        <div class="gp-upd-stage">
+          <div class="gp-upd-gear gp-upd-g2">⚙️</div>
+          <div class="gp-upd-logo"><img src="icon-192.png" alt="Gamingpig"></div>
+          <div class="gp-upd-gear gp-upd-g1">⚙️</div>
+        </div>
+        <div class="gp-upd-pill" id="gp-upd-badge">Vorbereitung</div>
+        <h2 id="gp-upd-title" style="font-size:21px;font-weight:800;margin-bottom:8px;">Update wird vorbereitet</h2>
+        <p id="gp-upd-msg" style="font-size:13.5px;color:#cbd5e1;line-height:1.55;min-height:42px;">Wir bereiten gerade alles für dich vor. Bitte hab noch einen Augenblick Geduld…</p>
+        <div id="gp-upd-delay" style="display:none;font-size:12px;color:#fcd34d;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.32);border-radius:10px;padding:8px 10px;margin-top:8px;">⏳ Es dauert etwas länger als erwartet. Bitte hab weiterhin Geduld.</div>
+        <div class="gp-upd-bar-bg"><div class="gp-upd-bar-fill" id="gp-upd-fill"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;font-family:monospace;"><span id="gp-upd-step">Initialisiere…</span><span id="gp-upd-pct">0%</span></div>
+        <div class="gp-upd-scan" id="gp-upd-scan">Starte System- &amp; Hardware-Analyse…</div>
+      </div>
+    </div>
+    <div id="gp-boot-screen">
+      <div class="gp-boot-logo"><img src="icon-192.png" alt="Gamingpig"></div>
+      <div class="gp-boot-track"><div class="gp-boot-fill" id="gp-boot-fill"></div></div>
+      <div id="gp-boot-txt" style="font-size:13px;color:#94a3b8;">App wird neu gestartet…</div>
+    </div>
+    <script>
+      (function initLiveUpdateInstaller() {
+        var UPDATE_PACKAGES = [
+          {
+            id: '24_245_104',
+            version: 'v24.245.104',
+            key: 'gp_live_update_seen_24_245_104',
+            title: 'Großes Live-Release',
+            desc: 'Hardware-Gerätescan, Spotify Canvas, Multi-Provider Lyrics, StandBy & Android Widget v2.2.4',
+            durationMs: 56000,
+            slowDurationMs: 76000
+          },
+          {
+            id: '24_245_105',
+            version: 'v24.245.105',
+            key: 'gp_live_update_seen_24_245_105',
+            title: 'Release Notes & Audio-Feinschliff',
+            desc: 'Kompakt/Detailliert-Ansicht, TTS-Aussprache, sofortiger Stopp & Canvas-in-Lyrics-Fix',
+            durationMs: 42000,
+            slowDurationMs: 56000
+          }
+        ];
+
+        function scanDevice() {
+          var cores = navigator.hardwareConcurrency || 4;
+          var ram = navigator.deviceMemory || null;
+          var net = (navigator.connection && navigator.connection.effectiveType) ? navigator.connection.effectiveType : '4g/WLAN';
+          var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var t0 = performance.now(), acc = 0;
+          for (var i = 0; i < 600000; i++) acc += Math.sqrt(i);
+          var benchMs = Math.round(performance.now() - t0);
+          var profile = 'high', anim = 'smooth', lg = 'true', canvas = 'true', label = 'High-Performance (Liquid Glass + Canvas)';
+          if (reduced || cores <= 2 || (ram !== null && ram <= 2) || net === '2g' || net === 'slow-2g') {
+            profile = 'eco'; anim = 'minimal'; lg = 'false'; canvas = 'false'; label = 'Eco-Optimiert (Ressourcenschonend)';
+          } else if (cores <= 4 || net === '3g' || benchMs > 28) {
+            profile = 'balanced'; anim = 'smooth'; lg = 'true'; canvas = 'false'; label = 'Balanced Mobile (Flüssig + Datensparend)';
+          }
+          try {
+            localStorage.setItem('gp_perf_profile', profile);
+            localStorage.setItem('app_animation_style', anim);
+            localStorage.setItem('gp_liquid_glass_enabled', lg);
+            localStorage.setItem('gp_canvas_auto_play', canvas);
+            localStorage.setItem('gp_device_scan_ts', String(Date.now()));
+            document.documentElement.setAttribute('data-animation-style', anim);
+          } catch (e) {}
+          return { cores: cores, ram: ram ? ram + ' GB' : 'k.A.', net: net, benchMs: benchMs, label: label, isSlow: profile !== 'high' };
+        }
+
+        function startInstallerForPackages(pending, persistSeen) {
+          if (!pending || !pending.length) return;
+          var ov = document.getElementById('gp-upd-overlay');
+          if (!ov) return;
+          var step1 = document.getElementById('gp-upd-step1');
+          var step2 = document.getElementById('gp-upd-step2');
+          var delayEl = document.getElementById('gp-upd-delay');
+          if (step1) step1.style.display = 'block';
+          if (step2) step2.style.display = 'none';
+          if (delayEl) delayEl.style.display = 'none';
+
+          var topPill = document.getElementById('gp-upd-top-pill');
+          var topTitle = document.getElementById('gp-upd-top-title');
+          var topMsg = document.getElementById('gp-upd-top-msg');
+          if (pending.length > 1) {
+            var verList = pending.map(function (p) { return p.version; }).join(' + ');
+            if (topPill) topPill.textContent = 'Kombi-Update · ' + verList;
+            if (topTitle) topTitle.textContent = pending.length + ' Updates bereit';
+            if (topMsg) topMsg.textContent = 'Du hast ' + pending.length + ' Updates noch nicht installiert (' + verList + '). Alle Pakete werden jetzt nacheinander installiert — die Installation dauert daher entsprechend länger.';
+          } else {
+            var only = pending[0];
+            if (topPill) topPill.textContent = 'Update verfügbar · ' + only.version;
+            if (topTitle) topTitle.textContent = 'Neues Update bereit';
+            if (topMsg) topMsg.textContent = 'Das neue Update ' + only.version + ' (' + only.title + ') ist bereit. Tippe auf den Button, um dein Gerät zu prüfen und das Update anzuwenden.';
+          }
+
+          ov.classList.add('active');
+          document.documentElement.classList.add('overflow-hidden');
+
+          var startBtn = document.getElementById('gp-upd-start-btn');
+          var freshBtn = startBtn.cloneNode(true);
+          startBtn.parentNode.replaceChild(freshBtn, startBtn);
+          freshBtn.addEventListener('click', function () {
+            if (step1) step1.style.display = 'none';
+            if (step2) step2.style.display = 'block';
+            var dev = scanDevice();
+            var pkgDurations = pending.map(function (p) { return dev.isSlow ? p.slowDurationMs : p.durationMs; });
+            var pkgTotalMs = pkgDurations.reduce(function (a, b) { return a + b; }, 0);
+            var scanPhaseMs = 8000;
+            var totalMs = scanPhaseMs + pkgTotalMs;
+            var setP = function (p, s) {
+              document.getElementById('gp-upd-fill').style.width = Math.min(100, Math.round(p)) + '%';
+              document.getElementById('gp-upd-pct').textContent = Math.min(100, Math.round(p)) + '%';
+              document.getElementById('gp-upd-step').textContent = s;
+            };
+
+            setP(5, pending.length > 1 ? 'Vorbereitung (' + pending.length + ' Pakete)' : 'Vorbereitung');
+            setTimeout(function () {
+              document.getElementById('gp-upd-badge').textContent = 'Gerätescan';
+              document.getElementById('gp-upd-title').textContent = 'Gerät wird gescannt';
+              document.getElementById('gp-upd-msg').textContent = 'Hardware, Display und Verbindung werden geprüft, um die App perfekt anzupassen…';
+              document.getElementById('gp-upd-scan').innerHTML =
+                'CPU-Kerne: ' + dev.cores + ' | RAM: ' + dev.ram +
+                '<br>Netz: ' + dev.net + ' | Benchmark: ' + dev.benchMs + ' ms' +
+                '<br>Profil: ' + dev.label +
+                '<br>Pakete (' + pending.length + '): ' + pending.map(function (p) { return p.version; }).join(' → ');
+              setP(14, 'Hardware gescannt');
+            }, Math.round(scanPhaseMs * 0.45));
+
+            var cursorMs = scanPhaseMs;
+            pending.forEach(function (pkg, idx) {
+              var dur = pkgDurations[idx];
+              var startPct = 14 + (82 * ((cursorMs - scanPhaseMs) / pkgTotalMs));
+              var endPct = 14 + (82 * ((cursorMs - scanPhaseMs + dur) / pkgTotalMs));
+              var midPct = startPct + (endPct - startPct) * 0.55;
+              (function (pObj, iIdx, sMs, dMs, pStart, pMid) {
+                setTimeout(function () {
+                  document.getElementById('gp-upd-badge').textContent = 'Paket ' + (iIdx + 1) + ' / ' + pending.length;
+                  document.getElementById('gp-upd-title').textContent = pObj.version + ' wird installiert';
+                  document.getElementById('gp-upd-msg').textContent = pObj.title + ': ' + pObj.desc + '…';
+                  setP(pStart, 'Paket ' + (iIdx + 1) + '/' + pending.length + ' · ' + pObj.version);
+                }, sMs);
+                setTimeout(function () {
+                  setP(pMid, pObj.version + ' wird angewendet…');
+                }, sMs + Math.round(dMs * 0.55));
+              })(pkg, idx, cursorMs, dur, startPct, midPct);
+              cursorMs += dur;
+            });
+
+            if (pending.length > 1) {
+              setTimeout(function () {
+                if (delayEl) {
+                  delayEl.textContent = '⏳ Da ' + pending.length + ' Updates seit deinem letzten Besuch kombiniert installiert werden, dauert der Vorgang länger als üblich. Bitte hab noch etwas Geduld.';
+                  delayEl.style.display = 'block';
+                }
+              }, scanPhaseMs + Math.round(pkgTotalMs * 0.45));
+            } else {
+              setTimeout(function () {
+                if (delayEl) delayEl.style.display = 'block';
+              }, scanPhaseMs + Math.round(pkgTotalMs * 0.65));
+            }
+
+            setTimeout(function () {
+              document.getElementById('gp-upd-msg').textContent = (pending.length > 1 ? 'Alle ' + pending.length + ' Updates installiert! ' : 'Update installiert! ') + 'App wird neu gestartet…';
+              setP(100, 'Abgeschlossen');
+            }, Math.round(totalMs * 0.96));
+
+            setTimeout(function () {
+              ov.classList.remove('active');
+              var bs = document.getElementById('gp-boot-screen');
+              bs.classList.add('active');
+              var bootFill = document.getElementById('gp-boot-fill');
+              if (bootFill) bootFill.style.width = '0%';
+              setTimeout(function () {
+                document.getElementById('gp-boot-txt').textContent = 'Gamingpig wird gebootet…';
+                if (bootFill) bootFill.style.width = '100%';
+              }, 400);
+              setTimeout(function () {
+                if (persistSeen) {
+                  try {
+                    pending.forEach(function (p) { localStorage.setItem(p.key, '1'); });
+                  } catch (e) {}
+                }
+                bs.classList.remove('active');
+                document.documentElement.classList.remove('overflow-hidden');
+              }, 2600);
+            }, totalMs + 500);
+          });
+        }
+
+        window.GP_UPDATE_PACKAGES = UPDATE_PACKAGES;
+        window.launchLiveUpdateInstaller = function (mode) {
+          if (mode === 'all') {
+            startInstallerForPackages(UPDATE_PACKAGES.slice(), false);
+          } else if (mode === 'single') {
+            startInstallerForPackages([UPDATE_PACKAGES[UPDATE_PACKAGES.length - 1]], false);
+          } else {
+            var pList = UPDATE_PACKAGES.filter(function (p) {
+              try { return localStorage.getItem(p.key) !== '1'; } catch (e) { return false; }
+            });
+            startInstallerForPackages(pList, true);
+          }
+        };
+        window.resetLiveUpdateFlags = function () {
+          try {
+            UPDATE_PACKAGES.forEach(function (p) { localStorage.removeItem(p.key); });
+          } catch (e) {}
+        };
+
+        var testParam = null;
+        try { testParam = new URLSearchParams(window.location.search).get('test_update'); } catch (e) {}
+        if (testParam === 'all') {
+          startInstallerForPackages(UPDATE_PACKAGES.slice(), false);
+          return;
+        }
+        if (testParam === 'single') {
+          startInstallerForPackages([UPDATE_PACKAGES[UPDATE_PACKAGES.length - 1]], false);
+          return;
+        }
+
+        var pending = [];
+        try {
+          pending = UPDATE_PACKAGES.filter(function (p) { return localStorage.getItem(p.key) !== '1'; });
+        } catch (e) { return; }
+        if (pending.length > 0) {
+          startInstallerForPackages(pending, true);
+        }
+      })();
+    </script>
+    <!-- ========================================================= -->
     <!-- 🔒 QA TESTER PIN GATE (v24.222.7)                         -->
     <!-- ========================================================= -->
     <div id="qa-pin-gate-modal" class="fixed inset-0 z-[999999] bg-[#030612]/95 backdrop-blur-3xl flex items-center justify-center p-4 transition-all duration-300">
@@ -37205,12 +37471,29 @@ window.setLyricsStyle = function(style) {
 
 
 
-    <!-- 🧪 FIXED QA WATERMARK PILL (v24.245.89: Zero-GPU Calm Indicator) -->
-    <div id="qa-sticky-watermark" class="fixed bottom-20 left-4 sm:bottom-24 sm:left-8 z-[90] pointer-events-auto select-none">
-        <a href="checklist.html" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/95 border border-cyan-400/60 shadow-lg text-[10px] sm:text-[11px] font-mono font-bold text-cyan-300 hover:scale-105 active:scale-95 transition-transform">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.9)]"></span>
-            <span>🧪 QA-TESTUMGEBUNG v24.245.104</span>
-        </a>
+    <!-- 🧪 FIXED QA WATERMARK PILL + UPDATE TESTER (v24.245.105) -->
+    <div id="qa-sticky-watermark" class="fixed bottom-20 left-4 sm:bottom-24 sm:left-8 z-[90] pointer-events-auto select-none flex flex-col items-start gap-2">
+        <div id="qa-update-tester-menu" class="hidden w-64 p-3 rounded-2xl bg-slate-950/95 border border-cyan-400/50 shadow-2xl text-xs text-slate-200 flex-col gap-1.5 backdrop-blur-xl">
+            <div class="font-bold text-cyan-300 text-[11px] uppercase tracking-wider mb-1">🔄 Update-Bildschirm testen</div>
+            <button type="button" onclick="document.getElementById('qa-update-tester-menu').classList.add('hidden'); window.launchLiveUpdateInstaller('all')" class="w-full text-left px-2.5 py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/40 font-semibold text-white transition-colors cursor-pointer">
+                🚀 Alle Updates (ab v24.215.0)<br><span class="text-[10px] text-indigo-200 font-normal">2 Pakete · verlängerte Dauer (~98s)</span>
+            </button>
+            <button type="button" onclick="document.getElementById('qa-update-tester-menu').classList.add('hidden'); window.launchLiveUpdateInstaller('single')" class="w-full text-left px-2.5 py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/40 border border-cyan-400/30 font-semibold text-cyan-100 transition-colors cursor-pointer">
+                ⚡ Nur v24.245.105<br><span class="text-[10px] text-cyan-200 font-normal">1 Paket · normale Dauer (~42s)</span>
+            </button>
+            <button type="button" onclick="window.resetLiveUpdateFlags(); alert('Update-Flags zurückgesetzt! Beim nächsten Reload startet der Installer automatisch.');" class="w-full text-left px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-300 cursor-pointer">
+                🗑️ Update-Flags zurücksetzen
+            </button>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="checklist.html" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/95 border border-cyan-400/60 shadow-lg text-[10px] sm:text-[11px] font-mono font-bold text-cyan-300 hover:scale-105 active:scale-95 transition-transform">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.9)]"></span>
+                <span>🧪 QA-TESTUMGEBUNG v24.245.105</span>
+            </a>
+            <button type="button" onclick="var m=document.getElementById('qa-update-tester-menu'); m.classList.toggle('hidden'); m.classList.toggle('flex');" class="px-2.5 py-1.5 rounded-full bg-indigo-950/95 border border-indigo-400/60 shadow-lg text-[10px] sm:text-[11px] font-mono font-bold text-indigo-200 hover:scale-105 active:scale-95 transition-transform cursor-pointer">
+                🔄 Update-Test
+            </button>
+        </div>
     </div>
 
 <!-- Spotify Canvas & Music Video Cinema Modal: Ungequetschte Original-Ansicht mit Ambilight Glow -->
