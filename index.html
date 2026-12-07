@@ -17575,7 +17575,19 @@ html.gp-android:not(.dark) #ui-controls {
                     icon: `<svg viewBox="0 0 24 24" class="w-4 h-4 fill-current shrink-0"><path d="M1.17 14.53c0 .87.71 1.58 1.58 1.58.12 0 .23-.01.34-.04v-6.09c-.11-.03-.22-.04-.34-.04-.87 0-1.58.71-1.58 1.58v3.01zm2.37 1.47c.18.06.36.09.56.09.43 0 .81-.17 1.09-.45.05-.05.09-.1.13-.16v-6.95c-.04-.06-.08-.11-.13-.16-.28-.28-.66-.45-1.09-.45-.2 0-.38.03-.56.09v7.99zm2.37.09c.2-.01.39-.06.56-.14.36-.18.61-.53.65-.95v-7.98c-.04-.42-.29-.77-.65-.95-.17-.08-.36-.13-.56-.14v10.16zm2.38 0c.23 0 .44-.05.64-.13.37-.17.63-.52.68-.94V6.98c-.05-.42-.31-.77-.68-.94-.2-.08-.41-.13-.64-.13v10.18zm2.37 0c.23 0 .44-.05.64-.13.37-.17.63-.52.68-.94V6.2c-.05-.42-.31-.77-.68-.94-.2-.08-.41-.13-.64-.13v10.96zm2.37 0c.06 0 .12 0 .18-.01.44-.05.81-.31.99-.69.07-.15.11-.32.11-.5v-10.7c0-.18-.04-.35-.11-.5-.18-.38-.55-.64-.99-.69-.06-.01-.12-.01-.18-.01v13.1zm3.17-11.83c-.32 0-.62.06-.9.17v11.63c.28.11.58.17.9.17 1.54 0 2.79-1.25 2.79-2.79V6.96c0-1.54-1.25-2.79-2.79-2.79zm5.55 3.96c-.35 0-.68.08-.98.22v7.62c.3.14.63.22.98.22 1.54 0 2.79-1.25 2.79-2.79v-2.48c0-1.54-1.25-2.79-2.79-2.79z"/></svg>`
                 }
             };
-            for (let [key, url] of Object.entries(availableLinks)) {
+            const serviceOrderRank = (k) => {
+                const lk = k.toLowerCase();
+                if (lk.includes('spotify')) return 0;
+                if (lk.includes('apple')) return 1;
+                if (lk.includes('tidal')) return 2;
+                if (lk.includes('youtube') || lk.includes('yt')) return 3;
+                if (lk.includes('deezer')) return 4;
+                if (lk.includes('amazon')) return 5;
+                if (lk.includes('soundcloud')) return 6;
+                return 99;
+            };
+            const sortedLinks = Object.entries(availableLinks).sort((a, b) => serviceOrderRank(a[0]) - serviceOrderRank(b[0]));
+            for (let [key, url] of sortedLinks) {
                 if (!url || typeof url !== 'string') continue;
                 if (url.startsWith('spotify:')) {
                     const uriParts = url.split(':');
