@@ -8132,7 +8132,7 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
             100% { opacity: 0; transform: translateX(-50%) scale(1.6); }
         }
         #dynamic-island.di-expanded {
-            width: min(320px, 86vw); height: 62px; border-radius: 28px; padding: 6px 14px 8px 6px;
+            width: min(320px, 86vw); height: 66px; border-radius: 28px; padding: 6px 14px 6px 6px;
             animation: none;
         }
         #dynamic-island.di-expanded:active { transform: translateX(-50%) scale(0.97); }
@@ -8181,7 +8181,7 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
         #dynamic-island .di-eq span:nth-child(1) { animation-delay: -0.6s; }
         #dynamic-island .di-eq span:nth-child(2) { animation-delay: -0.3s; }
         #dynamic-island .di-eq span:nth-child(3) { animation-delay: -0.9s; }
-        #dynamic-island #di-progress-track { width: 100%; height: 2.5px; background: rgba(255,255,255,0.18); border-radius: 999px; margin-top: 7px; overflow: hidden; opacity: 0; flex-shrink: 0; transition: opacity 0.3s ease 0.3s; }
+        #dynamic-island #di-progress-track { width: 100%; height: 3px; background: rgba(255,255,255,0.18); border-radius: 999px; margin-top: 5px; overflow: hidden; opacity: 0; flex-shrink: 0; transition: opacity 0.3s ease 0.3s; }
         #dynamic-island.di-expanded #di-progress-track { opacity: 1; }
         #dynamic-island #di-progress-bar { height: 100%; width: 100%; transform: scaleX(0); transform-origin: left; background: #3b82f6; border-radius: 999px; transition: transform 0.3s linear; }
         /* NEW: Performance-Fix - animiert jetzt transform:scaleY() statt height. Height-
@@ -19694,6 +19694,7 @@ html.gp-android:not(.dark) #ui-controls {
             if (island && island.classList.contains('di-expanded')) {
                 island.classList.remove('di-expanded');
                 updateIslandRing();
+                if (typeof startProgressTracking === 'function') startProgressTracking();
             }
         }, { passive: true });
         function updateIslandRing() {
@@ -19737,11 +19738,17 @@ html.gp-android:not(.dark) #ui-controls {
             showIslandPersistent(title, artist, artUrl);
             clearTimeout(diHideTimeout);
             requestAnimationFrame(() => {
-                requestAnimationFrame(() => { island.classList.add('di-expanded'); updateIslandRing(); });
+                requestAnimationFrame(() => {
+                    island.classList.add('di-expanded');
+                    updateIslandRing();
+                    if (typeof tickProgressInterval === 'function') tickProgressInterval();
+                    if (typeof startProgressTracking === 'function') startProgressTracking();
+                });
             });
             diHideTimeout = setTimeout(() => {
                 island.classList.remove('di-expanded'); // fällt zurück auf die kleine Pille, bleibt sichtbar
                 updateIslandRing();
+                if (typeof startProgressTracking === 'function') startProgressTracking();
             }, 3800);
         }
         // Tap auf die (sichtbare) Insel: expandiert <-> kollabiert, öffnet NICHT mehr automatisch
@@ -19760,6 +19767,8 @@ html.gp-android:not(.dark) #ui-controls {
             clearTimeout(diHideTimeout);
             island.classList.toggle('di-expanded');
             updateIslandRing();
+            if (typeof tickProgressInterval === 'function') tickProgressInterval();
+            if (typeof startProgressTracking === 'function') startProgressTracking();
             if (typeof registerDynamicIslandEasterClick === 'function') {
                 registerDynamicIslandEasterClick();
             }
@@ -31170,9 +31179,10 @@ window.setLyricsStyle = function(style) {
                     }
                 }
             }
-            const isDynamicIslandVisible = !isDashboardOpen && (typeof standByActive === 'undefined' || !standByActive);
-            if (isDynamicIslandVisible && diProgressBarEl && totalMs > 0) {
-                const pct = Math.min(currentMs / totalMs, 1);
+            const diEl = document.getElementById('dynamic-island');
+            const isDynamicIslandVisible = !!(diEl && diEl.classList.contains('di-visible')) && (typeof standByActive === 'undefined' || !standByActive);
+            if (isDynamicIslandVisible && diProgressBarEl) {
+                const pct = totalMs > 0 ? Math.min(Math.max(currentMs / totalMs, 0), 1) : 0;
                 diProgressBarEl.style.transform = `scaleX(${pct})`;
             }
         }
@@ -32182,7 +32192,8 @@ window.setLyricsStyle = function(style) {
         window.animateLoop = animateLoop;
         window.syncLyricsUI = syncLyricsUI;
         function startProgressTracking() {
-            // PERF v24.245.89: Wenn Dashboard geschlossen & Lyrics zu & Standby inaktiv -> GAR NICHTS berechnen!
+            // PERF v24.245.89: Wenn Dashboard geschlossen & Lyrics zu & Standby inaktiv -> GAR NICHTS berechnen,
+            // AUSSER die Dynamic Island ist sichtbar & ausgeklappt (dann Timeline mit 500ms-Ticker weiterführen).
             if (!isDashboardOpen && (!mainMusicCard || !mainMusicCard.classList.contains('lyrics-open')) && (typeof standByActive === 'undefined' || !standByActive)) {
                 cancelLyricFrame();
                 isAnimating = false;
@@ -32191,6 +32202,14 @@ window.setLyricsStyle = function(style) {
                     progressTickerInterval = null;
                 }
                 if (typeof enforceSingleActiveVideo === 'function') enforceSingleActiveVideo('none');
+                const diEl = document.getElementById('dynamic-island');
+                const isDiExpanded = !!(diEl && diEl.classList.contains('di-visible') && diEl.classList.contains('di-expanded'));
+                if (isDiExpanded && trackIsPlaying) {
+                    progressTickerInterval = setInterval(() => {
+                        if (!trackIsPlaying) return;
+                        tickProgressInterval();
+                    }, 500);
+                }
                 return;
             }
 
