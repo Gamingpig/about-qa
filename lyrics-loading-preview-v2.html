@@ -535,6 +535,110 @@
       box-shadow: inset 0 1px 0 rgba(255,255,255, calc(var(--edge-alpha) * 0.5));
       animation: tsGlassPulse var(--shimmer-dur) ease-in-out infinite;
     }
+
+    /* ── GLASS 14: Apple Silk Refraction ── */
+    .glass-silk {
+      height: var(--line-h);
+      border-radius: var(--line-r);
+      background-color: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.85));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.3));
+      border-top-color: rgba(255, 255, 255, calc(var(--edge-alpha) * 0.95));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.45));
+      background-image: linear-gradient(100deg, transparent 10%, rgba(255,255,255, calc(var(--shine-alpha) * 0.7)) 50%, transparent 90%);
+      background-size: 260% 100%; background-repeat: no-repeat;
+      animation: silkSweep calc(var(--shimmer-dur) * 1.25) cubic-bezier(0.42, 0, 0.2, 1) infinite;
+      transform: translateZ(0);
+    }
+    @keyframes silkSweep {
+      0%   { background-position: 180% 0; opacity: 0.72; }
+      50%  { opacity: 1; }
+      100% { background-position: -180% 0; opacity: 0.72; }
+    }
+
+    /* ── GLASS 15: Liquid Glass Horizon (Wandernder Oberkanten-Glanz) ── */
+    .glass-horizon {
+      position: relative; overflow: hidden;
+      height: var(--line-h);
+      border-radius: var(--line-r);
+      background-color: rgba(255, 255, 255, var(--glass-alpha));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.32));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.35));
+      animation: horizonBreath calc(var(--shimmer-dur) * 1.4) ease-in-out infinite;
+    }
+    .glass-horizon::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255, calc(var(--edge-alpha) * 2.2)) 50%, transparent 100%);
+      background-size: 55% 100%; background-repeat: no-repeat;
+      animation: horizonGlint var(--shimmer-dur) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes horizonBreath { 0%,100% { opacity: 0.68; } 50% { opacity: 1; } }
+    @keyframes horizonGlint { 0% { background-position: -80% 0; } 100% { background-position: 180% 0; } }
+
+    /* ── GLASS 16: Soft Frosted Wave (Hypnotisches Minimal-Schweben) ── */
+    .glass-float {
+      height: var(--line-h);
+      border-radius: var(--line-r);
+      background-color: rgba(255, 255, 255, var(--glass-alpha));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.35));
+      border-top-color: rgba(255, 255, 255, var(--edge-alpha));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.5));
+      background-image: linear-gradient(105deg, transparent 25%, rgba(255,255,255, calc(var(--shine-alpha) * 0.85)) 50%, transparent 75%);
+      background-size: 220% 100%; background-repeat: no-repeat;
+      animation: gpLoadShimmer var(--shimmer-dur) cubic-bezier(0.4, 0, 0.2, 1) infinite, softFloat calc(var(--shimmer-dur) * 1.5) ease-in-out infinite;
+    }
+    @keyframes softFloat { 0%,100% { transform: translateY(1.5px); } 50% { transform: translateY(-1.5px); } }
+
+    /* ── GLASS 17: Pure Apple Music · Glass Minimal (1:1 Live-Veredelung) ── */
+    .glass-pure-minimal {
+      height: var(--line-h);
+      border-radius: var(--line-r);
+      background-color: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.95));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.34));
+      border-top-color: rgba(255, 255, 255, calc(var(--edge-alpha) * 1.05));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.5));
+      background-image: linear-gradient(105deg, rgba(255,255,255,0) 25%, rgba(255,255,255, calc(var(--shine-alpha) * 0.85)) 50%, rgba(255,255,255,0) 75%);
+      background-size: 200% 100%; background-repeat: no-repeat;
+      animation: gpLoadShimmer var(--shimmer-dur) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      transform: translateZ(0); contain: paint;
+    }
+
+    /* ── GLASS 18: Apple Sing · Whisper Words (Ruhiger Perlen-Schleier) ── */
+    .glass-whisper-word {
+      height: var(--line-h);
+      border-radius: calc(var(--line-r) - 2px);
+      background-color: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.9));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.32));
+      border-top-color: rgba(255, 255, 255, var(--edge-alpha));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.45));
+      background-image: linear-gradient(105deg, transparent 22%, rgba(255,255,255, calc(var(--shine-alpha) * 0.9)) 50%, transparent 78%);
+      background-size: 240% 100%; background-repeat: no-repeat;
+      animation: whisperGlow var(--shimmer-dur) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      transform: translateZ(0);
+    }
+    @keyframes whisperGlow {
+      0%, 100% { background-position: 170% 0; opacity: 0.65; }
+      50%      { background-position: -150% 0; opacity: 1; }
+    }
+
+    /* ── GLASS 19: Dual-Tone Glass Mist ── */
+    .glass-mist {
+      height: var(--line-h);
+      border-radius: var(--line-r);
+      background-color: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.9));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.35));
+      border-top-color: rgba(255, 255, 255, var(--edge-alpha));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.5));
+      background-image:
+        linear-gradient(105deg, transparent 20%, rgba(255,255,255, calc(var(--shine-alpha) * 0.75)) 50%, transparent 80%),
+        linear-gradient(255deg, transparent 25%, rgba(var(--accent-rgb), calc(var(--shine-alpha) * 0.75)) 50%, transparent 75%);
+      background-size: 220% 100%, 240% 100%;
+      background-repeat: no-repeat;
+      animation: mistFlow calc(var(--shimmer-dur) * 1.2) ease-in-out infinite;
+    }
+    @keyframes mistFlow {
+      0%   { background-position: 160% 0, -140% 0; }
+      100% { background-position: -160% 0, 140% 0; }
+    }
   </style>
 </head>
 <body>
@@ -646,8 +750,14 @@
       { id: 'g9', tag: 'Glass 9 · Neu', title: 'Karaoke Fill Sweep', sub: 'Simuliert den echten Songtext-Fortschritt als leuchtende Glas-Füllung.' },
       { id: 'g10', tag: 'Glass 10 · Neu', title: '5-Bar Pill & Takt-Linsen', sub: 'Symmetrische 5-Bar-Glas-Pille + leuchtende Takt-Linsen vor jeder Zeile.' },
       { id: 'g11', tag: 'Glass 11 · Neu', title: '3D Parallax Glass Stack', sub: 'Schwebende Glasplättchen mit subtiler 3D-Kipp-Bewegung beim Lichtreflex.' },
-      { id: 'g12', tag: 'Glass 12 · Neu', title: 'Word-Focus Hybrid', sub: 'Kombiniert einzelne Wort-Glaskapseln mit dem aktiven Zeilen-Tiefenfokus.' },
-      { id: 'g13', tag: 'Glass 13 · Neu', title: 'Glass Score (Partitur)', sub: 'Jede Zeile mit kleinem Glas-Noten-Marker links + kaskadierendem Silk-Sweep.' }
+      { id: 'g12', tag: 'Glass 12', title: 'Word-Focus Hybrid', sub: 'Kombiniert einzelne Wort-Glaskapseln mit dem aktiven Zeilen-Tiefenfokus.' },
+      { id: 'g13', tag: 'Glass 13', title: 'Glass Score (Partitur)', sub: 'Jede Zeile mit kleinem Glas-Noten-Marker links + kaskadierendem Silk-Sweep.' },
+      { id: 'g14', tag: 'Glass 14 · Pure Apple', title: 'Apple Silk Refraction', sub: 'Ultra-weicher Milchglas-Lichtschein ohne harte Kanten — maximal ruhig & edel.' },
+      { id: 'g15', tag: 'Glass 15 · Pure Apple', title: 'Liquid Glass Horizon', sub: 'Feiner Lichtpunkt wandert über die 1px-Glaskante, Körper atmet ruhig.' },
+      { id: 'g16', tag: 'Glass 16 · Pure Apple', title: 'Soft Frosted Wave', sub: 'Minimalistische Glas-Zeilen mit kaum spürbarem, flüssigem Schweben.' },
+      { id: 'g17', tag: 'Glass 17 · Pure Apple', title: 'Pure Apple Glass Minimal', sub: '1:1 deine Live-Animation, veredelt zu echtem iOS Liquid Glass.' },
+      { id: 'g18', tag: 'Glass 18 · Pure Apple', title: 'Apple Sing Whisper Words', sub: 'Ruhige Wort-Glaskapseln ohne Skalierungs-Unruhe — reiner Lesefluss.' },
+      { id: 'g19', tag: 'Glass 19 · Pure Apple', title: 'Dual-Tone Glass Mist', sub: 'Zwei gegeneinander fließende Lichtnebel unter ruhigem Frosted Glass.' }
     ];
 
     let currentSong = 0;
@@ -870,6 +980,28 @@
           <div class="gp-load-skel">
             ${[68, 84, 54, 78, 44].map((w, i) => `<div class="score-row"><div class="score-badge" style="animation-delay:${(i*st).toFixed(2)}s">♪</div><div class="glass-bar" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div></div>`).join('')}
           </div>`;
+      }
+      if (optId === 'g14') {
+        return head + `<div class="gp-load-skel">${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-silk" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div>`).join('')}</div>`;
+      }
+      if (optId === 'g15') {
+        return head + `<div class="gp-load-skel">${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-horizon" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div>`).join('')}</div>`;
+      }
+      if (optId === 'g16') {
+        return head + `<div class="gp-load-skel">${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-float" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s, ${(i*st).toFixed(2)}s"></div>`).join('')}</div>`;
+      }
+      if (optId === 'g17') {
+        return head + `<div class="gp-load-skel">${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-pure-minimal" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div>`).join('')}</div>`;
+      }
+      if (optId === 'g18') {
+        const rows = [[76, 118, 64, 92], [108, 82, 128, 56], [68, 110, 74], [94, 62, 126, 84], [82, 108]];
+        let idx = 0;
+        const step = Math.max(0.03, st * 0.45);
+        const rowsHtml = rows.map(r => `<div class="word-line">${r.map(w => `<span class="glass-whisper-word" style="width:${w}px;animation-delay:${((idx++)*step).toFixed(2)}s"></span>`).join('')}</div>`).join('');
+        return head + `<div class="gp-load-skel">${rowsHtml}</div>`;
+      }
+      if (optId === 'g19') {
+        return head + `<div class="gp-load-skel">${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-mist" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div>`).join('')}</div>`;
       }
       return '';
     }
