@@ -1,8 +1,8 @@
 {
-  "version": "24.245.108",
-  "buildTime": "2026-12-07T12:25:00.000Z",
+  "version": "24.245.109",
+  "buildTime": "2026-12-07T13:18:00.000Z",
   "shortNotes": [
-    "Feste Streaming-Dienst-Reihenfolge beim Antippen des Covers (Spotify → Apple Music → Tidal → YouTube Music → Deezer → Amazon Music → SoundCloud)",
-    "Dynamic Island Timeline behoben: Kein Clipping mehr und flüssiger Echtzeit-Fortschritt beim Ausklappen"
+    "Pure Apple × Horizon Liquid-Glass-Ladeanimationen für Lyrics (Standard bei Apple Music / Pro & Liquid Glass)",
+    "Neue Glas-Skeletons für Stats.fm Wrapped, Künstler-Profil-Galerie & Künstler-Top-Tracks"
   ]
 }
