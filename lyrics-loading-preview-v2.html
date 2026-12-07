@@ -419,6 +419,122 @@
       0%   { transform: translate3d(-3%, -2%, 0) scale(0.98); opacity: 0.72; }
       100% { transform: translate3d(4%, 3%, 0) scale(1.06);  opacity: 1; }
     }
+
+    /* ── GLASS 8: Liquid Mercury Ripple ── */
+    .glass-ripple {
+      height: var(--line-h);
+      border-radius: var(--line-r);
+      background-color: rgba(255, 255, 255, var(--glass-alpha));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.4));
+      border-top-color: rgba(255, 255, 255, var(--edge-alpha));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.55));
+      background-image: radial-gradient(circle at 50% 50%, rgba(255,255,255, var(--shine-alpha)) 0%, rgba(var(--accent-rgb), calc(var(--shine-alpha) * 0.8)) 32%, transparent 72%);
+      background-size: 180% 180%; background-position: center; background-repeat: no-repeat;
+      transform-origin: center center;
+      animation: mercuryRipple var(--shimmer-dur) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      transform: translateZ(0);
+    }
+    @keyframes mercuryRipple {
+      0%, 100% { transform: scaleX(0.96) scaleY(0.96); opacity: 0.52; background-size: 60% 100%; }
+      50%      { transform: scaleX(1.02) scaleY(1.02); opacity: 1;    background-size: 210% 180%; border-top-color: rgba(255,255,255, calc(var(--edge-alpha) * 1.5)); }
+    }
+
+    /* ── GLASS 9: Karaoke Fill Sweep ── */
+    .glass-karaoke {
+      position: relative;
+      overflow: hidden;
+      height: var(--line-h);
+      border-radius: var(--line-r);
+      background-color: rgba(255, 255, 255, var(--glass-alpha));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.38));
+      border-top-color: rgba(255, 255, 255, var(--edge-alpha));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.5));
+    }
+    .glass-karaoke-fill {
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg,
+        rgba(var(--accent-rgb), calc(var(--shine-alpha) * 0.75)) 0%,
+        rgba(255, 255, 255, calc(var(--shine-alpha) * 0.9)) 88%,
+        rgba(255, 255, 255, 0.45) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: karaokeFill calc(var(--shimmer-dur) * 1.35) cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+    }
+    @keyframes karaokeFill {
+      0%   { transform: scaleX(0); opacity: 0.9; }
+      55%  { transform: scaleX(1); opacity: 1; }
+      80%  { transform: scaleX(1); opacity: 0.25; }
+      100% { transform: scaleX(0); opacity: 0; }
+    }
+
+    /* ── GLASS 10: 5-Bar Glass Pill + Lyric Pulse Dots ── */
+    .wave5 { display: flex; align-items: center; gap: 3px; height: 18px; }
+    .wave5 span {
+      width: 3px; border-radius: 999px; background: var(--accent);
+      filter: drop-shadow(0 0 6px var(--accent-glow));
+      animation: gpLoadBar2 calc(1s / var(--bar-speed)) ease-in-out infinite;
+    }
+    .wave5 span:nth-child(1) { height: 10px; animation-delay: 0s; }
+    .wave5 span:nth-child(2) { height: 15px; animation-delay: 0.12s; }
+    .wave5 span:nth-child(3) { height: 18px; animation-delay: 0.24s; }
+    .wave5 span:nth-child(4) { height: 14px; animation-delay: 0.36s; }
+    .wave5 span:nth-child(5) { height: 10px; animation-delay: 0.48s; }
+    .ts-row { display: flex; align-items: center; gap: 10px; }
+    .ts-glass-dot {
+      width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0;
+      background: rgba(var(--accent-rgb), 0.4);
+      border: 1px solid rgba(255,255,255,0.4);
+      box-shadow: 0 0 8px var(--accent-glow);
+      animation: tsGlassPulse var(--shimmer-dur) ease-in-out infinite;
+    }
+    @keyframes tsGlassPulse {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      45%      { opacity: 1; transform: scale(1.25); background: rgba(var(--accent-rgb), 0.95); }
+    }
+
+    /* ── GLASS 11: 3D Parallax Glass Stack ── */
+    .glass-3d-wrap { perspective: 700px; }
+    .glass-3d {
+      height: var(--line-h);
+      border-radius: var(--line-r);
+      background-color: rgba(255, 255, 255, var(--glass-alpha));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.4));
+      border-top-color: rgba(255, 255, 255, var(--edge-alpha));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.55)), 0 10px 22px -14px rgba(0,0,0,0.8);
+      background-image: linear-gradient(105deg, rgba(255,255,255,0) 20%, rgba(255,255,255, var(--shine-alpha)) 50%, rgba(var(--accent-rgb), var(--shine-alpha)) 56%, rgba(255,255,255,0) 80%);
+      background-size: 220% 100%; background-repeat: no-repeat;
+      transform-origin: center center;
+      animation: glassTilt3d var(--shimmer-dur) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes glassTilt3d {
+      0%, 100% { background-position: 160% 0; transform: rotateX(8deg) scale(0.985); opacity: 0.58; }
+      50%      { background-position: -140% 0; transform: rotateX(-4deg) scale(1.015); opacity: 1; border-top-color: rgba(255,255,255, calc(var(--edge-alpha) * 1.5)); }
+    }
+
+    /* ── GLASS 12: Prism Word-Focus Hybrid ── */
+    .word-focus-row {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      transform-origin: left center;
+      animation: wordRowFocus calc(var(--shimmer-dur) * 1.6) ease-in-out infinite;
+    }
+    @keyframes wordRowFocus {
+      0%, 100% { opacity: 0.42; transform: scale(0.98); }
+      22%      { opacity: 1; transform: scale(1.02); }
+      48%      { opacity: 0.52; transform: scale(0.99); }
+    }
+
+    /* ── GLASS 13: Shimmering Glass Score (Partitur) ── */
+    .score-row { display: flex; align-items: center; gap: 8px; }
+    .score-badge {
+      width: var(--line-h); height: var(--line-h); border-radius: calc(var(--line-r) - 2px); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: rgba(var(--accent-rgb), 0.85);
+      background: rgba(var(--accent-rgb), calc(var(--glass-alpha) * 1.6));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.45));
+      border-top-color: rgba(255, 255, 255, var(--edge-alpha));
+      box-shadow: inset 0 1px 0 rgba(255,255,255, calc(var(--edge-alpha) * 0.5));
+      animation: tsGlassPulse var(--shimmer-dur) ease-in-out infinite;
+    }
   </style>
 </head>
 <body>
@@ -525,7 +641,13 @@
       { id: 'g4', tag: 'Glass 4', title: 'Frosted Depth Focus', sub: 'Zeile 1→5 leuchtet jeweils als aktive Glas-Kapsel mit Tiefenfokus auf.' },
       { id: 'g5', tag: 'Glass 5', title: 'Beat-Dot Glass Conductor', sub: '3 Glas-Linsen-Beat-Dots vor Zeile 1 + sanftes Hochgleiten der Zeilen.' },
       { id: 'g6', tag: 'Glass 6', title: 'Spatial Glass Ribbon (Duett)', sub: 'Hauptstimme links in Klarglas + Backing-Vocals rechts in Violett-Glas.' },
-      { id: 'g7', tag: 'Glass 7', title: 'Aurora Glass Shimmer', sub: 'Sanfte, GPU-freie Cover-Farb-Aura hinter den halbtransparenten Glas-Zeilen.' }
+      { id: 'g7', tag: 'Glass 7', title: 'Aurora Glass Shimmer', sub: 'Sanfte, GPU-freie Cover-Farb-Aura hinter den halbtransparenten Glas-Zeilen.' },
+      { id: 'g8', tag: 'Glass 8 · Neu', title: 'Liquid Mercury Ripple', sub: 'Zentrierte Quecksilber-Glaswelle breitet sich aus der Mitte nach außen aus.' },
+      { id: 'g9', tag: 'Glass 9 · Neu', title: 'Karaoke Fill Sweep', sub: 'Simuliert den echten Songtext-Fortschritt als leuchtende Glas-Füllung.' },
+      { id: 'g10', tag: 'Glass 10 · Neu', title: '5-Bar Pill & Takt-Linsen', sub: 'Symmetrische 5-Bar-Glas-Pille + leuchtende Takt-Linsen vor jeder Zeile.' },
+      { id: 'g11', tag: 'Glass 11 · Neu', title: '3D Parallax Glass Stack', sub: 'Schwebende Glasplättchen mit subtiler 3D-Kipp-Bewegung beim Lichtreflex.' },
+      { id: 'g12', tag: 'Glass 12 · Neu', title: 'Word-Focus Hybrid', sub: 'Kombiniert einzelne Wort-Glaskapseln mit dem aktiven Zeilen-Tiefenfokus.' },
+      { id: 'g13', tag: 'Glass 13 · Neu', title: 'Glass Score (Partitur)', sub: 'Jede Zeile mit kleinem Glas-Noten-Marker links + kaskadierendem Silk-Sweep.' }
     ];
 
     let currentSong = 0;
@@ -631,8 +753,10 @@
       `).join('');
     }
 
-    function headerMarkup(isGlass) {
-      const bars = `<div class="gp-load-bars"><span class="gp-load-bar"></span><span class="gp-load-bar"></span><span class="gp-load-bar"></span></div>`;
+    function headerMarkup(isGlass, isWave5 = false) {
+      const bars = isWave5
+        ? `<div class="wave5"><span></span><span></span><span></span><span></span><span></span></div>`
+        : `<div class="gp-load-bars"><span class="gp-load-bar"></span><span class="gp-load-bar"></span><span class="gp-load-bar"></span></div>`;
       if (isGlass) {
         return `<div class="gp-header-row"><div class="gp-header-pill">${bars}<span class="gp-header-label">Songtext wird geladen...</span></div></div>`;
       }
@@ -644,7 +768,7 @@
       const isGlass = optId !== 'live';
       const st = params.stagger;
       const head = `
-        ${headerMarkup(isGlass)}
+        ${headerMarkup(isGlass, optId === 'g10')}
         <h3 class="gp-song-title">${s.title}</h3>
         <p class="gp-song-artist">${s.artist}</p>
         <p class="gp-status">${s.status}</p>`;
@@ -708,6 +832,43 @@
             <div class="gp-load-skel">
               ${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-bar" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div>`).join('')}
             </div>
+          </div>`;
+      }
+      if (optId === 'g8') {
+        return head + `
+          <div class="gp-load-skel">
+            ${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-ripple" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div>`).join('')}
+          </div>`;
+      }
+      if (optId === 'g9') {
+        return head + `
+          <div class="gp-load-skel">
+            ${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-karaoke" style="width:${w}%"><div class="glass-karaoke-fill" style="animation-delay:${(i*st*1.4).toFixed(2)}s"></div></div>`).join('')}
+          </div>`;
+      }
+      if (optId === 'g10') {
+        return head + `
+          <div class="gp-load-skel">
+            ${[72, 86, 58, 80, 48].map((w, i) => `<div class="ts-row"><span class="ts-glass-dot" style="animation-delay:${(i*st).toFixed(2)}s"></span><div class="glass-bar" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div></div>`).join('')}
+          </div>`;
+      }
+      if (optId === 'g11') {
+        return head + `
+          <div class="gp-load-skel glass-3d-wrap">
+            ${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-3d" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div>`).join('')}
+          </div>`;
+      }
+      if (optId === 'g12') {
+        const rows = [[76, 118, 64, 92], [108, 82, 128, 56], [68, 110, 74], [94, 62, 126, 84], [82, 108]];
+        let idx = 0;
+        const step = Math.max(0.03, st * 0.45);
+        const rowsHtml = rows.map((r, ri) => `<div class="word-focus-row" style="animation-delay:${(ri*0.65).toFixed(2)}s">${r.map(w => `<span class="glass-word" style="width:${w}px;animation-delay:${((idx++)*step).toFixed(2)}s"></span>`).join('')}</div>`).join('');
+        return head + `<div class="gp-load-skel">${rowsHtml}</div>`;
+      }
+      if (optId === 'g13') {
+        return head + `
+          <div class="gp-load-skel">
+            ${[68, 84, 54, 78, 44].map((w, i) => `<div class="score-row"><div class="score-badge" style="animation-delay:${(i*st).toFixed(2)}s">♪</div><div class="glass-bar" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div></div>`).join('')}
           </div>`;
       }
       return '';
