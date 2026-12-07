@@ -6751,7 +6751,8 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
         .gp-load-skel .gp-load-shimmer:nth-child(3) { animation-delay: 0.36s; }
         .gp-load-skel .gp-load-shimmer:nth-child(4) { animation-delay: 0.54s; }
         .gp-load-skel .gp-load-shimmer:nth-child(5) { animation-delay: 0.72s; }
-        /* Pure Apple x Horizon (Liquid Glass & Apple Music / Pro Lyrics Standard) */
+        /* Pure Apple x Horizon (Standard solange Apple Music / Pro Lyrics oder Liquid Glass aktiv ist) */
+        body:not(.gp-non-apple-lyrics) .gp-load-pill,
         body.liquid-glass-active .gp-load-pill,
         #lyrics-container:is(.lyrics-style-applemusic, .lyrics-style-applemusicpro) .gp-load-pill {
             display: inline-flex;
@@ -6759,23 +6760,25 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
             gap: 0.625rem;
             padding: 0.375rem 0.75rem;
             border-radius: 9999px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.13);
-            border-top-color: rgba(255, 255, 255, 0.28);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-top-color: rgba(255, 255, 255, 0.30);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 20px -10px rgba(0, 0, 0, 0.6);
         }
+        body:not(.gp-non-apple-lyrics) .gp-load-shimmer,
         body.liquid-glass-active .gp-load-shimmer,
         #lyrics-container:is(.lyrics-style-applemusic, .lyrics-style-applemusicpro) .gp-load-shimmer {
             position: relative;
-            background-color: rgba(255, 255, 255, 0.052);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            border-top-color: rgba(255, 255, 255, 0.25);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            background-color: rgba(255, 255, 255, 0.065);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-top-color: rgba(255, 255, 255, 0.28);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
             background-image: linear-gradient(105deg,
                 rgba(255, 255, 255, 0) 25%,
-                rgba(255, 255, 255, 0.20) 50%,
+                rgba(255, 255, 255, 0.22) 50%,
                 rgba(255, 255, 255, 0) 75%);
         }
+        body:not(.gp-non-apple-lyrics) .gp-load-shimmer::before,
         body.liquid-glass-active .gp-load-shimmer::before,
         #lyrics-container:is(.lyrics-style-applemusic, .lyrics-style-applemusicpro) .gp-load-shimmer::before {
             content: "";
@@ -6787,7 +6790,7 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
             pointer-events: none;
             background: linear-gradient(105deg,
                 rgba(255, 255, 255, 0) 25%,
-                rgba(255, 255, 255, 0.62) 50%,
+                rgba(255, 255, 255, 0.68) 50%,
                 rgba(255, 255, 255, 0) 75%);
             background-size: 200% 100%;
             background-repeat: no-repeat;
@@ -10017,6 +10020,15 @@ html.gp-android:not(.dark) #ui-controls {
             desc: 'Glass-Skeletons für Galerie, Bio, Roadmap & Status, reparierte Update-Suche & Lade-Simulator',
             durationMs: 36000,
             slowDurationMs: 48000
+          },
+          {
+            id: '24_245_111',
+            version: 'v24.245.111',
+            key: 'gp_live_update_seen_24_245_111',
+            title: 'Status-Fix, Galerie-Skeleton & Wrapped 2026',
+            desc: 'Status-Seite repariert, Galerie- & Update-Check-Fix, Wrapped 2026 & Glass-Look als Standard',
+            durationMs: 36000,
+            slowDurationMs: 48000
           }
         ];
 
@@ -11754,7 +11766,8 @@ html.gp-android:not(.dark) #ui-controls {
                 <button onclick="fetchStatsFmWrapped('days')" id="tab-wrapped-days" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-green-500 text-black font-black shadow transition-all">7 Tage</button>
                 <button onclick="fetchStatsFmWrapped('weeks')" id="tab-wrapped-weeks" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-white/70 hover:text-white transition-all">4 Wochen</button>
                 <button onclick="fetchStatsFmWrapped('months')" id="tab-wrapped-months" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-white/70 hover:text-white transition-all">6 Monate</button>
-                <button onclick="fetchStatsFmWrapped('lifetime')" id="tab-wrapped-lifetime" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-white/70 hover:text-white transition-all">All-Time</button>
+                <button onclick="fetchStatsFmWrapped('lifetime')" id="tab-wrapped-lifetime" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-white/70 hover:text-white transition-all whitespace-nowrap">All-Time</button>
+                <button onclick="fetchStatsFmWrapped('year')" id="tab-wrapped-year" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-white/70 hover:text-white transition-all whitespace-nowrap">🎉 Wrapped 2026</button>
             </div>
             <!-- Top Tracks List -->
             <div id="wrapped-tracks-list" class="w-full flex flex-col gap-2 max-h-56 overflow-y-auto pr-1 text-left mb-2" style="scrollbar-width: thin;">
@@ -11787,7 +11800,7 @@ html.gp-android:not(.dark) #ui-controls {
             <div class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 font-mono text-[10px] font-bold uppercase tracking-wider mb-1">
                 👑 DEIN #1 KÜNSTLER
             </div>
-            <h3 id="wrapped-slide2-artist" class="text-2xl sm:text-3xl font-black text-white tracking-tight mb-3">Lade...</h3>
+            <h3 id="wrapped-slide2-artist" class="text-2xl sm:text-3xl font-black text-white tracking-tight mb-3 flex justify-center"><span class="inline-block h-7 w-44 rounded-xl bg-white/[0.06] gp-load-shimmer"></span></h3>
             <!-- Stats Grid for Top Artist -->
             <div class="grid grid-cols-2 gap-2.5 w-full mb-3 text-left">
                 <div class="bg-white/5 border border-white/10 p-3 rounded-2xl">
@@ -11804,7 +11817,7 @@ html.gp-android:not(.dark) #ui-controls {
                 <img id="wrapped-slide2-artist-toptrack-art" src="https://gamingpig.github.io/About-Gamingpig/og-v2.jpg" class="w-10 h-10 rounded-xl object-cover shadow bg-black/40 shrink-0">
                 <div class="min-w-0 flex-1">
                     <p class="text-[9px] font-mono uppercase text-green-400 font-bold">Top Song dieses Künstlers</p>
-                    <p id="wrapped-slide2-artist-toptrack-title" class="text-xs font-bold text-white truncate">Lade...</p>
+                    <p id="wrapped-slide2-artist-toptrack-title" class="text-xs font-bold text-white truncate"><span class="inline-block h-3.5 w-36 rounded-lg bg-white/[0.06] gp-load-shimmer align-middle"></span></p>
                 </div>
             </div>
         </div>
@@ -11881,7 +11894,7 @@ html.gp-android:not(.dark) #ui-controls {
             <!-- 1. Hero Bilder-Diashow / Galerie (Dual-Layer: Unscharfer Hintergrund + 100% unbeschnittenes zentriertes Bild, Auto-Pause bei Hover/Touch) -->
             <div id="artist-gallery-container" onclick="openArtistLightbox(event)" class="relative w-full h-64 sm:h-72 bg-slate-950/90 overflow-hidden flex items-center justify-center group select-none shrink-0 border-b border-white/10 cursor-pointer" style="touch-action: pan-y;">
                 <!-- Lade-Skeleton während des Fetch-Vorgangs (verhindert Anzeige veralteter Bilder) -->
-                <div id="artist-gallery-skeleton" class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/85 z-0 pointer-events-none transition-opacity duration-300 px-6">
+                <div id="artist-gallery-skeleton" class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/90 z-30 pointer-events-none transition-opacity duration-300 px-6">
                     <div class="gp-load-shimmer bg-white/[0.06] w-60 sm:w-72 h-36 sm:h-40 rounded-2xl flex items-center justify-center">
                         <div class="gp-load-shimmer bg-white/[0.08] w-12 h-12 rounded-2xl" style="animation-delay:0.18s"></div>
                     </div>
@@ -12367,8 +12380,7 @@ html.gp-android:not(.dark) #ui-controls {
                 <div class="flex items-center justify-between text-xs text-slate-400 pt-1 border-t border-white/5">
                     <span id="settings-update-last-checked" class="truncate">Zuletzt geprüft: Gerade eben</span>
                     <button onclick="manualCheckForUpdates(true)" id="btn-manual-update-check" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-slate-200 font-semibold transition-all active:scale-95 flex items-center gap-2 cursor-pointer text-xs shrink-0">
-                        <span id="manual-check-bars" class="gp-load-bars hidden" aria-hidden="true" style="height:12px;"><span class="gp-load-bar" style="height:10px;width:2px;"></span><span class="gp-load-bar" style="height:12px;width:2px;"></span><span class="gp-load-bar" style="height:9px;width:2px;"></span></span>
-                        <span id="manual-check-dot" class="w-2 h-2 rounded-full bg-blue-400"></span>
+                        <span id="manual-check-dot" class="w-2 h-2 rounded-full bg-blue-400 transition-all"></span>
                         <span id="manual-check-label">Prüfen</span>
                     </button>
                 </div>
@@ -19862,21 +19874,21 @@ html.gp-android:not(.dark) #ui-controls {
             // Manuelle Update-Prüfung (z. B. aus Android-Style Settings-Karte)
             window.manualCheckForUpdates = async function(userInitiated = false) {
                 const btn = document.getElementById('btn-manual-update-check');
-                const bars = document.getElementById('manual-check-bars');
                 const dot = document.getElementById('manual-check-dot');
                 const label = document.getElementById('manual-check-label');
                 const skel = document.getElementById('settings-update-checking-skeleton');
                 const statusPill = document.getElementById('settings-update-status-pill');
                 const lastCheckedEl = document.getElementById('settings-update-last-checked');
                 if (btn) btn.disabled = true;
-                if (bars) bars.classList.remove('hidden');
-                if (dot) dot.classList.add('hidden');
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-blue-400 animate-ping';
                 if (label) label.textContent = 'Prüfe…';
                 if (skel) skel.classList.remove('hidden');
                 if (statusPill) {
                     statusPill.className = 'px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[9px] font-bold';
                     statusPill.textContent = 'Prüfe…';
                 }
+                const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                const abortTimer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch(_) {} }, 6000) : null;
                 try {
                     const simMs = (typeof window.getDevSimulatedLoadingMs === 'function') ? window.getDevSimulatedLoadingMs() : 0;
                     if (simMs > 0) await new Promise(r => setTimeout(r, simMs));
@@ -19892,7 +19904,9 @@ html.gp-android:not(.dark) #ui-controls {
                             hasWaiting = Boolean(reg.waiting);
                         }
                     }
-                    const res = await fetch('./version.json?_t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+                    const fetchOpts = { cache: 'no-store' };
+                    if (ctrl) fetchOpts.signal = ctrl.signal;
+                    const res = await fetch('./version.json?_t=' + Date.now(), fetchOpts);
                     if (!res.ok) throw new Error('HTTP ' + res.status);
                     const data = await res.json();
                     const liveVer = (data && data.version ? String(data.version) : '').replace(/^v/, '').trim();
@@ -19914,9 +19928,9 @@ html.gp-android:not(.dark) #ui-controls {
                         updateSettingsSystemUpdateUI(null);
                         if (userInitiated) {
                             if (typeof showSystemToast === 'function') {
-                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.110') + ')');
+                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.111') + ')');
                             } else if (typeof toast === 'function') {
-                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.110') + ')');
+                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.111') + ')');
                             }
                         }
                     }
@@ -19927,10 +19941,10 @@ html.gp-android:not(.dark) #ui-controls {
                         showSystemToast('⚠️ Update-Prüfung fehlgeschlagen (Netzwerk/Timeout)', 'warning');
                     }
                 } finally {
+                    if (abortTimer) clearTimeout(abortTimer);
                     setTimeout(() => {
                         if (btn) btn.disabled = false;
-                        if (bars) bars.classList.add('hidden');
-                        if (dot) dot.classList.remove('hidden');
+                        if (dot) dot.className = 'w-2 h-2 rounded-full bg-blue-400 transition-all';
                         if (label) label.textContent = 'Prüfen';
                         if (skel) skel.classList.add('hidden');
                     }, 350);
@@ -21933,6 +21947,16 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.111", date: "07. Dezember 2026", type: "fix", items: {
+                de: [
+                    "🛠️ Status-Seite repariert (Syntaxfehler behoben) & Update-Prüfung in den Settings (ohne Musik-EQ) gefixt",
+                    "🖼️ Künstler-Galerie-Skeleton & Wrapped 2026 (automatisch jedes Jahr) ergänzt, alle Ladeanimationen standardmäßig im Glass-Look"
+                ],
+                en: [
+                    "🛠️ Fixed Status page script error & repaired Settings Update Check (without music EQ bars)",
+                    "🖼️ Fixed Artist Gallery skeleton, added dynamic Wrapped 2026 & enabled Glass loading by default"
+                ]
+        }},
         { version: "v24.245.110", date: "07. Dezember 2026", type: "feature", items: {
                 de: [
                     "✨ Systemweiter Glass-Ladelook: Glas-Foto-Kachel für die Künstler-Galerie sowie Glass-Skeletons für Biografie, GitHub Roadmap & Status-Seite",
@@ -29731,6 +29755,7 @@ window.setLyricsStyle = function(style) {
             }
             const lyricsOverlayEl = document.getElementById('lyrics-overlay');
             const isAppleStyle = (style === 'applemusic' || style === 'applemusicpro');
+            document.body.classList.toggle('gp-non-apple-lyrics', !isAppleStyle && !document.body.classList.contains('liquid-glass-active'));
             if (lyricsOverlayEl) {
                 lyricsOverlayEl.classList.toggle('apple-ambient-active', isAppleStyle);
             }
@@ -35370,16 +35395,19 @@ window.setLyricsStyle = function(style) {
         };
         window.fetchStatsFmWrapped = async function(range = 'days') {
             currentWrappedRange = range;
-            const rangeLabels = { days: '7 Tage (Woche)', weeks: '4 Wochen', months: '6 Monate', lifetime: 'All-Time' };
+            const currentYear = new Date().getFullYear();
+            const yearBtn = document.getElementById('tab-wrapped-year');
+            if (yearBtn) yearBtn.textContent = '🎉 Wrapped ' + currentYear;
+            const rangeLabels = { days: '7 Tage (Woche)', weeks: '4 Wochen', months: '6 Monate', lifetime: 'All-Time', year: 'Wrapped ' + currentYear };
             const rangeBadge = document.getElementById('wrapped-share-range-badge');
             if (rangeBadge) rangeBadge.innerText = rangeLabels[range] || '7 Tage';
-            ['days', 'weeks', 'months', 'lifetime'].forEach(r => {
+            ['days', 'weeks', 'months', 'lifetime', 'year'].forEach(r => {
                 const btn = document.getElementById('tab-wrapped-' + r);
                 if (btn) {
                     if (r === range) {
-                        btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-green-500 text-black font-black shadow transition-all';
+                        btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg bg-green-500 text-black font-black shadow transition-all whitespace-nowrap';
                     } else {
-                        btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-white/70 hover:text-white transition-all';
+                        btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-white/70 hover:text-white transition-all whitespace-nowrap';
                     }
                 }
             });
@@ -35409,15 +35437,26 @@ window.setLyricsStyle = function(style) {
             }
             if (topTracksEl) topTracksEl.innerHTML = buildGlassSkeletonList(4, false);
             if (topArtistsEl) topArtistsEl.innerHTML = buildGlassSkeletonList(4, true);
+            if (slide2Artist) slide2Artist.innerHTML = '<span class="inline-block h-7 w-44 rounded-xl bg-white/[0.06] gp-load-shimmer"></span>';
+            if (slide2ArtistTopTrackTitle) slide2ArtistTopTrackTitle.innerHTML = '<span class="inline-block h-3.5 w-36 rounded-lg bg-white/[0.06] gp-load-shimmer align-middle"></span>';
             const devWrappedSimMs = (typeof window.getDevSimulatedLoadingMs === 'function') ? window.getDevSimulatedLoadingMs() : 0;
             if (devWrappedSimMs > 0) await new Promise(r => setTimeout(r, devWrappedSimMs));
             try {
                 const cb = Date.now();
-                const [resTracks, resArtists, resUser] = await Promise.all([
-                    fetch(`https://api.stats.fm/api/v1/users/gamingpig/top/tracks?range=${range}&_cb=${cb}`).then(r => r.json()).catch(() => null),
-                    fetch(`https://api.stats.fm/api/v1/users/gamingpig/top/artists?range=${range}&_cb=${cb}`).then(r => r.json()).catch(() => null),
+                const statsQuery = (range === 'year')
+                    ? `after=${Date.UTC(currentYear, 0, 1)}&before=${Date.UTC(currentYear, 11, 31, 23, 59, 59)}`
+                    : `range=${range}`;
+                let [resTracks, resArtists, resUser] = await Promise.all([
+                    fetch(`https://api.stats.fm/api/v1/users/gamingpig/top/tracks?${statsQuery}&_cb=${cb}`).then(r => r.json()).catch(() => null),
+                    fetch(`https://api.stats.fm/api/v1/users/gamingpig/top/artists?${statsQuery}&_cb=${cb}`).then(r => r.json()).catch(() => null),
                     fetch(`https://api.stats.fm/api/v1/users/gamingpig?_cb=${cb}`).then(r => r.json()).catch(() => null)
                 ]);
+                if (range === 'year' && (!resTracks?.items?.length || !resArtists?.items?.length)) {
+                    [resTracks, resArtists] = await Promise.all([
+                        fetch(`https://api.stats.fm/api/v1/users/gamingpig/top/tracks?range=months&_cb=${cb}`).then(r => r.json()).catch(() => null),
+                        fetch(`https://api.stats.fm/api/v1/users/gamingpig/top/artists?range=months&_cb=${cb}`).then(r => r.json()).catch(() => null)
+                    ]);
+                }
                 if (resUser?.item?.image && topArtEl) {
                     topArtEl.src = resUser.item.image;
                 }
@@ -36093,8 +36132,7 @@ window.setLyricsStyle = function(style) {
                     <div class="flex items-center gap-3 p-2 rounded-2xl bg-white/[0.03]"><div class="w-9 h-9 rounded-xl bg-white/[0.06] gp-load-shimmer shrink-0" style="animation-delay:0.32s"></div><div class="flex-1 space-y-1.5"><div class="h-3 w-[58%] rounded-lg bg-white/[0.06] gp-load-shimmer" style="animation-delay:0.32s"></div><div class="h-2.5 w-[35%] rounded-lg bg-white/[0.06] gp-load-shimmer" style="animation-delay:0.32s"></div></div></div>
                 </div>`;
             }
-            renderArtistSlideshow();
-
+            // Hinweis: renderArtistSlideshow() NICHT vorab mit leerem Array aufrufen, sonst wird das Galerie-Skeleton sofort ausgeblendet!
             // Verifizierte Künstler-Daten laden
             const devArtistSimMs = (typeof window.getDevSimulatedLoadingMs === 'function') ? window.getDevSimulatedLoadingMs() : 0;
             if (devArtistSimMs > 0) {

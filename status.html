@@ -1245,8 +1245,9 @@
             const spinner = document.getElementById('refresh-spinner');
             if (spinner) spinner.classList.add('spin-slow');
             setStatusCardsLoading(true);
-            const simMs = getStatusDevSimMs();
-            if (simMs > 0) await new Promise(r => setTimeout(r, simMs));
+            try {
+                const simMs = getStatusDevSimMs();
+                if (simMs > 0) await new Promise(r => setTimeout(r, simMs));
 
             // Show immediate loading feedback for latencies
             ['spotify', 'statsfm', 'lyrics', 'cover', 'discord', 'network'].forEach(id => {
@@ -1378,12 +1379,15 @@
                 status: hasSW ? ('Active ' + swVersion) : (hasCaches ? 'Cache Ready' : 'Unregistered')
             };
 
-            setStatusCardsLoading(false);
-            renderDiagnosticResults();
-
-            if (spinner) {
-                setTimeout(() => spinner.classList.remove('spin-slow'), 500);
+            } catch (diagErr) {
+                console.warn('[Status] Diagnostics error:', diagErr);
+            } finally {
+                setStatusCardsLoading(false);
+                if (spinner) {
+                    setTimeout(() => spinner.classList.remove('spin-slow'), 500);
+                }
             }
+            renderDiagnosticResults();
 
             if (userTriggered) {
                 const online = Object.values(lastDiagnosticResults).filter(r => r && r.ok).length;
@@ -1776,7 +1780,7 @@
                 } catch (e) {}
             }
             showToast(t('toast_cache_cleared'), '🔄');
-            setTimeout(() => // location.reload(true), 1200);
+            setTimeout(() => { /* location.reload(true) */ }, 1200);
         }
 
         function copyDiagnosticReport() {
