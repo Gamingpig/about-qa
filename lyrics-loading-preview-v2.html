@@ -3,12 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lyrics-Loading Evolution (v2) · Gamingpig</title>
+  <title>Apple Music Glass · Lyrics-Loading Preview (v2) · Gamingpig</title>
   <style>
     :root {
       --bg: #050814;
-      --card: rgba(15, 23, 42, 0.78);
-      --border: rgba(255, 255, 255, 0.10);
       --accent: #60a5fa;
       --accent-2: #a78bfa;
       --accent-glow: rgba(96, 165, 250, 0.55);
@@ -20,19 +18,16 @@
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(900px 460px at 15% -5%, rgba(59, 130, 246, 0.14), transparent 60%),
-        radial-gradient(800px 460px at 88% 8%, rgba(168, 85, 247, 0.12), transparent 60%),
+        radial-gradient(900px 460px at 15% -5%, rgba(59, 130, 246, 0.16), transparent 60%),
+        radial-gradient(800px 460px at 88% 8%, rgba(168, 85, 247, 0.14), transparent 60%),
         var(--bg);
       color: var(--txt);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       padding: 24px 16px 64px;
       -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 1040px; margin: 0 auto; }
-    header {
-      text-align: center;
-      margin-bottom: 22px;
-    }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 20px; }
     .pill {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 5px 12px; border-radius: 999px;
@@ -41,18 +36,18 @@
       margin-bottom: 10px;
     }
     h1 { margin: 0; font-size: clamp(22px, 4vw, 32px); font-weight: 800; letter-spacing: -0.02em; }
-    header p { margin: 8px auto 0; max-width: 680px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    header p { margin: 8px auto 0; max-width: 720px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 
     /* Controls */
     .toolbar {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
       margin-bottom: 18px;
     }
     .btn {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: #e2e8f0;
-      padding: 8px 14px; border-radius: 12px;
+      padding: 8px 13px; border-radius: 12px;
       font-size: 12px; font-weight: 700; cursor: pointer;
       transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
@@ -63,13 +58,18 @@
       border-color: rgba(96, 165, 250, 0.65);
       color: #fff;
     }
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(139, 92, 246, 0.32));
+      border-color: rgba(147, 197, 253, 0.55);
+      color: #fff;
+    }
 
     /* Option Tabs */
     .options-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
     .opt-tab {
       text-align: left;
@@ -81,53 +81,119 @@
       cursor: pointer;
       transition: all 0.18s ease;
     }
-    .opt-tab:hover { border-color: rgba(96, 165, 250, 0.4); background: rgba(30, 41, 59, 0.75); }
+    .opt-tab:hover { border-color: rgba(96, 165, 250, 0.45); background: rgba(30, 41, 59, 0.78); }
     .opt-tab.active {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(139, 92, 246, 0.16));
-      border-color: rgba(96, 165, 250, 0.75);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.24), rgba(139, 92, 246, 0.18));
+      border-color: rgba(96, 165, 250, 0.8);
       color: #fff;
       box-shadow: 0 10px 28px -10px rgba(59, 130, 246, 0.45);
     }
     .opt-tab .tag { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: #93c5fd; }
+    .opt-tab.is-live .tag { color: #34d399; }
     .opt-tab .title { font-size: 13px; font-weight: 800; margin-top: 2px; color: #fff; }
-    .opt-tab .sub { font-size: 11px; color: rgba(203, 213, 225, 0.68); margin-top: 3px; line-height: 1.35; }
+    .opt-tab .sub { font-size: 11px; color: rgba(203, 213, 225, 0.7); margin-top: 3px; line-height: 1.35; }
 
-    /* Live Player Stage */
+    /* Live Player Stage & Fullscreen Support */
     .stage {
       position: relative;
       border-radius: 28px;
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(7, 11, 22, 0.96));
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.85);
-      padding: 28px 22px 34px;
+      padding: 24px 22px 34px;
       overflow: hidden;
-      min-height: 430px;
+      min-height: 460px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
     }
-    .stage-inner {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 640px;
-      padding: 12px 14px;
+    .stage:fullscreen, .stage.is-fs-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      border-radius: 0;
+      border: none;
+      width: 100vw;
+      height: 100vh;
+      padding: 28px 24px 24px;
+      background:
+        radial-gradient(1000px 600px at 20% 10%, rgba(59, 130, 246, 0.16), transparent 60%),
+        radial-gradient(900px 580px at 82% 85%, rgba(168, 85, 247, 0.14), transparent 60%),
+        #040711;
     }
     .stage-meta {
       width: 100%;
-      max-width: 640px;
+      max-width: 960px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 10px;
       padding-bottom: 12px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 12px;
       color: #94a3b8;
       position: relative;
-      z-index: 2;
+      z-index: 5;
+    }
+    .stage-body {
+      width: 100%;
+      max-width: 960px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 24px 0;
+      position: relative;
+      z-index: 3;
+    }
+    .stage-body.compare-mode {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      align-items: stretch;
+    }
+    .pane {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      border-radius: 22px;
+    }
+    .stage-body.compare-mode .pane {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 20px;
+    }
+    .pane-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+    .fs-controls {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative;
+      z-index: 6;
+    }
+    .stage:fullscreen .fs-controls,
+    .stage.is-fs-fallback .fs-controls {
+      display: flex;
     }
 
     /* ── BASE (Aktuelles System: Pure Apple Music Minimal) ── */
@@ -148,10 +214,18 @@
     @keyframes gpLoadBar3 { 0%,100% { transform: scaleY(0.42); opacity: 0.5; } 50% { transform: scaleY(1); opacity: 1; } }
 
     .gp-header-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .gp-header-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top-color: rgba(255, 255, 255, 0.30);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px -10px rgba(0,0,0,0.6);
+    }
     .gp-header-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
-    .gp-song-title { margin: 0; font-size: clamp(20px, 3vw, 24px); font-weight: 800; color: rgba(255,255,255,0.92); letter-spacing: -0.015em; }
-    .gp-song-artist { margin: 4px 0 0; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.42); }
-    .gp-status { font-size: 12px; font-style: italic; color: rgba(147, 197, 253, 0.8); margin: 14px 0 16px; min-height: 16px; }
+    .gp-song-title { margin: 0; font-size: clamp(20px, 3vw, 26px); font-weight: 800; color: rgba(255,255,255,0.94); letter-spacing: -0.015em; }
+    .gp-song-artist { margin: 4px 0 0; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.45); }
+    .gp-status { font-size: 12px; font-style: italic; color: rgba(147, 197, 253, 0.85); margin: 14px 0 16px; min-height: 16px; }
 
     .gp-load-skel { display: flex; flex-direction: column; gap: 14px; width: 100%; }
     .gp-load-shimmer {
@@ -169,155 +243,147 @@
     .gp-load-skel .gp-load-shimmer:nth-child(4) { animation-delay: 0.54s; }
     .gp-load-skel .gp-load-shimmer:nth-child(5) { animation-delay: 0.72s; }
 
-    /* ── OPTION A: Word-Chunk Shimmer + Reflected Soundbars ── */
-    .opt-a .gp-load-bars { position: relative; }
-    .opt-a .gp-load-bars::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px;
-      background: radial-gradient(circle, var(--accent-glow), transparent 75%);
-      opacity: 0.65;
-    }
-    .word-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .word-pill {
-      height: 24px; border-radius: 10px;
+    /* ── GLASS BASIS (Apple Music Pro Glass) ── */
+    .glass-bar {
+      height: 28px; border-radius: 13px;
       background-color: rgba(255, 255, 255, 0.055);
-      background-image: linear-gradient(105deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0) 80%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-top-color: rgba(255, 255, 255, 0.26);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 18px -12px rgba(0,0,0,0.7);
+      background-image: linear-gradient(105deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.24) 48%, rgba(147,197,253,0.28) 54%, rgba(255,255,255,0) 80%);
       background-size: 220% 100%; background-repeat: no-repeat;
-      animation: wordBreath 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-      transform: translateZ(0);
-    }
-    @keyframes wordBreath {
-      0%, 100% { background-position: 160% 0; opacity: 0.52; transform: scale(0.985); }
-      45%      { background-position: -140% 0; opacity: 1;    transform: scale(1.015); }
+      animation: gpLoadShimmer 2.1s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+      transform: translateZ(0); contain: paint;
     }
 
-    /* ── OPTION B: Ambient Cover Aura & Silk Sweep ── */
+    /* ── GLASS 2: Liquid Glass Word-Chunks ── */
+    .word-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .glass-word {
+      height: 26px; border-radius: 11px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top-color: rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      background-image: linear-gradient(105deg, rgba(255,255,255,0) 18%, rgba(255,255,255,0.28) 49%, rgba(147,197,253,0.24) 55%, rgba(255,255,255,0) 82%);
+      background-size: 220% 100%; background-repeat: no-repeat;
+      animation: glassWordBreath 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      transform: translateZ(0);
+    }
+    @keyframes glassWordBreath {
+      0%, 100% { background-position: 165% 0; opacity: 0.55; transform: scale(0.985); }
+      45%      { background-position: -145% 0; opacity: 1; transform: scale(1.02); border-top-color: rgba(255,255,255,0.42); }
+    }
+
+    /* ── GLASS 3: Specular Prism Sweep ── */
+    .prism-wrap { position: relative; overflow: hidden; border-radius: 18px; padding: 4px; }
+    .prism-sweep {
+      position: absolute; inset: 0; pointer-events: none; z-index: 4;
+      background: linear-gradient(112deg, transparent 30%, rgba(255,255,255,0.16) 46%, rgba(147,197,253,0.22) 50%, rgba(196,181,253,0.16) 54%, transparent 70%);
+      transform: translateX(-110%);
+      animation: prismGlide 2.3s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+    }
+    @keyframes prismGlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(110%); }
+    }
+
+    /* ── GLASS 4: Frosted Depth Focus ── */
+    .glass-focus {
+      height: 28px; border-radius: 13px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top-color: rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      background-image: linear-gradient(105deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0) 80%);
+      background-size: 200% 100%; background-repeat: no-repeat;
+      transform-origin: left center;
+      animation: glassFocusWave 3.5s ease-in-out infinite, gpLoadShimmer 2.2s linear infinite;
+    }
+    .glass-focus:nth-child(1) { animation-delay: 0s, 0s; }
+    .glass-focus:nth-child(2) { animation-delay: 0.7s, 0.2s; }
+    .glass-focus:nth-child(3) { animation-delay: 1.4s, 0.4s; }
+    .glass-focus:nth-child(4) { animation-delay: 2.1s, 0.6s; }
+    .glass-focus:nth-child(5) { animation-delay: 2.8s, 0.8s; }
+    @keyframes glassFocusWave {
+      0%, 100% { opacity: 0.38; transform: scale(0.985); background-color: rgba(255,255,255,0.04); }
+      20%      { opacity: 1; transform: scale(1.02); background-color: rgba(96,165,250,0.16); border-color: rgba(147,197,253,0.35); border-top-color: rgba(255,255,255,0.48); }
+      45%      { opacity: 0.45; transform: scale(0.99); background-color: rgba(255,255,255,0.05); }
+    }
+
+    /* ── GLASS 5: Beat-Dot Glass Lenses + Slide-In ── */
+    .beat-dots { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .beat-lens {
+      width: 11px; height: 11px; border-radius: 999px;
+      background: rgba(96, 165, 250, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.45), 0 0 12px var(--accent-glow);
+      animation: beatDotPulse 1.5s ease-in-out infinite;
+    }
+    .beat-lens:nth-child(2) { animation-delay: 0.25s; }
+    .beat-lens:nth-child(3) { animation-delay: 0.50s; }
+    @keyframes beatDotPulse { 0%,100% { transform: scale(0.7); opacity: 0.38; } 45% { transform: scale(1.22); opacity: 1; } }
+    .glass-slide {
+      animation: gpSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both, gpLoadShimmer 2.1s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+    }
+    .glass-slide:nth-child(1) { animation-delay: 0.04s, 0.04s; }
+    .glass-slide:nth-child(2) { animation-delay: 0.12s, 0.22s; }
+    .glass-slide:nth-child(3) { animation-delay: 0.20s, 0.40s; }
+    .glass-slide:nth-child(4) { animation-delay: 0.28s, 0.58s; }
+    .glass-slide:nth-child(5) { animation-delay: 0.36s, 0.76s; }
+    @keyframes gpSlideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── GLASS 6: Spatial Glass Ribbon (Duett) ── */
+    .duet-glass-right {
+      align-self: flex-end;
+      background-color: rgba(167, 139, 250, 0.11) !important;
+      border-top-color: rgba(221, 214, 254, 0.35) !important;
+      background-image: linear-gradient(105deg, rgba(255,255,255,0) 20%, rgba(221,214,254,0.28) 50%, rgba(255,255,255,0) 80%) !important;
+    }
+
+    /* ── GLASS 7: Aurora Glass Shimmer ── */
     .stage-aura {
-      position: absolute; inset: -30%;
+      position: absolute; inset: -25%;
       background:
-        radial-gradient(circle at 30% 35%, rgba(96, 165, 250, 0.16), transparent 45%),
-        radial-gradient(circle at 72% 68%, rgba(167, 139, 250, 0.14), transparent 48%);
+        radial-gradient(circle at 28% 35%, rgba(96, 165, 250, 0.20), transparent 45%),
+        radial-gradient(circle at 74% 66%, rgba(167, 139, 250, 0.18), transparent 48%);
       pointer-events: none; z-index: 1;
-      animation: auraFloat 7s ease-in-out infinite alternate;
+      animation: auraFloat 6.5s ease-in-out infinite alternate;
       will-change: transform, opacity;
     }
     @keyframes auraFloat {
-      0%   { transform: translate3d(-3%, -2%, 0) scale(0.98); opacity: 0.7; }
+      0%   { transform: translate3d(-3%, -2%, 0) scale(0.98); opacity: 0.72; }
       100% { transform: translate3d(4%, 3%, 0) scale(1.06);  opacity: 1; }
-    }
-    .opt-b .gp-load-skel { position: relative; }
-    .opt-b .gp-load-shimmer {
-      background-image: linear-gradient(100deg, rgba(255,255,255,0) 20%, rgba(147,197,253,0.22) 50%, rgba(255,255,255,0) 80%);
-      animation-duration: 2.0s;
-    }
-
-    /* ── OPTION C: Beat-Dot Conductor + Staggered Slide-In ── */
-    .beat-dots { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
-    .beat-dot {
-      width: 8px; height: 8px; border-radius: 999px;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent-glow);
-      animation: beatDotPulse 1.5s ease-in-out infinite;
-    }
-    .beat-dot:nth-child(2) { animation-delay: 0.25s; }
-    .beat-dot:nth-child(3) { animation-delay: 0.50s; }
-    @keyframes beatDotPulse {
-      0%, 100% { transform: scale(0.65); opacity: 0.35; }
-      45%      { transform: scale(1.2);  opacity: 1; }
-    }
-    .slide-line {
-      animation: gpSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both, gpLoadShimmer 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-    .slide-line:nth-child(1) { animation-delay: 0.04s, 0.04s; }
-    .slide-line:nth-child(2) { animation-delay: 0.12s, 0.22s; }
-    .slide-line:nth-child(3) { animation-delay: 0.20s, 0.40s; }
-    .slide-line:nth-child(4) { animation-delay: 0.28s, 0.58s; }
-    .slide-line:nth-child(5) { animation-delay: 0.36s, 0.76s; }
-    @keyframes gpSlideIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ── OPTION D: 5-Bar Symmetry Wave + Lyric Timestamp Dots ── */
-    .wave5 { display: flex; align-items: center; gap: 3px; height: 20px; }
-    .wave5 span {
-      width: 3px; border-radius: 999px; background: var(--accent);
-      filter: drop-shadow(0 0 6px var(--accent-glow));
-      animation: gpLoadBar2 1s ease-in-out infinite;
-    }
-    .wave5 span:nth-child(1) { height: 10px; animation-delay: 0s; }
-    .wave5 span:nth-child(2) { height: 16px; animation-delay: 0.12s; }
-    .wave5 span:nth-child(3) { height: 20px; animation-delay: 0.24s; }
-    .wave5 span:nth-child(4) { height: 15px; animation-delay: 0.36s; }
-    .wave5 span:nth-child(5) { height: 10px; animation-delay: 0.48s; }
-    .ts-row { display: flex; align-items: center; gap: 10px; }
-    .ts-dot {
-      width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0;
-      background: var(--accent); opacity: 0.35;
-      animation: tsBlink 2.4s ease-in-out infinite;
-    }
-    @keyframes tsBlink { 0%,100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.25); } }
-
-    /* ── OPTION E: Apple Music Pro · Glass Shine Edge ── */
-    .pro-skel {
-      height: 26px; border-radius: 12px;
-      background-color: rgba(255, 255, 255, 0.055);
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      background-image: linear-gradient(105deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.22) 48%, rgba(147,197,253,0.28) 54%, rgba(255,255,255,0) 80%);
-      background-size: 220% 100%; background-repeat: no-repeat;
-      animation: gpLoadShimmer 2.1s cubic-bezier(0.35, 0, 0.25, 1) infinite;
-      transform: translateZ(0);
-    }
-
-    /* ── OPTION F: Active Line Focus Depth ── */
-    .focus-line {
-      height: 26px; border-radius: 12px;
-      background-color: rgba(255, 255, 255, 0.06);
-      background-image: linear-gradient(105deg, rgba(255,255,255,0) 25%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0) 75%);
-      background-size: 200% 100%; background-repeat: no-repeat;
-      transform-origin: left center;
-      animation: focusWave 3.5s ease-in-out infinite, gpLoadShimmer 2.2s linear infinite;
-    }
-    .focus-line:nth-child(1) { animation-delay: 0s, 0s; }
-    .focus-line:nth-child(2) { animation-delay: 0.7s, 0.2s; }
-    .focus-line:nth-child(3) { animation-delay: 1.4s, 0.4s; }
-    .focus-line:nth-child(4) { animation-delay: 2.1s, 0.6s; }
-    .focus-line:nth-child(5) { animation-delay: 2.8s, 0.8s; }
-    @keyframes focusWave {
-      0%, 100% { opacity: 0.35; transform: scale(0.98); background-color: rgba(255,255,255,0.045); }
-      20%      { opacity: 1;    transform: scale(1.02); background-color: rgba(96,165,250,0.16); }
-      45%      { opacity: 0.42; transform: scale(0.99); background-color: rgba(255,255,255,0.055); }
-    }
-
-    /* ── OPTION G: Dual-Voice Harmony (Duett) ── */
-    .duet-right {
-      align-self: flex-end;
-      background-color: rgba(167, 139, 250, 0.11) !important;
-      background-image: linear-gradient(105deg, rgba(255,255,255,0) 25%, rgba(196,181,253,0.24) 50%, rgba(255,255,255,0) 75%) !important;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div class="pill">🎞️ Lyrics-Loading Evolution · Basierend auf Pure Apple Music Minimal</div>
-      <h1>Neue &amp; noch coolere Lyrics-Ladeanimationen</h1>
+      <div class="pill">🧊 Liquid Glass · Apple Music Lyrics-Loading Evolution</div>
+      <h1>Apple Music Glass Ladeanimationen</h1>
       <p>
-        Alle 7 neuen Varianten bauen direkt auf deiner aktuellen <strong>„Pure Apple Music Minimal“</strong>-Architektur auf
-        (3-Soundbars, Songtitel/Artist, 5 kaskadierende Zeilen, 0% Blur-Overhead) — und heben sie auf Apple Music Pro Niveau.
+        Basierend auf der <strong>Apple Music Pro Glass</strong>-Ästhetik (1px Spekular-Glaskante, gefrostete Kapseln, 0% Blur-Overhead) —
+        inklusive direktem Vergleich zur <strong>aktuellen Live-Version</strong> und echtem <strong>Fullscreen-Modus</strong>.
+        <br>Hinweis: Sobald du dich entschieden hast, greift dieser Stil automatisch immer dann, wenn <strong>Liquid Glass</strong> aktiv ist.
       </p>
     </header>
 
     <div class="toolbar">
-      <button class="btn active" onclick="setSong(0, this)">🎵 Blinding Lights – The Weeknd</button>
-      <button class="btn" onclick="setSong(1, this)">🌙 Nightcall – Kavinsky</button>
-      <button class="btn" onclick="setSong(2, this)">⚡ Starboy – The Weeknd, Daft Punk</button>
-      <button class="btn" onclick="restartAnim()">🔄 Animation neu starten</button>
+      <button class="btn active" onclick="setSong(0, this)">🎵 Blinding Lights</button>
+      <button class="btn" onclick="setSong(1, this)">🌙 Nightcall</button>
+      <button class="btn" onclick="setSong(2, this)">⚡ Starboy</button>
+      <button class="btn" id="compare-btn" onclick="toggleCompare()">⚖️ Vergleich mit Live: AUS</button>
+      <button class="btn" onclick="restartAnim()">🔄 Neu starten</button>
+      <button class="btn btn-primary" onclick="enterFullscreen()">⛶ Fullscreen</button>
     </div>
 
     <div class="options-grid" id="options-grid"></div>
 
-    <main class="stage" id="stage"></main>
+    <main class="stage" id="stage">
+      <div class="stage-meta" id="stage-meta"></div>
+      <div class="stage-body" id="stage-body"></div>
+      <div class="fs-controls" id="fs-controls"></div>
+    </main>
   </div>
 
   <script>
@@ -329,62 +395,64 @@
 
     const OPTIONS = [
       {
-        id: 'base',
-        tag: 'Aktuell Live',
+        id: 'live',
+        isLive: true,
+        tag: 'Aktuell Live (Referenz)',
         title: 'Pure Apple Music Minimal',
-        sub: 'Deine aktuelle Referenz: 3 Soundbars + 5 kaskadierende Shimmer-Balken.'
+        sub: 'Deine aktuelle Live-Version — zum direkten Vergleich.'
       },
       {
-        id: 'a',
-        tag: 'Option A · Favorit',
-        title: 'Word-Chunk Shimmer + Spiegel',
-        sub: '5 Zeilen aufgeteilt in einzelne Wort-Blöcke, die nacheinander einatmen.'
+        id: 'g1',
+        tag: 'Glass 1 · Basis',
+        title: 'Apple Music Pro Glass',
+        sub: '1px Spekular-Glaskante oben + zweistufiger Pro-Lichtreflex.'
       },
       {
-        id: 'b',
-        tag: 'Option B',
-        title: 'Ambient Aura & Silk Sweep',
-        sub: 'Sanfte GPU-freie Cover-Aura im Hintergrund + seidiger Blaulicht-Sweep.'
+        id: 'g2',
+        tag: 'Glass 2 · Favorit',
+        title: 'Liquid Glass Word-Chunks',
+        sub: 'Einzelne Glas-Wortkapseln atmen wie beim echten Wort-Sync nacheinander auf.'
       },
       {
-        id: 'c',
-        tag: 'Option C',
-        title: 'Beat-Dot Conductor + Slide-In',
-        sub: 'Apple-Music Beat-Dots vor Zeile 1 + weiches Hochgleiten der Zeilen.'
+        id: 'g3',
+        tag: 'Glass 3',
+        title: 'Specular Prism Sweep',
+        sub: 'Ein gemeinsamer, schräger Glas-Lichtstrahl gleitet über alle 5 Kapseln.'
       },
       {
-        id: 'd',
-        tag: 'Option D',
-        title: '5-Bar Wave & Timestamp Dots',
-        sub: 'Symmetrische 5-Bar-Welle + pulsierende Taktpunkte links pro Zeile.'
+        id: 'g4',
+        tag: 'Glass 4',
+        title: 'Frosted Depth Focus',
+        sub: 'Zeile 1→5 leuchtet jeweils als aktive Glas-Kapsel mit Tiefenfokus auf.'
       },
       {
-        id: 'e',
-        tag: 'Option E · Pro',
-        title: 'Apple Music Pro Glass Shine',
-        sub: 'Feine 1px-Glaskante oben + zweistufiger Pro-Lichtreflex auf jeder Zeile.'
+        id: 'g5',
+        tag: 'Glass 5',
+        title: 'Beat-Dot Glass Conductor',
+        sub: '3 Glas-Linsen-Beat-Dots vor Zeile 1 + sanftes Hochgleiten der Zeilen.'
       },
       {
-        id: 'f',
-        tag: 'Option F',
-        title: 'Active Line Focus Depth',
-        sub: 'Zeile 1→5 wandert durch den aktiven Fokus-Glow mit Tiefenwirkung.'
+        id: 'g6',
+        tag: 'Glass 6',
+        title: 'Spatial Glass Ribbon (Duett)',
+        sub: 'Hauptstimme links in Klarglas + Backing-Vocals rechts in Violett-Glas.'
       },
       {
-        id: 'g',
-        tag: 'Option G',
-        title: 'Dual-Voice Harmony (Duett)',
-        sub: 'Hauptstimme links + versetzte Backing-Vocal-Zeilen rechts in Violett.'
+        id: 'g7',
+        tag: 'Glass 7',
+        title: 'Aurora Glass Shimmer',
+        sub: 'Sanfte, GPU-freie Cover-Farb-Aura hinter den halbtransparenten Glas-Zeilen.'
       }
     ];
 
     let currentSong = 0;
-    let currentOption = 'a';
+    let currentOption = 'g2';
+    let compareWithLive = false;
 
     function renderTabs() {
       const grid = document.getElementById('options-grid');
       grid.innerHTML = OPTIONS.map(o => `
-        <button class="opt-tab ${o.id === currentOption ? 'active' : ''}" onclick="selectOption('${o.id}')">
+        <button class="opt-tab ${o.isLive ? 'is-live' : ''} ${o.id === currentOption ? 'active' : ''}" onclick="selectOption('${o.id}')">
           <div class="tag">${o.tag}</div>
           <div class="title">${o.title}</div>
           <div class="sub">${o.sub}</div>
@@ -392,25 +460,25 @@
       `).join('');
     }
 
-    function headerBars(isWave5 = false) {
-      if (isWave5) {
-        return `<div class="wave5"><span></span><span></span><span></span><span></span><span></span></div>`;
+    function headerMarkup(isGlass) {
+      const bars = `<div class="gp-load-bars"><span class="gp-load-bar"></span><span class="gp-load-bar"></span><span class="gp-load-bar"></span></div>`;
+      if (isGlass) {
+        return `<div class="gp-header-row"><div class="gp-header-pill">${bars}<span class="gp-header-label">Songtext wird geladen...</span></div></div>`;
       }
-      return `<div class="gp-load-bars"><span class="gp-load-bar"></span><span class="gp-load-bar"></span><span class="gp-load-bar"></span></div>`;
+      return `<div class="gp-header-row">${bars}<span class="gp-header-label">Songtext wird geladen...</span></div>`;
     }
 
-    function renderStage() {
-      const stage = document.getElementById('stage');
+    function buildOptionHtml(optId) {
       const s = SONGS[currentSong];
-      const o = OPTIONS.find(x => x.id === currentOption);
+      const isGlass = optId !== 'live';
+      const head = `
+        ${headerMarkup(isGlass)}
+        <h3 class="gp-song-title">${s.title}</h3>
+        <p class="gp-song-artist">${s.artist}</p>
+        <p class="gp-status">${s.status}</p>`;
 
-      let bodyHtml = '';
-      if (currentOption === 'base') {
-        bodyHtml = `
-          <div class="gp-header-row">${headerBars()}<span class="gp-header-label">Songtext wird geladen...</span></div>
-          <h3 class="gp-song-title">${s.title}</h3>
-          <p class="gp-song-artist">${s.artist}</p>
-          <p class="gp-status">${s.status}</p>
+      if (optId === 'live') {
+        return head + `
           <div class="gp-load-skel">
             <div class="gp-load-shimmer" style="width:72%"></div>
             <div class="gp-load-shimmer" style="width:88%"></div>
@@ -418,120 +486,117 @@
             <div class="gp-load-shimmer" style="width:82%"></div>
             <div class="gp-load-shimmer" style="width:48%"></div>
           </div>`;
-      } else if (currentOption === 'a') {
-        const rows = [
-          [78, 120, 64, 96],
-          [110, 84, 130, 58],
-          [68, 112, 74],
-          [94, 62, 128, 86],
-          [82, 108]
-        ];
-        let delay = 0;
-        const rowsHtml = rows.map(r => {
-          const pills = r.map(w => {
-            const d = (delay += 0.08).toFixed(2);
-            return `<span class="word-pill" style="width:${w}px;animation-delay:${d}s"></span>`;
-          }).join('');
-          return `<div class="word-line">${pills}</div>`;
-        }).join('');
-        bodyHtml = `
-          <div class="opt-a">
-            <div class="gp-header-row">${headerBars()}<span class="gp-header-label">Songtext wird geladen...</span></div>
-            <h3 class="gp-song-title">${s.title}</h3>
-            <p class="gp-song-artist">${s.artist}</p>
-            <p class="gp-status">${s.status}</p>
-            <div class="gp-load-skel">${rowsHtml}</div>
-          </div>`;
-      } else if (currentOption === 'b') {
-        bodyHtml = `
-          <div class="stage-aura"></div>
-          <div class="opt-b" style="position:relative;z-index:2">
-            <div class="gp-header-row">${headerBars()}<span class="gp-header-label">Songtext wird geladen...</span></div>
-            <h3 class="gp-song-title">${s.title}</h3>
-            <p class="gp-song-artist">${s.artist}</p>
-            <p class="gp-status">${s.status}</p>
-            <div class="gp-load-skel">
-              <div class="gp-load-shimmer" style="width:72%"></div>
-              <div class="gp-load-shimmer" style="width:88%"></div>
-              <div class="gp-load-shimmer" style="width:58%"></div>
-              <div class="gp-load-shimmer" style="width:82%"></div>
-              <div class="gp-load-shimmer" style="width:48%"></div>
-            </div>
-          </div>`;
-      } else if (currentOption === 'c') {
-        bodyHtml = `
-          <div class="gp-header-row">${headerBars()}<span class="gp-header-label">Songtext wird geladen...</span></div>
-          <h3 class="gp-song-title">${s.title}</h3>
-          <p class="gp-song-artist">${s.artist}</p>
-          <p class="gp-status">${s.status}</p>
-          <div class="beat-dots"><span class="beat-dot"></span><span class="beat-dot"></span><span class="beat-dot"></span></div>
+      }
+      if (optId === 'g1') {
+        return head + `
           <div class="gp-load-skel">
-            <div class="gp-load-shimmer slide-line" style="width:72%"></div>
-            <div class="gp-load-shimmer slide-line" style="width:88%"></div>
-            <div class="gp-load-shimmer slide-line" style="width:58%"></div>
-            <div class="gp-load-shimmer slide-line" style="width:82%"></div>
-            <div class="gp-load-shimmer slide-line" style="width:48%"></div>
-          </div>`;
-      } else if (currentOption === 'd') {
-        const widths = [72, 86, 58, 80, 48];
-        const rows = widths.map((w, i) => `
-          <div class="ts-row">
-            <span class="ts-dot" style="animation-delay:${(i*0.18).toFixed(2)}s"></span>
-            <div class="gp-load-shimmer" style="width:${w}%;animation-delay:${(i*0.18).toFixed(2)}s"></div>
-          </div>`).join('');
-        bodyHtml = `
-          <div class="gp-header-row">${headerBars(true)}<span class="gp-header-label">Songtext wird geladen...</span></div>
-          <h3 class="gp-song-title">${s.title}</h3>
-          <p class="gp-song-artist">${s.artist}</p>
-          <p class="gp-status">${s.status}</p>
-          <div class="gp-load-skel">${rows}</div>`;
-      } else if (currentOption === 'e') {
-        bodyHtml = `
-          <div class="gp-header-row">${headerBars()}<span class="gp-header-label">Songtext wird geladen...</span></div>
-          <h3 class="gp-song-title">${s.title}</h3>
-          <p class="gp-song-artist">${s.artist}</p>
-          <p class="gp-status">${s.status}</p>
-          <div class="gp-load-skel">
-            <div class="pro-skel" style="width:72%;animation-delay:0s"></div>
-            <div class="pro-skel" style="width:88%;animation-delay:.18s"></div>
-            <div class="pro-skel" style="width:58%;animation-delay:.36s"></div>
-            <div class="pro-skel" style="width:82%;animation-delay:.54s"></div>
-            <div class="pro-skel" style="width:48%;animation-delay:.72s"></div>
-          </div>`;
-      } else if (currentOption === 'f') {
-        bodyHtml = `
-          <div class="gp-header-row">${headerBars()}<span class="gp-header-label">Songtext wird geladen...</span></div>
-          <h3 class="gp-song-title">${s.title}</h3>
-          <p class="gp-song-artist">${s.artist}</p>
-          <p class="gp-status">${s.status}</p>
-          <div class="gp-load-skel">
-            <div class="focus-line" style="width:72%"></div>
-            <div class="focus-line" style="width:88%"></div>
-            <div class="focus-line" style="width:58%"></div>
-            <div class="focus-line" style="width:82%"></div>
-            <div class="focus-line" style="width:48%"></div>
-          </div>`;
-      } else if (currentOption === 'g') {
-        bodyHtml = `
-          <div class="gp-header-row">${headerBars()}<span class="gp-header-label">Songtext wird geladen...</span></div>
-          <h3 class="gp-song-title">${s.title}</h3>
-          <p class="gp-song-artist">${s.artist}</p>
-          <p class="gp-status">${s.status}</p>
-          <div class="gp-load-skel">
-            <div class="gp-load-shimmer" style="width:70%"></div>
-            <div class="gp-load-shimmer duet-right" style="width:54%"></div>
-            <div class="gp-load-shimmer" style="width:84%"></div>
-            <div class="gp-load-shimmer duet-right" style="width:46%"></div>
-            <div class="gp-load-shimmer" style="width:62%"></div>
+            <div class="glass-bar" style="width:72%;animation-delay:0s"></div>
+            <div class="glass-bar" style="width:88%;animation-delay:.18s"></div>
+            <div class="glass-bar" style="width:58%;animation-delay:.36s"></div>
+            <div class="glass-bar" style="width:82%;animation-delay:.54s"></div>
+            <div class="glass-bar" style="width:48%;animation-delay:.72s"></div>
           </div>`;
       }
+      if (optId === 'g2') {
+        const rows = [[76, 118, 64, 92], [108, 82, 128, 56], [68, 110, 74], [94, 62, 126, 84], [82, 108]];
+        let d = 0;
+        const rowsHtml = rows.map(r => `<div class="word-line">${r.map(w => `<span class="glass-word" style="width:${w}px;animation-delay:${(d+=0.08).toFixed(2)}s"></span>`).join('')}</div>`).join('');
+        return head + `<div class="gp-load-skel">${rowsHtml}</div>`;
+      }
+      if (optId === 'g3') {
+        return head + `
+          <div class="prism-wrap">
+            <div class="prism-sweep"></div>
+            <div class="gp-load-skel">
+              <div class="glass-bar" style="width:72%;animation-delay:0s"></div>
+              <div class="glass-bar" style="width:88%;animation-delay:.14s"></div>
+              <div class="glass-bar" style="width:58%;animation-delay:.28s"></div>
+              <div class="glass-bar" style="width:82%;animation-delay:.42s"></div>
+              <div class="glass-bar" style="width:48%;animation-delay:.56s"></div>
+            </div>
+          </div>`;
+      }
+      if (optId === 'g4') {
+        return head + `
+          <div class="gp-load-skel">
+            <div class="glass-focus" style="width:72%"></div>
+            <div class="glass-focus" style="width:88%"></div>
+            <div class="glass-focus" style="width:58%"></div>
+            <div class="glass-focus" style="width:82%"></div>
+            <div class="glass-focus" style="width:48%"></div>
+          </div>`;
+      }
+      if (optId === 'g5') {
+        return head + `
+          <div class="beat-dots"><span class="beat-lens"></span><span class="beat-lens"></span><span class="beat-lens"></span></div>
+          <div class="gp-load-skel">
+            <div class="glass-bar glass-slide" style="width:72%"></div>
+            <div class="glass-bar glass-slide" style="width:88%"></div>
+            <div class="glass-bar glass-slide" style="width:58%"></div>
+            <div class="glass-bar glass-slide" style="width:82%"></div>
+            <div class="glass-bar glass-slide" style="width:48%"></div>
+          </div>`;
+      }
+      if (optId === 'g6') {
+        return head + `
+          <div class="gp-load-skel">
+            <div class="glass-bar" style="width:70%;animation-delay:0s"></div>
+            <div class="glass-bar duet-glass-right" style="width:54%;animation-delay:.18s"></div>
+            <div class="glass-bar" style="width:84%;animation-delay:.36s"></div>
+            <div class="glass-bar duet-glass-right" style="width:46%;animation-delay:.54s"></div>
+            <div class="glass-bar" style="width:62%;animation-delay:.72s"></div>
+          </div>`;
+      }
+      if (optId === 'g7') {
+        return `
+          <div class="stage-aura"></div>
+          <div style="position:relative;z-index:2">${head}
+            <div class="gp-load-skel">
+              <div class="glass-bar" style="width:72%;animation-delay:0s"></div>
+              <div class="glass-bar" style="width:88%;animation-delay:.18s"></div>
+              <div class="glass-bar" style="width:58%;animation-delay:.36s"></div>
+              <div class="glass-bar" style="width:82%;animation-delay:.54s"></div>
+              <div class="glass-bar" style="width:48%;animation-delay:.72s"></div>
+            </div>
+          </div>`;
+      }
+      return '';
+    }
 
-      stage.innerHTML = `
-        <div class="stage-meta">
-          <span>Vorschau: <strong style="color:#fff">${o.tag} — ${o.title}</strong></span>
-          <span>Zero-GPU · 60–144 Hz ready</span>
-        </div>
-        <div class="stage-inner">${bodyHtml}</div>
+    function renderStage() {
+      const o = OPTIONS.find(x => x.id === currentOption);
+      const meta = document.getElementById('stage-meta');
+      const body = document.getElementById('stage-body');
+      const fsControls = document.getElementById('fs-controls');
+
+      meta.innerHTML = `
+        <span>Vorschau: <strong style="color:#fff">${o.tag} — ${o.title}</strong></span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span>Zero-GPU · Liquid Glass</span>
+          <button class="btn btn-primary" style="padding:5px 10px;font-size:11px;" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+        </div>`;
+
+      if (compareWithLive && currentOption !== 'live') {
+        body.classList.add('compare-mode');
+        body.innerHTML = `
+          <div class="pane">
+            <span class="pane-badge" style="color:#34d399;">Aktuell Live</span>
+            ${buildOptionHtml('live')}
+          </div>
+          <div class="pane">
+            <span class="pane-badge" style="color:#93c5fd;">${o.title}</span>
+            ${buildOptionHtml(currentOption)}
+          </div>`;
+      } else {
+        body.classList.remove('compare-mode');
+        body.innerHTML = `<div class="pane">${buildOptionHtml(currentOption)}</div>`;
+      }
+
+      fsControls.innerHTML = `
+        ${OPTIONS.map(opt => `<button class="btn ${opt.id === currentOption ? 'active' : ''}" style="padding:6px 10px;font-size:11px;" onclick="selectOption('${opt.id}')">${opt.isLive ? 'Live' : opt.tag.split(' · ')[0]}</button>`).join('')}
+        <button class="btn" style="padding:6px 10px;font-size:11px;" onclick="toggleCompare()">⚖️ Vergleich</button>
+        <button class="btn" style="padding:6px 10px;font-size:11px;" onclick="restartAnim()">🔄</button>
+        <button class="btn btn-primary" style="padding:6px 10px;font-size:11px;" onclick="exitFullscreen()">✕ Fullscreen beenden</button>
       `;
     }
 
@@ -543,16 +608,56 @@
 
     function setSong(idx, btn) {
       currentSong = idx;
-      document.querySelectorAll('.toolbar .btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.toolbar .btn').forEach(b => {
+        if (b.id !== 'compare-btn' && !b.classList.contains('btn-primary')) b.classList.remove('active');
+      });
       if (btn) btn.classList.add('active');
       renderStage();
     }
 
+    function toggleCompare() {
+      compareWithLive = !compareWithLive;
+      const btn = document.getElementById('compare-btn');
+      btn.textContent = compareWithLive ? '⚖️ Vergleich mit Live: AN' : '⚖️ Vergleich mit Live: AUS';
+      btn.classList.toggle('active', compareWithLive);
+      renderStage();
+    }
+
     function restartAnim() {
-      const stage = document.getElementById('stage');
-      stage.innerHTML = '';
+      const body = document.getElementById('stage-body');
+      body.innerHTML = '';
       requestAnimationFrame(() => renderStage());
     }
+
+    function enterFullscreen() {
+      const stage = document.getElementById('stage');
+      if (stage.requestFullscreen) {
+        stage.requestFullscreen().catch(() => stage.classList.add('is-fs-fallback'));
+      } else {
+        stage.classList.add('is-fs-fallback');
+      }
+    }
+
+    function exitFullscreen() {
+      const stage = document.getElementById('stage');
+      stage.classList.remove('is-fs-fallback');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleFullscreen() {
+      const stage = document.getElementById('stage');
+      if (document.fullscreenElement || stage.classList.contains('is-fs-fallback')) {
+        exitFullscreen();
+      } else {
+        enterFullscreen();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') exitFullscreen();
+    });
 
     renderTabs();
     renderStage();

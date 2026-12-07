@@ -1,10 +1,8 @@
 {
-  "version": "24.245.104",
-  "buildTime": "2026-11-25T16:00:00.000Z",
+  "version": "24.245.108",
+  "buildTime": "2026-12-07T12:25:00.000Z",
   "shortNotes": [
-    "Android Widget App v2.1.2: Feste Release-Signatur, exakte Spotify-Cover via oEmbed, Gamingpig-Branding & 'Nach Updates suchen'-Button",
-    "Widgets & Homescreen Menü entschlackt und dynamisch mit der aktuellsten APK-Version verknüpft",
-    "Lyrics-Canvas Fix: Kein Resetten mehr beim Bewegen der Maus über geöffnete Lyrics ohne Songtext",
-    "Roadmap Live-Sync auf 5-Minuten-Takt optimiert"
+    "Feste Streaming-Dienst-Reihenfolge beim Antippen des Covers (Spotify → Apple Music → Tidal → YouTube Music → Deezer → Amazon Music → SoundCloud)",
+    "Dynamic Island Timeline behoben: Kein Clipping mehr und flüssiger Echtzeit-Fortschritt beim Ausklappen"
   ]
 }
