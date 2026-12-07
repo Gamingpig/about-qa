@@ -756,6 +756,28 @@
     .pill-breathe {
       animation: specBreath calc(var(--shimmer-dur) * 1.3) ease-in-out infinite;
     }
+
+    /* ── GLASS 26: Pure Apple × Horizon Fusion ── */
+    .glass-pure-horizon {
+      position: relative; overflow: hidden;
+      height: var(--line-h);
+      border-radius: var(--line-r);
+      background-color: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.95));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.34));
+      border-top-color: rgba(255, 255, 255, calc(var(--edge-alpha) * 0.95));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.45));
+      background-image: linear-gradient(105deg, rgba(255,255,255,0) 25%, rgba(255,255,255, calc(var(--shine-alpha) * 0.85)) 50%, rgba(255,255,255,0) 75%);
+      background-size: 200% 100%; background-repeat: no-repeat;
+      animation: gpLoadShimmer var(--shimmer-dur) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      transform: translateZ(0); contain: paint;
+    }
+    .glass-pure-horizon::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255, calc(var(--edge-alpha) * 2.4)) 50%, transparent 100%);
+      background-size: 55% 100%; background-repeat: no-repeat;
+      animation: horizonGlint var(--shimmer-dur) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      animation-delay: inherit;
+    }
   </style>
 </head>
 <body>
@@ -877,6 +899,7 @@
       { id: 'g23', tag: 'Neu · Pure Apple', title: 'Frosted Glass Veil', sub: 'Weicher vertikaler Lichtschleier wandert von Zeile 1 bis 5 ohne Skalierung.' },
       { id: 'g24', tag: 'Neu · Pure Apple', title: 'Crystal Edge Dual Shimmer', sub: 'Scharfe Kristall-Glaskante oben & subtiler Akzent-Schimmer unten.' },
       { id: 'g25', tag: 'Neu · Pure Apple', title: 'Breathing Pill & Silk', sub: 'Header-Glaspille und seidige Glaszeilen atmen synchron wie aus einem Guss.' },
+      { id: 'g26', tag: '★ Fusion · Favorit', title: 'Pure Apple × Horizon', sub: 'Kombiniert Pure Apple Glass Minimal (1:1 Live-Look) mit dem wandernden 1px-Glaskanten-Glanz aus Horizon.' },
       /* Archiv (im klappbaren Menü) */
       { id: 'g2', archived: true, tag: 'Archiv · Glass 2', title: 'Liquid Glass Word-Chunks', sub: 'Wortkapseln mit Skalierungs-Atem.' },
       { id: 'g3', archived: true, tag: 'Archiv · Glass 3', title: 'Specular Prism Sweep', sub: 'Schräger Prismen-Lichtstrahl über alle 5 Kapseln.' },
@@ -893,7 +916,7 @@
     ];
 
     let currentSong = 0;
-    let currentOption = 'g14';
+    let currentOption = 'g26';
     let compareWithLive = false;
     let currentColorIdx = 0;
     let params = {
@@ -1158,6 +1181,9 @@
       }
       if (optId === 'g25') {
         return head + `<div class="gp-load-skel">${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-silk" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div>`).join('')}</div>`;
+      }
+      if (optId === 'g26') {
+        return head + `<div class="gp-load-skel">${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-pure-horizon" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div>`).join('')}</div>`;
       }
       return '';
     }
