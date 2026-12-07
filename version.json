@@ -1,9 +1,9 @@
 {
-  "version": "24.245.111",
-  "buildTime": "2026-12-07T14:27:00.000Z",
+  "version": "24.245.112",
+  "buildTime": "2026-12-07T20:45:00.000Z",
   "shortNotes": [
-    "Status-Seite repariert (Script-Syntaxfehler behoben & sicheres Loading-Cleanup)",
-    "Künstler-Galerie-Skeleton & System-Update-Prüfung (ohne Musik-EQ & mit AbortController) gefixt",
-    "Dynamisches Spotify Wrapped (aktuelles Jahr / 2026) & alle Ladeanimationen standardmäßig im Glass-Look"
+    "Echtes Spotify Wrapped 2026, 2025, 2024, 2023 & All-Time Top Songs direkt aus Spotify integriert",
+    "Status-Seite, Künstler-Galerie-Skeleton & System-Update-Prüfung (ohne Musik-EQ) repariert",
+    "Alle Ladeanimationen standardmäßig im Glass-Look bei aktivem Apple Lyrics Stil"
   ]
 }
