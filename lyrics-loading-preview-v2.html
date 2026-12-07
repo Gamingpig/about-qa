@@ -3,22 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Apple Music Glass · Lyrics-Loading Preview (v2) · Gamingpig</title>
+  <title>Apple Music Glass · Lyrics-Loading Studio (v2) · Gamingpig</title>
   <style>
     :root {
       --bg: #050814;
       --accent: #60a5fa;
+      --accent-rgb: 96, 165, 250;
       --accent-2: #a78bfa;
       --accent-glow: rgba(96, 165, 250, 0.55);
       --txt: rgba(255, 255, 255, 0.94);
       --muted: rgba(255, 255, 255, 0.45);
+      /* Tunable Animation Parameters */
+      --shimmer-dur: 2.1s;
+      --stagger: 0.18s;
+      --glass-alpha: 0.055;
+      --edge-alpha: 0.26;
+      --shine-alpha: 0.24;
+      --bar-speed: 1;
+      --line-h: 28px;
+      --line-r: 13px;
+      --line-gap: 14px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(900px 460px at 15% -5%, rgba(59, 130, 246, 0.16), transparent 60%),
+        radial-gradient(900px 460px at 15% -5%, rgba(var(--accent-rgb), 0.16), transparent 60%),
         radial-gradient(800px 460px at 88% 8%, rgba(168, 85, 247, 0.14), transparent 60%),
         var(--bg);
       color: var(--txt);
@@ -26,8 +37,8 @@
       padding: 24px 16px 64px;
       -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 1100px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 20px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 18px; }
     .pill {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 5px 12px; border-radius: 999px;
@@ -36,12 +47,12 @@
       margin-bottom: 10px;
     }
     h1 { margin: 0; font-size: clamp(22px, 4vw, 32px); font-weight: 800; letter-spacing: -0.02em; }
-    header p { margin: 8px auto 0; max-width: 720px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    header p { margin: 8px auto 0; max-width: 740px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 
     /* Controls */
     .toolbar {
       display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .btn {
       background: rgba(255, 255, 255, 0.06);
@@ -69,7 +80,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .opt-tab {
       text-align: left;
@@ -100,13 +111,14 @@
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(7, 11, 22, 0.96));
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.85);
-      padding: 24px 22px 34px;
+      padding: 22px 22px 24px;
       overflow: hidden;
       min-height: 460px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 18px;
     }
     .stage:fullscreen, .stage.is-fs-fallback {
       position: fixed;
@@ -116,15 +128,17 @@
       border: none;
       width: 100vw;
       height: 100vh;
-      padding: 28px 24px 24px;
+      margin: 0;
+      padding: 24px 24px 20px;
+      overflow-y: auto;
       background:
-        radial-gradient(1000px 600px at 20% 10%, rgba(59, 130, 246, 0.16), transparent 60%),
+        radial-gradient(1000px 600px at 20% 10%, rgba(var(--accent-rgb), 0.18), transparent 60%),
         radial-gradient(900px 580px at 82% 85%, rgba(168, 85, 247, 0.14), transparent 60%),
         #040711;
     }
     .stage-meta {
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -139,13 +153,13 @@
     }
     .stage-body {
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 24px;
-      padding: 24px 0;
+      padding: 22px 0;
       position: relative;
       z-index: 3;
     }
@@ -186,7 +200,7 @@
       align-items: center;
       padding: 10px 14px;
       border-radius: 18px;
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.14);
       position: relative;
       z-index: 6;
@@ -196,6 +210,54 @@
       display: flex;
     }
 
+    /* ── Parameter Tuner Panel ── */
+    .tuner-panel {
+      width: 100%;
+      max-width: 1120px;
+      border-radius: 24px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 20px;
+      position: relative;
+      z-index: 6;
+    }
+    .stage:fullscreen .tuner-panel,
+    .stage.is-fs-fallback .tuner-panel {
+      max-width: 980px;
+      margin-top: 12px;
+      background: rgba(10, 16, 32, 0.92);
+      display: none;
+    }
+    .stage.show-fs-tuner:fullscreen .tuner-panel,
+    .stage.show-fs-tuner.is-fs-fallback .tuner-panel {
+      display: block;
+    }
+    .tuner-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tuner-head h2 { margin: 0; font-size: 15px; font-weight: 800; color: #fff; }
+    .tuner-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px 18px;
+    }
+    .ctrl { display: flex; flex-direction: column; gap: 6px; }
+    .ctrl-top { display: flex; justify-content: space-between; font-size: 11.5px; color: #cbd5e1; font-weight: 600; }
+    .ctrl-val { font-family: ui-monospace, SFMono-Regular, monospace; color: #93c5fd; font-weight: 700; }
+    .ctrl input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .color-dots { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .color-dot {
+      width: 24px; height: 24px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.2);
+      cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .color-dot:hover { transform: scale(1.1); }
+    .color-dot.active { border-color: #fff; transform: scale(1.15); box-shadow: 0 0 12px var(--accent-glow); }
+
     /* ── BASE (Aktuelles System: Pure Apple Music Minimal) ── */
     .gp-load-bars { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
     .gp-load-bar {
@@ -204,11 +266,11 @@
       filter: drop-shadow(0 0 6px var(--accent-glow));
       transform-origin: bottom center;
       will-change: transform, opacity;
-      animation: gpLoadBar1 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      animation: gpLoadBar1 calc(1.15s / var(--bar-speed)) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
     }
     .gp-load-bar:nth-child(1) { height: 16px; }
-    .gp-load-bar:nth-child(2) { height: 18px; animation-name: gpLoadBar2; animation-duration: 0.85s; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .gp-load-bar:nth-child(3) { height: 14px; animation-name: gpLoadBar3; animation-duration: 1.35s; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    .gp-load-bar:nth-child(2) { height: 18px; animation-name: gpLoadBar2; animation-duration: calc(0.85s / var(--bar-speed)); animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .gp-load-bar:nth-child(3) { height: 14px; animation-name: gpLoadBar3; animation-duration: calc(1.35s / var(--bar-speed)); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
     @keyframes gpLoadBar1 { 0%,100% { transform: scaleY(0.34); opacity: 0.5; } 50% { transform: scaleY(1); opacity: 1; } }
     @keyframes gpLoadBar2 { 0%,100% { transform: scaleY(0.24); opacity: 0.55; } 50% { transform: scaleY(1); opacity: 1; } }
     @keyframes gpLoadBar3 { 0%,100% { transform: scaleY(0.42); opacity: 0.5; } 50% { transform: scaleY(1); opacity: 1; } }
@@ -217,17 +279,17 @@
     .gp-header-pill {
       display: inline-flex; align-items: center; gap: 10px;
       padding: 6px 12px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-top-color: rgba(255, 255, 255, 0.30);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px -10px rgba(0,0,0,0.6);
+      background: rgba(255, 255, 255, calc(var(--glass-alpha) * 1.1));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.5));
+      border-top-color: rgba(255, 255, 255, var(--edge-alpha));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.55)), 0 8px 20px -10px rgba(0,0,0,0.6);
     }
     .gp-header-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
     .gp-song-title { margin: 0; font-size: clamp(20px, 3vw, 26px); font-weight: 800; color: rgba(255,255,255,0.94); letter-spacing: -0.015em; }
     .gp-song-artist { margin: 4px 0 0; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.45); }
-    .gp-status { font-size: 12px; font-style: italic; color: rgba(147, 197, 253, 0.85); margin: 14px 0 16px; min-height: 16px; }
+    .gp-status { font-size: 12px; font-style: italic; color: rgba(var(--accent-rgb), 0.85); margin: 14px 0 16px; min-height: 16px; }
 
-    .gp-load-skel { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+    .gp-load-skel { display: flex; flex-direction: column; gap: var(--line-gap); width: 100%; }
     .gp-load-shimmer {
       height: 26px; border-radius: 12px;
       background-color: rgba(255, 255, 255, 0.06);
@@ -245,106 +307,109 @@
 
     /* ── GLASS BASIS (Apple Music Pro Glass) ── */
     .glass-bar {
-      height: 28px; border-radius: 13px;
-      background-color: rgba(255, 255, 255, 0.055);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-top-color: rgba(255, 255, 255, 0.26);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 18px -12px rgba(0,0,0,0.7);
-      background-image: linear-gradient(105deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.24) 48%, rgba(147,197,253,0.28) 54%, rgba(255,255,255,0) 80%);
+      height: var(--line-h);
+      border-radius: var(--line-r);
+      background-color: rgba(255, 255, 255, var(--glass-alpha));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.38));
+      border-top-color: rgba(255, 255, 255, var(--edge-alpha));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.55)), 0 8px 18px -12px rgba(0,0,0,0.7);
+      background-image: linear-gradient(105deg,
+        rgba(255,255,255,0) 20%,
+        rgba(255,255,255, var(--shine-alpha)) 48%,
+        rgba(var(--accent-rgb), calc(var(--shine-alpha) * 1.15)) 54%,
+        rgba(255,255,255,0) 80%);
       background-size: 220% 100%; background-repeat: no-repeat;
-      animation: gpLoadShimmer 2.1s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+      animation: gpLoadShimmer var(--shimmer-dur) cubic-bezier(0.35, 0, 0.25, 1) infinite;
       transform: translateZ(0); contain: paint;
     }
 
     /* ── GLASS 2: Liquid Glass Word-Chunks ── */
     .word-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .glass-word {
-      height: 26px; border-radius: 11px;
-      background-color: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-top-color: rgba(255, 255, 255, 0.25);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      background-image: linear-gradient(105deg, rgba(255,255,255,0) 18%, rgba(255,255,255,0.28) 49%, rgba(147,197,253,0.24) 55%, rgba(255,255,255,0) 82%);
+      height: var(--line-h);
+      border-radius: calc(var(--line-r) - 2px);
+      background-color: rgba(255, 255, 255, var(--glass-alpha));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.35));
+      border-top-color: rgba(255, 255, 255, var(--edge-alpha));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.5));
+      background-image: linear-gradient(105deg,
+        rgba(255,255,255,0) 18%,
+        rgba(255,255,255, var(--shine-alpha)) 49%,
+        rgba(var(--accent-rgb), var(--shine-alpha)) 55%,
+        rgba(255,255,255,0) 82%);
       background-size: 220% 100%; background-repeat: no-repeat;
-      animation: glassWordBreath 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      animation: glassWordBreath var(--shimmer-dur) cubic-bezier(0.4, 0, 0.2, 1) infinite;
       transform: translateZ(0);
     }
     @keyframes glassWordBreath {
       0%, 100% { background-position: 165% 0; opacity: 0.55; transform: scale(0.985); }
-      45%      { background-position: -145% 0; opacity: 1; transform: scale(1.02); border-top-color: rgba(255,255,255,0.42); }
+      45%      { background-position: -145% 0; opacity: 1; transform: scale(1.02); border-top-color: rgba(255,255,255, calc(var(--edge-alpha) * 1.4)); }
     }
 
     /* ── GLASS 3: Specular Prism Sweep ── */
     .prism-wrap { position: relative; overflow: hidden; border-radius: 18px; padding: 4px; }
     .prism-sweep {
       position: absolute; inset: 0; pointer-events: none; z-index: 4;
-      background: linear-gradient(112deg, transparent 30%, rgba(255,255,255,0.16) 46%, rgba(147,197,253,0.22) 50%, rgba(196,181,253,0.16) 54%, transparent 70%);
+      background: linear-gradient(112deg,
+        transparent 30%,
+        rgba(255,255,255, calc(var(--shine-alpha) * 0.7)) 46%,
+        rgba(var(--accent-rgb), var(--shine-alpha)) 50%,
+        rgba(196,181,253, calc(var(--shine-alpha) * 0.75)) 54%,
+        transparent 70%);
       transform: translateX(-110%);
-      animation: prismGlide 2.3s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+      animation: prismGlide var(--shimmer-dur) cubic-bezier(0.35, 0, 0.25, 1) infinite;
     }
-    @keyframes prismGlide {
-      0% { transform: translateX(-110%); }
-      100% { transform: translateX(110%); }
-    }
+    @keyframes prismGlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(110%); } }
 
     /* ── GLASS 4: Frosted Depth Focus ── */
     .glass-focus {
-      height: 28px; border-radius: 13px;
-      background-color: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-top-color: rgba(255, 255, 255, 0.22);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      background-image: linear-gradient(105deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0) 80%);
+      height: var(--line-h);
+      border-radius: var(--line-r);
+      background-color: rgba(255, 255, 255, var(--glass-alpha));
+      border: 1px solid rgba(255, 255, 255, calc(var(--edge-alpha) * 0.35));
+      border-top-color: rgba(255, 255, 255, var(--edge-alpha));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--edge-alpha) * 0.5));
+      background-image: linear-gradient(105deg, rgba(255,255,255,0) 20%, rgba(255,255,255, var(--shine-alpha)) 50%, rgba(255,255,255,0) 80%);
       background-size: 200% 100%; background-repeat: no-repeat;
       transform-origin: left center;
-      animation: glassFocusWave 3.5s ease-in-out infinite, gpLoadShimmer 2.2s linear infinite;
+      animation: glassFocusWave calc(var(--shimmer-dur) * 1.6) ease-in-out infinite, gpLoadShimmer var(--shimmer-dur) linear infinite;
     }
-    .glass-focus:nth-child(1) { animation-delay: 0s, 0s; }
-    .glass-focus:nth-child(2) { animation-delay: 0.7s, 0.2s; }
-    .glass-focus:nth-child(3) { animation-delay: 1.4s, 0.4s; }
-    .glass-focus:nth-child(4) { animation-delay: 2.1s, 0.6s; }
-    .glass-focus:nth-child(5) { animation-delay: 2.8s, 0.8s; }
     @keyframes glassFocusWave {
-      0%, 100% { opacity: 0.38; transform: scale(0.985); background-color: rgba(255,255,255,0.04); }
-      20%      { opacity: 1; transform: scale(1.02); background-color: rgba(96,165,250,0.16); border-color: rgba(147,197,253,0.35); border-top-color: rgba(255,255,255,0.48); }
-      45%      { opacity: 0.45; transform: scale(0.99); background-color: rgba(255,255,255,0.05); }
+      0%, 100% { opacity: 0.38; transform: scale(0.985); background-color: rgba(255,255,255, calc(var(--glass-alpha) * 0.8)); }
+      20%      { opacity: 1; transform: scale(1.02); background-color: rgba(var(--accent-rgb), 0.16); border-color: rgba(var(--accent-rgb), 0.38); border-top-color: rgba(255,255,255, calc(var(--edge-alpha) * 1.6)); }
+      45%      { opacity: 0.45; transform: scale(0.99); background-color: rgba(255,255,255, var(--glass-alpha)); }
     }
 
     /* ── GLASS 5: Beat-Dot Glass Lenses + Slide-In ── */
     .beat-dots { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
     .beat-lens {
       width: 11px; height: 11px; border-radius: 999px;
-      background: rgba(96, 165, 250, 0.35);
+      background: rgba(var(--accent-rgb), 0.35);
       border: 1px solid rgba(255, 255, 255, 0.35);
       box-shadow: inset 0 1px 1px rgba(255,255,255,0.45), 0 0 12px var(--accent-glow);
-      animation: beatDotPulse 1.5s ease-in-out infinite;
+      animation: beatDotPulse calc(1.5s / var(--bar-speed)) ease-in-out infinite;
     }
     .beat-lens:nth-child(2) { animation-delay: 0.25s; }
     .beat-lens:nth-child(3) { animation-delay: 0.50s; }
     @keyframes beatDotPulse { 0%,100% { transform: scale(0.7); opacity: 0.38; } 45% { transform: scale(1.22); opacity: 1; } }
     .glass-slide {
-      animation: gpSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both, gpLoadShimmer 2.1s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+      animation: gpSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both, gpLoadShimmer var(--shimmer-dur) cubic-bezier(0.35, 0, 0.25, 1) infinite;
     }
-    .glass-slide:nth-child(1) { animation-delay: 0.04s, 0.04s; }
-    .glass-slide:nth-child(2) { animation-delay: 0.12s, 0.22s; }
-    .glass-slide:nth-child(3) { animation-delay: 0.20s, 0.40s; }
-    .glass-slide:nth-child(4) { animation-delay: 0.28s, 0.58s; }
-    .glass-slide:nth-child(5) { animation-delay: 0.36s, 0.76s; }
     @keyframes gpSlideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
     /* ── GLASS 6: Spatial Glass Ribbon (Duett) ── */
     .duet-glass-right {
       align-self: flex-end;
-      background-color: rgba(167, 139, 250, 0.11) !important;
-      border-top-color: rgba(221, 214, 254, 0.35) !important;
-      background-image: linear-gradient(105deg, rgba(255,255,255,0) 20%, rgba(221,214,254,0.28) 50%, rgba(255,255,255,0) 80%) !important;
+      background-color: rgba(167, 139, 250, calc(var(--glass-alpha) * 1.8)) !important;
+      border-top-color: rgba(221, 214, 254, calc(var(--edge-alpha) * 1.3)) !important;
+      background-image: linear-gradient(105deg, rgba(255,255,255,0) 20%, rgba(221,214,254, var(--shine-alpha)) 50%, rgba(255,255,255,0) 80%) !important;
     }
 
     /* ── GLASS 7: Aurora Glass Shimmer ── */
     .stage-aura {
       position: absolute; inset: -25%;
       background:
-        radial-gradient(circle at 28% 35%, rgba(96, 165, 250, 0.20), transparent 45%),
+        radial-gradient(circle at 28% 35%, rgba(var(--accent-rgb), 0.20), transparent 45%),
         radial-gradient(circle at 74% 66%, rgba(167, 139, 250, 0.18), transparent 48%);
       pointer-events: none; z-index: 1;
       animation: auraFloat 6.5s ease-in-out infinite alternate;
@@ -359,12 +424,11 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="pill">🧊 Liquid Glass · Apple Music Lyrics-Loading Evolution</div>
-      <h1>Apple Music Glass Ladeanimationen</h1>
+      <div class="pill">🧊 Liquid Glass · Apple Music Lyrics-Loading Studio</div>
+      <h1>Apple Music Glass Ladeanimationen + Parameter-Studio</h1>
       <p>
-        Basierend auf der <strong>Apple Music Pro Glass</strong>-Ästhetik (1px Spekular-Glaskante, gefrostete Kapseln, 0% Blur-Overhead) —
-        inklusive direktem Vergleich zur <strong>aktuellen Live-Version</strong> und echtem <strong>Fullscreen-Modus</strong>.
-        <br>Hinweis: Sobald du dich entschieden hast, greift dieser Stil automatisch immer dann, wenn <strong>Liquid Glass</strong> aktiv ist.
+        Basierend auf der <strong>Apple Music Pro Glass</strong>-Ästhetik — jetzt mit <strong>Live-Parametern</strong> (Tempo, Glaskante, Deckkraft, Reflex, Größe, Farbe),
+        <strong>Fullscreen-Modus</strong> und direktem Vergleich zur <strong>aktuellen Live-Version</strong>.
       </p>
     </header>
 
@@ -383,6 +447,57 @@
       <div class="stage-meta" id="stage-meta"></div>
       <div class="stage-body" id="stage-body"></div>
       <div class="fs-controls" id="fs-controls"></div>
+      <section class="tuner-panel" id="tuner-panel">
+        <div class="tuner-head">
+          <h2>🎛️ Animations-Feintuning (Live-Vorschau)</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" id="copy-preset-btn" onclick="copyPreset()">📋 Meine Werte kopieren</button>
+            <button class="btn" onclick="resetParams()">↺ Standard</button>
+          </div>
+        </div>
+        <div class="tuner-grid">
+          <div class="ctrl">
+            <div class="ctrl-top"><span>Shimmer-Tempo</span><span class="ctrl-val" id="val-shimmer">2.1s</span></div>
+            <input type="range" id="rng-shimmer" min="1.0" max="4.0" step="0.1" value="2.1" oninput="updateParam('shimmer', this.value)" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>Kaskaden-Versatz</span><span class="ctrl-val" id="val-stagger">0.18s</span></div>
+            <input type="range" id="rng-stagger" min="0.00" max="0.40" step="0.02" value="0.18" oninput="updateParam('stagger', this.value)" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>Glas-Deckkraft</span><span class="ctrl-val" id="val-glass">5.5%</span></div>
+            <input type="range" id="rng-glass" min="0.02" max="0.18" step="0.005" value="0.055" oninput="updateParam('glass', this.value)" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>Glaskanten-Glanz (1px)</span><span class="ctrl-val" id="val-edge">26%</span></div>
+            <input type="range" id="rng-edge" min="0.05" max="0.60" step="0.01" value="0.26" oninput="updateParam('edge', this.value)" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>Lichtreflex-Stärke</span><span class="ctrl-val" id="val-shine">24%</span></div>
+            <input type="range" id="rng-shine" min="0.08" max="0.55" step="0.01" value="0.24" oninput="updateParam('shine', this.value)" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>Soundbar-Geschwindigkeit</span><span class="ctrl-val" id="val-barspeed">1.0x</span></div>
+            <input type="range" id="rng-barspeed" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updateParam('barspeed', this.value)" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>Zeilen-Höhe</span><span class="ctrl-val" id="val-lineh">28px</span></div>
+            <input type="range" id="rng-lineh" min="18" max="38" step="1" value="28" oninput="updateParam('lineh', this.value)" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>Ecken-Radius</span><span class="ctrl-val" id="val-liner">13px</span></div>
+            <input type="range" id="rng-liner" min="6" max="22" step="1" value="13" oninput="updateParam('liner', this.value)" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>Zeilen-Abstand</span><span class="ctrl-val" id="val-gap">14px</span></div>
+            <input type="range" id="rng-gap" min="6" max="24" step="1" value="14" oninput="updateParam('gap', this.value)" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>Akzent-Farbe</span><span class="ctrl-val" id="val-color">Apple Blue</span></div>
+            <div class="color-dots" id="color-dots"></div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -393,61 +508,117 @@
       { title: 'Starboy', artist: 'The Weeknd, Daft Punk', status: 'Bereite Apple Music Pro Wort-Sync vor…' }
     ];
 
+    const COLORS = [
+      { name: 'Apple Blue', hex: '#60a5fa', rgb: '96, 165, 250' },
+      { name: 'Ice Cyan', hex: '#22d3ee', rgb: '34, 211, 238' },
+      { name: 'Violet', hex: '#a78bfa', rgb: '167, 139, 250' },
+      { name: 'Rose', hex: '#f472b6', rgb: '244, 114, 182' },
+      { name: 'Emerald', hex: '#34d399', rgb: '52, 211, 153' },
+      { name: 'Pure White', hex: '#ffffff', rgb: '255, 255, 255' }
+    ];
+
     const OPTIONS = [
-      {
-        id: 'live',
-        isLive: true,
-        tag: 'Aktuell Live (Referenz)',
-        title: 'Pure Apple Music Minimal',
-        sub: 'Deine aktuelle Live-Version — zum direkten Vergleich.'
-      },
-      {
-        id: 'g1',
-        tag: 'Glass 1 · Basis',
-        title: 'Apple Music Pro Glass',
-        sub: '1px Spekular-Glaskante oben + zweistufiger Pro-Lichtreflex.'
-      },
-      {
-        id: 'g2',
-        tag: 'Glass 2 · Favorit',
-        title: 'Liquid Glass Word-Chunks',
-        sub: 'Einzelne Glas-Wortkapseln atmen wie beim echten Wort-Sync nacheinander auf.'
-      },
-      {
-        id: 'g3',
-        tag: 'Glass 3',
-        title: 'Specular Prism Sweep',
-        sub: 'Ein gemeinsamer, schräger Glas-Lichtstrahl gleitet über alle 5 Kapseln.'
-      },
-      {
-        id: 'g4',
-        tag: 'Glass 4',
-        title: 'Frosted Depth Focus',
-        sub: 'Zeile 1→5 leuchtet jeweils als aktive Glas-Kapsel mit Tiefenfokus auf.'
-      },
-      {
-        id: 'g5',
-        tag: 'Glass 5',
-        title: 'Beat-Dot Glass Conductor',
-        sub: '3 Glas-Linsen-Beat-Dots vor Zeile 1 + sanftes Hochgleiten der Zeilen.'
-      },
-      {
-        id: 'g6',
-        tag: 'Glass 6',
-        title: 'Spatial Glass Ribbon (Duett)',
-        sub: 'Hauptstimme links in Klarglas + Backing-Vocals rechts in Violett-Glas.'
-      },
-      {
-        id: 'g7',
-        tag: 'Glass 7',
-        title: 'Aurora Glass Shimmer',
-        sub: 'Sanfte, GPU-freie Cover-Farb-Aura hinter den halbtransparenten Glas-Zeilen.'
-      }
+      { id: 'live', isLive: true, tag: 'Aktuell Live (Referenz)', title: 'Pure Apple Music Minimal', sub: 'Deine aktuelle Live-Version — zum direkten Vergleich.' },
+      { id: 'g1', tag: 'Glass 1 · Basis', title: 'Apple Music Pro Glass', sub: '1px Spekular-Glaskante oben + zweistufiger Pro-Lichtreflex.' },
+      { id: 'g2', tag: 'Glass 2 · Favorit', title: 'Liquid Glass Word-Chunks', sub: 'Einzelne Glas-Wortkapseln atmen wie beim echten Wort-Sync nacheinander auf.' },
+      { id: 'g3', tag: 'Glass 3', title: 'Specular Prism Sweep', sub: 'Ein gemeinsamer, schräger Glas-Lichtstrahl gleitet über alle 5 Kapseln.' },
+      { id: 'g4', tag: 'Glass 4', title: 'Frosted Depth Focus', sub: 'Zeile 1→5 leuchtet jeweils als aktive Glas-Kapsel mit Tiefenfokus auf.' },
+      { id: 'g5', tag: 'Glass 5', title: 'Beat-Dot Glass Conductor', sub: '3 Glas-Linsen-Beat-Dots vor Zeile 1 + sanftes Hochgleiten der Zeilen.' },
+      { id: 'g6', tag: 'Glass 6', title: 'Spatial Glass Ribbon (Duett)', sub: 'Hauptstimme links in Klarglas + Backing-Vocals rechts in Violett-Glas.' },
+      { id: 'g7', tag: 'Glass 7', title: 'Aurora Glass Shimmer', sub: 'Sanfte, GPU-freie Cover-Farb-Aura hinter den halbtransparenten Glas-Zeilen.' }
     ];
 
     let currentSong = 0;
     let currentOption = 'g2';
     let compareWithLive = false;
+    let currentColorIdx = 0;
+    let params = {
+      shimmer: 2.1, stagger: 0.18, glass: 0.055, edge: 0.26, shine: 0.24,
+      barspeed: 1.0, lineh: 28, liner: 13, gap: 14
+    };
+
+    function renderColorDots() {
+      const el = document.getElementById('color-dots');
+      el.innerHTML = COLORS.map((c, idx) => `
+        <button class="color-dot ${idx === currentColorIdx ? 'active' : ''}" title="${c.name}"
+          style="background:${c.hex}" onclick="setAccentColor(${idx})"></button>
+      `).join('');
+    }
+
+    function setAccentColor(idx) {
+      currentColorIdx = idx;
+      const c = COLORS[idx];
+      const r = document.documentElement.style;
+      r.setProperty('--accent', c.hex);
+      r.setProperty('--accent-rgb', c.rgb);
+      r.setProperty('--accent-glow', `rgba(${c.rgb}, 0.55)`);
+      document.getElementById('val-color').textContent = c.name;
+      renderColorDots();
+    }
+
+    function updateParam(key, rawVal) {
+      const val = parseFloat(rawVal);
+      params[key] = val;
+      const r = document.documentElement.style;
+      if (key === 'shimmer') {
+        r.setProperty('--shimmer-dur', val.toFixed(1) + 's');
+        document.getElementById('val-shimmer').textContent = val.toFixed(1) + 's';
+      } else if (key === 'stagger') {
+        r.setProperty('--stagger', val.toFixed(2) + 's');
+        document.getElementById('val-stagger').textContent = val.toFixed(2) + 's';
+        renderStage();
+      } else if (key === 'glass') {
+        r.setProperty('--glass-alpha', val);
+        document.getElementById('val-glass').textContent = (val * 100).toFixed(1) + '%';
+      } else if (key === 'edge') {
+        r.setProperty('--edge-alpha', val);
+        document.getElementById('val-edge').textContent = Math.round(val * 100) + '%';
+      } else if (key === 'shine') {
+        r.setProperty('--shine-alpha', val);
+        document.getElementById('val-shine').textContent = Math.round(val * 100) + '%';
+      } else if (key === 'barspeed') {
+        r.setProperty('--bar-speed', val);
+        document.getElementById('val-barspeed').textContent = val.toFixed(1) + 'x';
+      } else if (key === 'lineh') {
+        r.setProperty('--line-h', val + 'px');
+        document.getElementById('val-lineh').textContent = val + 'px';
+      } else if (key === 'liner') {
+        r.setProperty('--line-r', val + 'px');
+        document.getElementById('val-liner').textContent = val + 'px';
+      } else if (key === 'gap') {
+        r.setProperty('--line-gap', val + 'px');
+        document.getElementById('val-gap').textContent = val + 'px';
+      }
+    }
+
+    function resetParams() {
+      params = { shimmer: 2.1, stagger: 0.18, glass: 0.055, edge: 0.26, shine: 0.24, barspeed: 1.0, lineh: 28, liner: 13, gap: 14 };
+      document.getElementById('rng-shimmer').value = params.shimmer;
+      document.getElementById('rng-stagger').value = params.stagger;
+      document.getElementById('rng-glass').value = params.glass;
+      document.getElementById('rng-edge').value = params.edge;
+      document.getElementById('rng-shine').value = params.shine;
+      document.getElementById('rng-barspeed').value = params.barspeed;
+      document.getElementById('rng-lineh').value = params.lineh;
+      document.getElementById('rng-liner').value = params.liner;
+      document.getElementById('rng-gap').value = params.gap;
+      Object.entries(params).forEach(([k, v]) => updateParam(k, v));
+      setAccentColor(0);
+    }
+
+    function copyPreset() {
+      const o = OPTIONS.find(x => x.id === currentOption);
+      const payload = {
+        option: `${o.tag} (${o.title})`,
+        accentColor: COLORS[currentColorIdx].name,
+        ...params
+      };
+      navigator.clipboard.writeText(JSON.stringify(payload, null, 2)).then(() => {
+        const btn = document.getElementById('copy-preset-btn');
+        btn.textContent = '✅ Kopiert!';
+        setTimeout(() => { btn.textContent = '📋 Meine Werte kopieren'; }, 1800);
+      });
+    }
 
     function renderTabs() {
       const grid = document.getElementById('options-grid');
@@ -471,6 +642,7 @@
     function buildOptionHtml(optId) {
       const s = SONGS[currentSong];
       const isGlass = optId !== 'live';
+      const st = params.stagger;
       const head = `
         ${headerMarkup(isGlass)}
         <h3 class="gp-song-title">${s.title}</h3>
@@ -490,17 +662,14 @@
       if (optId === 'g1') {
         return head + `
           <div class="gp-load-skel">
-            <div class="glass-bar" style="width:72%;animation-delay:0s"></div>
-            <div class="glass-bar" style="width:88%;animation-delay:.18s"></div>
-            <div class="glass-bar" style="width:58%;animation-delay:.36s"></div>
-            <div class="glass-bar" style="width:82%;animation-delay:.54s"></div>
-            <div class="glass-bar" style="width:48%;animation-delay:.72s"></div>
+            ${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-bar" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div>`).join('')}
           </div>`;
       }
       if (optId === 'g2') {
         const rows = [[76, 118, 64, 92], [108, 82, 128, 56], [68, 110, 74], [94, 62, 126, 84], [82, 108]];
-        let d = 0;
-        const rowsHtml = rows.map(r => `<div class="word-line">${r.map(w => `<span class="glass-word" style="width:${w}px;animation-delay:${(d+=0.08).toFixed(2)}s"></span>`).join('')}</div>`).join('');
+        let idx = 0;
+        const step = Math.max(0.03, st * 0.45);
+        const rowsHtml = rows.map(r => `<div class="word-line">${r.map(w => `<span class="glass-word" style="width:${w}px;animation-delay:${((idx++)*step).toFixed(2)}s"></span>`).join('')}</div>`).join('');
         return head + `<div class="gp-load-skel">${rowsHtml}</div>`;
       }
       if (optId === 'g3') {
@@ -508,43 +677,28 @@
           <div class="prism-wrap">
             <div class="prism-sweep"></div>
             <div class="gp-load-skel">
-              <div class="glass-bar" style="width:72%;animation-delay:0s"></div>
-              <div class="glass-bar" style="width:88%;animation-delay:.14s"></div>
-              <div class="glass-bar" style="width:58%;animation-delay:.28s"></div>
-              <div class="glass-bar" style="width:82%;animation-delay:.42s"></div>
-              <div class="glass-bar" style="width:48%;animation-delay:.56s"></div>
+              ${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-bar" style="width:${w}%;animation-delay:${(i*st*0.8).toFixed(2)}s"></div>`).join('')}
             </div>
           </div>`;
       }
       if (optId === 'g4') {
         return head + `
           <div class="gp-load-skel">
-            <div class="glass-focus" style="width:72%"></div>
-            <div class="glass-focus" style="width:88%"></div>
-            <div class="glass-focus" style="width:58%"></div>
-            <div class="glass-focus" style="width:82%"></div>
-            <div class="glass-focus" style="width:48%"></div>
+            ${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-focus" style="width:${w}%;animation-delay:${(i*0.65).toFixed(2)}s, ${(i*st).toFixed(2)}s"></div>`).join('')}
           </div>`;
       }
       if (optId === 'g5') {
         return head + `
           <div class="beat-dots"><span class="beat-lens"></span><span class="beat-lens"></span><span class="beat-lens"></span></div>
           <div class="gp-load-skel">
-            <div class="glass-bar glass-slide" style="width:72%"></div>
-            <div class="glass-bar glass-slide" style="width:88%"></div>
-            <div class="glass-bar glass-slide" style="width:58%"></div>
-            <div class="glass-bar glass-slide" style="width:82%"></div>
-            <div class="glass-bar glass-slide" style="width:48%"></div>
+            ${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-bar glass-slide" style="width:${w}%;animation-delay:${(0.04+i*0.08).toFixed(2)}s, ${(i*st).toFixed(2)}s"></div>`).join('')}
           </div>`;
       }
       if (optId === 'g6') {
+        const items = [{w:70,r:false},{w:54,r:true},{w:84,r:false},{w:46,r:true},{w:62,r:false}];
         return head + `
           <div class="gp-load-skel">
-            <div class="glass-bar" style="width:70%;animation-delay:0s"></div>
-            <div class="glass-bar duet-glass-right" style="width:54%;animation-delay:.18s"></div>
-            <div class="glass-bar" style="width:84%;animation-delay:.36s"></div>
-            <div class="glass-bar duet-glass-right" style="width:46%;animation-delay:.54s"></div>
-            <div class="glass-bar" style="width:62%;animation-delay:.72s"></div>
+            ${items.map((it, i) => `<div class="glass-bar ${it.r ? 'duet-glass-right' : ''}" style="width:${it.w}%;animation-delay:${(i*st).toFixed(2)}s"></div>`).join('')}
           </div>`;
       }
       if (optId === 'g7') {
@@ -552,11 +706,7 @@
           <div class="stage-aura"></div>
           <div style="position:relative;z-index:2">${head}
             <div class="gp-load-skel">
-              <div class="glass-bar" style="width:72%;animation-delay:0s"></div>
-              <div class="glass-bar" style="width:88%;animation-delay:.18s"></div>
-              <div class="glass-bar" style="width:58%;animation-delay:.36s"></div>
-              <div class="glass-bar" style="width:82%;animation-delay:.54s"></div>
-              <div class="glass-bar" style="width:48%;animation-delay:.72s"></div>
+              ${[72, 88, 58, 82, 48].map((w, i) => `<div class="glass-bar" style="width:${w}%;animation-delay:${(i*st).toFixed(2)}s"></div>`).join('')}
             </div>
           </div>`;
       }
@@ -595,8 +745,9 @@
       fsControls.innerHTML = `
         ${OPTIONS.map(opt => `<button class="btn ${opt.id === currentOption ? 'active' : ''}" style="padding:6px 10px;font-size:11px;" onclick="selectOption('${opt.id}')">${opt.isLive ? 'Live' : opt.tag.split(' · ')[0]}</button>`).join('')}
         <button class="btn" style="padding:6px 10px;font-size:11px;" onclick="toggleCompare()">⚖️ Vergleich</button>
+        <button class="btn" style="padding:6px 10px;font-size:11px;" onclick="toggleFsTuner()">🎛️ Tuning</button>
         <button class="btn" style="padding:6px 10px;font-size:11px;" onclick="restartAnim()">🔄</button>
-        <button class="btn btn-primary" style="padding:6px 10px;font-size:11px;" onclick="exitFullscreen()">✕ Fullscreen beenden</button>
+        <button class="btn btn-primary" style="padding:6px 10px;font-size:11px;" onclick="exitFullscreen()">✕ Beenden</button>
       `;
     }
 
@@ -621,6 +772,10 @@
       btn.textContent = compareWithLive ? '⚖️ Vergleich mit Live: AN' : '⚖️ Vergleich mit Live: AUS';
       btn.classList.toggle('active', compareWithLive);
       renderStage();
+    }
+
+    function toggleFsTuner() {
+      document.getElementById('stage').classList.toggle('show-fs-tuner');
     }
 
     function restartAnim() {
@@ -659,6 +814,7 @@
       if (e.key === 'Escape') exitFullscreen();
     });
 
+    renderColorDots();
     renderTabs();
     renderStage();
   </script>
