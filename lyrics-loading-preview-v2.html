@@ -778,6 +778,24 @@
       animation: gpLoadShimmer var(--shimmer-dur) cubic-bezier(0.4, 0, 0.2, 1) infinite;
       animation-delay: inherit;
     }
+    /* ── Area Preview Cards (Wrapped, Galerie, Bio & Hits, Roadmap) ── */
+    .preview-card-list { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .preview-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .preview-thumb { width: 42px; height: 42px; flex-shrink: 0; border-radius: 11px; }
+    .preview-thumb.round { border-radius: 999px; }
+    .preview-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+    .roadmap-card {
+      padding: 14px 16px; border-radius: 18px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .roadmap-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   </style>
 </head>
 <body>
@@ -798,6 +816,14 @@
       <button class="btn" id="compare-btn" onclick="toggleCompare()">⚖️ Vergleich mit Live: AUS</button>
       <button class="btn" onclick="restartAnim()">🔄 Neu starten</button>
       <button class="btn btn-primary" onclick="enterFullscreen()">⛶ Fullscreen</button>
+    </div>
+    <div class="toolbar" id="area-toolbar">
+      <span style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;">Bereich:</span>
+      <button class="btn active" onclick="setArea('lyrics', this)">🎤 Lyrics</button>
+      <button class="btn" onclick="setArea('wrapped', this)">📊 Wrapped</button>
+      <button class="btn" onclick="setArea('gallery', this)">🖼️ Künstler-Galerie</button>
+      <button class="btn" onclick="setArea('bio', this)">📖 Bio &amp; Hits</button>
+      <button class="btn" onclick="setArea('roadmap', this)">🗺️ Roadmap</button>
     </div>
 
     <div class="options-grid" id="options-grid"></div>
@@ -917,6 +943,7 @@
 
     let currentSong = 0;
     let currentOption = 'g26';
+    let currentArea = 'lyrics';
     let compareWithLive = false;
     let currentColorIdx = 0;
     let params = {
@@ -1188,6 +1215,74 @@
       return '';
     }
 
+    function buildAreaHtml(optId) {
+      if (currentArea === 'lyrics') return buildOptionHtml(optId);
+      const isGlass = optId !== 'live';
+      const cls = isGlass ? 'glass-pure-horizon' : 'gp-load-shimmer';
+      const st = params.stagger;
+
+      if (currentArea === 'wrapped') {
+        const rows = [74, 86, 60, 78].map((w, i) => `
+          <div class="preview-row">
+            <div class="${cls} preview-thumb ${i % 2 === 1 ? 'round' : ''}" style="height:42px;animation-delay:${(i*st).toFixed(2)}s"></div>
+            <div class="preview-lines">
+              <div class="${cls}" style="width:${w}%;height:14px;border-radius:8px;animation-delay:${(i*st).toFixed(2)}s"></div>
+              <div class="${cls}" style="width:${Math.max(34, w - 28)}%;height:10px;border-radius:6px;animation-delay:${(i*st).toFixed(2)}s"></div>
+            </div>
+          </div>`).join('');
+        return `${headerMarkup(isGlass)}<p class="gp-status" style="margin-top:0;">Stats.fm Wrapped · Top-Tracks &amp; Künstler</p><div class="preview-card-list">${rows}</div>`;
+      }
+      if (currentArea === 'gallery') {
+        return `
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:240px;gap:14px;text-align:center;">
+            ${headerMarkup(isGlass)}
+            <div class="gp-load-skel" style="width:220px;align-items:center;">
+              <div class="${cls}" style="width:88%;height:14px;border-radius:8px;animation-delay:0s"></div>
+              <div class="${cls}" style="width:62%;height:11px;border-radius:7px;animation-delay:${st.toFixed(2)}s"></div>
+            </div>
+          </div>`;
+      }
+      if (currentArea === 'bio') {
+        const bioLines = [88, 94, 72].map((w, i) => `<div class="${cls}" style="width:${w}%;height:13px;border-radius:7px;margin:0 auto;animation-delay:${(i*st).toFixed(2)}s"></div>`).join('');
+        const hitRows = [70, 82, 60].map((w, i) => `
+          <div class="preview-row">
+            <div class="${cls}" style="width:36px;height:36px;border-radius:10px;flex-shrink:0;animation-delay:${(i*st).toFixed(2)}s"></div>
+            <div class="preview-lines">
+              <div class="${cls}" style="width:${w}%;height:13px;border-radius:7px;animation-delay:${(i*st).toFixed(2)}s"></div>
+              <div class="${cls}" style="width:${w-26}%;height:10px;border-radius:6px;animation-delay:${(i*st).toFixed(2)}s"></div>
+            </div>
+          </div>`).join('');
+        return `
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="roadmap-card" style="text-align:center;">
+              <span style="font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;letter-spacing:.08em;">📖 Biografie &amp; Info</span>
+              ${bioLines}
+            </div>
+            <div class="preview-card-list">${hitRows}</div>
+          </div>`;
+      }
+      if (currentArea === 'roadmap') {
+        const cards = [76, 64, 82].map((w, i) => `
+          <div class="roadmap-card">
+            <div class="roadmap-top">
+              <div class="${cls}" style="width:${w}%;height:16px;border-radius:8px;animation-delay:${(i*st).toFixed(2)}s"></div>
+              <div class="${cls}" style="width:68px;height:20px;border-radius:999px;flex-shrink:0;animation-delay:${(i*st).toFixed(2)}s"></div>
+            </div>
+            <div class="${cls}" style="width:92%;height:11px;border-radius:6px;animation-delay:${((i+0.5)*st).toFixed(2)}s"></div>
+            <div class="${cls}" style="width:58%;height:11px;border-radius:6px;animation-delay:${((i+0.5)*st).toFixed(2)}s"></div>
+          </div>`).join('');
+        return `${headerMarkup(isGlass)}<p class="gp-status" style="margin-top:0;">GitHub Roadmap · Live-Issues werden geladen…</p><div class="preview-card-list">${cards}</div>`;
+      }
+      return buildOptionHtml(optId);
+    }
+
+    function setArea(area, btn) {
+      currentArea = area;
+      document.querySelectorAll('#area-toolbar .btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderStage();
+    }
+
     function renderStage() {
       const o = OPTIONS.find(x => x.id === currentOption);
       const meta = document.getElementById('stage-meta');
@@ -1206,19 +1301,24 @@
         body.innerHTML = `
           <div class="pane">
             <span class="pane-badge" style="color:#34d399;">Aktuell Live</span>
-            ${buildOptionHtml('live')}
+            ${buildAreaHtml('live')}
           </div>
           <div class="pane">
             <span class="pane-badge" style="color:#93c5fd;">${o.title}</span>
-            ${buildOptionHtml(currentOption)}
+            ${buildAreaHtml(currentOption)}
           </div>`;
       } else {
         body.classList.remove('compare-mode');
-        body.innerHTML = `<div class="pane">${buildOptionHtml(currentOption)}</div>`;
+        body.innerHTML = `<div class="pane">${buildAreaHtml(currentOption)}</div>`;
       }
 
       fsControls.innerHTML = `
         ${OPTIONS.filter(opt => !opt.archived).map(opt => `<button class="btn ${opt.id === currentOption ? 'active' : ''}" style="padding:6px 10px;font-size:11px;" onclick="selectOption('${opt.id}')">${opt.isLive ? 'Live' : opt.title.split(' ')[0] + ' ' + (opt.id.replace('g',''))}</button>`).join('')}
+        <button class="btn ${currentArea==='lyrics'?'active':''}" style="padding:6px 10px;font-size:11px;" onclick="setArea('lyrics')">🎤</button>
+        <button class="btn ${currentArea==='wrapped'?'active':''}" style="padding:6px 10px;font-size:11px;" onclick="setArea('wrapped')">📊</button>
+        <button class="btn ${currentArea==='gallery'?'active':''}" style="padding:6px 10px;font-size:11px;" onclick="setArea('gallery')">🖼️</button>
+        <button class="btn ${currentArea==='bio'?'active':''}" style="padding:6px 10px;font-size:11px;" onclick="setArea('bio')">📖</button>
+        <button class="btn ${currentArea==='roadmap'?'active':''}" style="padding:6px 10px;font-size:11px;" onclick="setArea('roadmap')">🗺️</button>
         <button class="btn" style="padding:6px 10px;font-size:11px;" onclick="toggleCompare()">⚖️ Vergleich</button>
         <button class="btn" style="padding:6px 10px;font-size:11px;" onclick="toggleFsTuner()">🎛️ Tuning</button>
         <button class="btn" style="padding:6px 10px;font-size:11px;" onclick="restartAnim()">🔄</button>
