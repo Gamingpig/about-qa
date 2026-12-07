@@ -10008,6 +10008,15 @@ html.gp-android:not(.dark) #ui-controls {
             desc: 'Liquid-Glass-Ladeanimationen für Lyrics, Wrapped, Künstler-Profil & Top-Tracks',
             durationMs: 36000,
             slowDurationMs: 48000
+          },
+          {
+            id: '24_245_110',
+            version: 'v24.245.110',
+            key: 'gp_live_update_seen_24_245_110',
+            title: 'Glass Everywhere, Update-Check Fix & Dev-Simulator',
+            desc: 'Glass-Skeletons für Galerie, Bio, Roadmap & Status, reparierte Update-Suche & Lade-Simulator',
+            durationMs: 36000,
+            slowDurationMs: 48000
           }
         ];
 
@@ -11873,17 +11882,14 @@ html.gp-android:not(.dark) #ui-controls {
             <div id="artist-gallery-container" onclick="openArtistLightbox(event)" class="relative w-full h-64 sm:h-72 bg-slate-950/90 overflow-hidden flex items-center justify-center group select-none shrink-0 border-b border-white/10 cursor-pointer" style="touch-action: pan-y;">
                 <!-- Lade-Skeleton während des Fetch-Vorgangs (verhindert Anzeige veralteter Bilder) -->
                 <div id="artist-gallery-skeleton" class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/85 z-0 pointer-events-none transition-opacity duration-300 px-6">
-                    <div class="gp-load-pill flex items-center gap-2.5">
-                        <div class="gp-load-bars" aria-hidden="true">
-                            <span class="gp-load-bar"></span>
-                            <span class="gp-load-bar"></span>
-                            <span class="gp-load-bar"></span>
-                        </div>
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-blue-300/90">Künstlerprofil wird geladen...</span>
+                    <div class="gp-load-shimmer bg-white/[0.06] w-60 sm:w-72 h-36 sm:h-40 rounded-2xl flex items-center justify-center">
+                        <div class="gp-load-shimmer bg-white/[0.08] w-12 h-12 rounded-2xl" style="animation-delay:0.18s"></div>
                     </div>
-                    <div class="gp-load-skel flex flex-col gap-2 w-44">
-                        <div class="gp-load-shimmer bg-white/[0.06] rounded-lg h-3 w-[85%] mx-auto"></div>
-                        <div class="gp-load-shimmer bg-white/[0.06] rounded-lg h-2.5 w-[60%] mx-auto"></div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="gp-load-shimmer bg-white/[0.08] w-5 h-2 rounded-full"></span>
+                        <span class="gp-load-shimmer bg-white/[0.06] w-2 h-2 rounded-full" style="animation-delay:0.12s"></span>
+                        <span class="gp-load-shimmer bg-white/[0.06] w-2 h-2 rounded-full" style="animation-delay:0.24s"></span>
+                        <span class="gp-load-shimmer bg-white/[0.06] w-2 h-2 rounded-full" style="animation-delay:0.36s"></span>
                     </div>
                 </div>
                 <!-- Dual-Layer Hintergrund Weichzeichner (Füllt die Fläche aus, statischer Blur) -->
@@ -11932,9 +11938,13 @@ html.gp-android:not(.dark) #ui-controls {
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center justify-center gap-1.5">
                         <span>📖</span><span>Biografie & Info</span>
                     </h3>
-                    <p id="artist-modal-bio" class="text-xs sm:text-sm text-slate-300 leading-relaxed max-h-48 overflow-y-auto px-1 text-center" style="scrollbar-width: thin;">
-                        Lade Künstler-Informationen...
-                    </p>
+                    <div id="artist-modal-bio" class="text-xs sm:text-sm text-slate-300 leading-relaxed max-h-48 overflow-y-auto px-1 text-center" style="scrollbar-width: thin;">
+                        <div class="gp-load-skel flex flex-col gap-2 w-full items-center py-1">
+                            <div class="gp-load-shimmer bg-white/[0.06] rounded-lg h-3 w-[88%]"></div>
+                            <div class="gp-load-shimmer bg-white/[0.06] rounded-lg h-3 w-[94%]" style="animation-delay:0.18s"></div>
+                            <div class="gp-load-shimmer bg-white/[0.06] rounded-lg h-3 w-[72%]" style="animation-delay:0.36s"></div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- 4. Beliebte Top-Tracks / Diskografie (Zentriert) -->
@@ -12348,10 +12358,18 @@ html.gp-android:not(.dark) #ui-controls {
                     </button>
                 </div>
                 <!-- Suche & Zeitstempel -->
+                <div id="settings-update-checking-skeleton" class="hidden pt-1">
+                    <div class="gp-load-skel flex flex-col gap-1.5 w-full">
+                        <div class="h-3 w-[76%] rounded-lg bg-white/[0.06] gp-load-shimmer"></div>
+                        <div class="h-2.5 w-[52%] rounded-lg bg-white/[0.06] gp-load-shimmer" style="animation-delay:0.18s"></div>
+                    </div>
+                </div>
                 <div class="flex items-center justify-between text-xs text-slate-400 pt-1 border-t border-white/5">
                     <span id="settings-update-last-checked" class="truncate">Zuletzt geprüft: Gerade eben</span>
-                    <button onclick="manualCheckForUpdates(true)" id="btn-manual-update-check" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-slate-200 font-semibold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer text-xs shrink-0">
-                        <span id="manual-check-spinner" class="inline-block transition-transform duration-500">🔄</span> <span>Prüfen</span>
+                    <button onclick="manualCheckForUpdates(true)" id="btn-manual-update-check" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-slate-200 font-semibold transition-all active:scale-95 flex items-center gap-2 cursor-pointer text-xs shrink-0">
+                        <span id="manual-check-bars" class="gp-load-bars hidden" aria-hidden="true" style="height:12px;"><span class="gp-load-bar" style="height:10px;width:2px;"></span><span class="gp-load-bar" style="height:12px;width:2px;"></span><span class="gp-load-bar" style="height:9px;width:2px;"></span></span>
+                        <span id="manual-check-dot" class="w-2 h-2 rounded-full bg-blue-400"></span>
+                        <span id="manual-check-label">Prüfen</span>
                     </button>
                 </div>
             </div>
@@ -12851,6 +12869,24 @@ html.gp-android:not(.dark) #ui-controls {
                     <button onclick="testFeedbackAndHaptics()" class="w-full min-h-[44px] py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all active:scale-95 flex items-center justify-center gap-2 border border-white/10 cursor-pointer">
                         <span>🔊</span> <span>Audio &amp; Haptik Signal testen</span>
                     </button>
+                    <!-- Dev Loading-Simulator (Standard: AUS, max. 120s / 2 Min) -->
+                    <div class="p-3 rounded-xl bg-slate-900/70 border border-amber-500/25 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-bold text-amber-200">⏳ Ladeanimationen simulieren</div>
+                                <div class="text-[11px] text-slate-400">Hält alle Lade-Skeletons für die eingestellte Zeit sichtbar (max. 2 Min)</div>
+                            </div>
+                            <button id="dev-sim-loading-toggle" type="button" onclick="toggleDevSimLoading()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-300 text-xs font-bold transition-all cursor-pointer shrink-0">AUS</button>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[11px] text-slate-300">
+                                <span>Simulationsdauer</span>
+                                <span id="dev-sim-loading-val" class="font-mono font-bold text-amber-300">30s</span>
+                            </div>
+                            <input type="range" id="dev-sim-loading-sec" min="5" max="120" step="5" value="30" oninput="changeDevSimLoadingSec(this.value)" class="w-full accent-amber-400 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+                            <div class="flex justify-between text-[10px] text-slate-500 font-mono"><span>5s</span><span>60s</span><span>120s (2 Min)</span></div>
+                        </div>
+                    </div>
                     <!-- Geheimer Cyber Arcade & Easter Egg Vault im Entwicklermodus -->
                     <button onclick="if(typeof closeStandaloneSettings==='function')closeStandaloneSettings(); openArcadeVault();" class="w-full min-h-[44px] py-2 px-3 rounded-xl bg-gradient-to-r from-pink-950/60 via-purple-950/40 to-slate-800 border border-pink-500/40 text-pink-300 hover:text-white hover:border-pink-400 text-xs font-bold flex items-center justify-between transition-all shadow-lg group cursor-pointer">
                         <span class="flex items-center gap-2"><span class="text-base group-hover:scale-110 transition-transform">🕹️</span> <span>Cyber Arcade &amp; Easter Egg Vault</span></span>
@@ -19520,7 +19556,7 @@ html.gp-android:not(.dark) #ui-controls {
                 const newVerTitle = document.getElementById('settings-update-new-ver-title');
                 const notesList = document.getElementById('settings-update-short-notes');
                 const pendingNum = pending && pending.version ? (typeof parseVersionNum === 'function' ? parseVersionNum(pending.version) : 0) : 0;
-                if (pending && pending.version && pendingNum > currentNum) {
+                if (pending && (pending.forceReady || (pending.version && pendingNum > currentNum))) {
                     if (statusPill) {
                         statusPill.className = 'px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[9px] font-bold';
                         statusPill.textContent = 'v' + pending.version + ' bereit';
@@ -19825,10 +19861,25 @@ html.gp-android:not(.dark) #ui-controls {
 
             // Manuelle Update-Prüfung (z. B. aus Android-Style Settings-Karte)
             window.manualCheckForUpdates = async function(userInitiated = false) {
-                const spinner = document.getElementById('manual-check-spinner');
-                if (spinner) spinner.classList.add('animate-spin');
+                const btn = document.getElementById('btn-manual-update-check');
+                const bars = document.getElementById('manual-check-bars');
+                const dot = document.getElementById('manual-check-dot');
+                const label = document.getElementById('manual-check-label');
+                const skel = document.getElementById('settings-update-checking-skeleton');
+                const statusPill = document.getElementById('settings-update-status-pill');
                 const lastCheckedEl = document.getElementById('settings-update-last-checked');
+                if (btn) btn.disabled = true;
+                if (bars) bars.classList.remove('hidden');
+                if (dot) dot.classList.add('hidden');
+                if (label) label.textContent = 'Prüfe…';
+                if (skel) skel.classList.remove('hidden');
+                if (statusPill) {
+                    statusPill.className = 'px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[9px] font-bold';
+                    statusPill.textContent = 'Prüfe…';
+                }
                 try {
+                    const simMs = (typeof window.getDevSimulatedLoadingMs === 'function') ? window.getDevSimulatedLoadingMs() : 0;
+                    if (simMs > 0) await new Promise(r => setTimeout(r, simMs));
                     let hasWaiting = false;
                     if (swRegistration) {
                         await swRegistration.update().catch(() => {});
@@ -19841,37 +19892,48 @@ html.gp-android:not(.dark) #ui-controls {
                             hasWaiting = Boolean(reg.waiting);
                         }
                     }
-                    const res = await fetch('./version.json?_t=' + Date.now(), { cache: 'no-store' });
-                    if (res.ok) {
-                        const data = await res.json();
-                        const liveVer = (data && data.version ? String(data.version) : '').replace(/^v/, '').trim();
-                        const currentVer = String(window.ONBOARDING_VERSION || '').split(/[·•]/)[0].replace(/^v/, '').trim();
-                        const now = new Date();
-                        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                        if (lastCheckedEl) lastCheckedEl.textContent = 'Zuletzt geprüft: Heute, ' + timeStr + ' Uhr';
-                        const liveNum = typeof parseVersionNum === 'function' ? parseVersionNum(liveVer) : 0;
-                        const curNum = typeof parseVersionNum === 'function' ? parseVersionNum(currentVer) : 0;
-                        if (hasWaiting || (liveVer && currentVer && liveNum > curNum)) {
-                            const notes = data.shortNotes || [];
-                            showUpdatePrompt('Version v' + (liveVer || 'neu') + ' verfügbar!', liveVer, notes);
-                            updateSettingsSystemUpdateUI({ version: liveVer, shortNotes: notes });
-                        } else {
-                            updateSettingsSystemUpdateUI(null);
-                            if (userInitiated) {
-                                if (typeof showSystemToast === 'function') {
-                                    showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.84') + ')');
-                                } else if (typeof toast === 'function') {
-                                    toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.84') + ')');
-                                }
+                    const res = await fetch('./version.json?_t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const data = await res.json();
+                    const liveVer = (data && data.version ? String(data.version) : '').replace(/^v/, '').trim();
+                    const currentVer = String(window.ONBOARDING_VERSION || '').split(/[·•]/)[0].replace(/^v/, '').trim();
+                    const now = new Date();
+                    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    if (lastCheckedEl) lastCheckedEl.textContent = 'Zuletzt geprüft: Heute, ' + timeStr + ' Uhr';
+                    const liveNum = typeof parseVersionNum === 'function' ? parseVersionNum(liveVer) : 0;
+                    const curNum = typeof parseVersionNum === 'function' ? parseVersionNum(currentVer) : 0;
+                    if (hasWaiting || (liveVer && currentVer && liveNum > curNum)) {
+                        const notes = data.shortNotes || [];
+                        updateSettingsSystemUpdateUI({ version: liveVer || currentVer, shortNotes: notes, forceReady: hasWaiting });
+                        showUpdatePrompt('Version v' + (liveVer || 'neu') + ' verfügbar!', liveVer, notes);
+                        if (typeof checkLiveVersionForUpdateScreen === 'function') checkLiveVersionForUpdateScreen();
+                        if (userInitiated && typeof showSystemToast === 'function') {
+                            showSystemToast('⚡ Update v' + (liveVer || 'neu') + ' gefunden!', 'info');
+                        }
+                    } else {
+                        updateSettingsSystemUpdateUI(null);
+                        if (userInitiated) {
+                            if (typeof showSystemToast === 'function') {
+                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.110') + ')');
+                            } else if (typeof toast === 'function') {
+                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.110') + ')');
                             }
                         }
                     }
                 } catch(err) {
                     console.warn('[ManualUpdateCheck] Fehler:', err);
-                } finally {
-                    if (spinner) {
-                        setTimeout(() => { spinner.classList.remove('animate-spin'); }, 400);
+                    updateSettingsSystemUpdateUI(null);
+                    if (userInitiated && typeof showSystemToast === 'function') {
+                        showSystemToast('⚠️ Update-Prüfung fehlgeschlagen (Netzwerk/Timeout)', 'warning');
                     }
+                } finally {
+                    setTimeout(() => {
+                        if (btn) btn.disabled = false;
+                        if (bars) bars.classList.add('hidden');
+                        if (dot) dot.classList.remove('hidden');
+                        if (label) label.textContent = 'Prüfen';
+                        if (skel) skel.classList.add('hidden');
+                    }, 350);
                 }
             };
             // Beim Start ausstehende Updates prüfen und Badges aktualisieren
@@ -21871,6 +21933,18 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.110", date: "07. Dezember 2026", type: "feature", items: {
+                de: [
+                    "✨ Systemweiter Glass-Ladelook: Glas-Foto-Kachel für die Künstler-Galerie sowie Glass-Skeletons für Biografie, GitHub Roadmap & Status-Seite",
+                    "🔧 Update-Suche in den Einstellungen repariert (inkl. Service-Worker-Check & neuer Glass-Ladeanimation)",
+                    "⏳ Entwickleroptionen: Neuer Lade-Simulator (Standard AUS, einstellbar bis 2 Minuten)"
+                ],
+                en: [
+                    "✨ Site-wide Glass Loading: Glass photo tile for Artist Gallery plus Glass skeletons for Bio, GitHub Roadmap & Status page",
+                    "🔧 Fixed Settings Update Check (including waiting SW detection & new Glass loading animation)",
+                    "⏳ Developer Options: New Loading Simulator (default OFF, configurable up to 2 minutes)"
+                ]
+        }},
         { version: "v24.245.109", date: "07. Dezember 2026", type: "feature", items: {
                 de: [
                     "🧊 Pure Apple × Horizon Glass Loading: Neue Liquid-Glass-Ladeanimationen für Lyrics (automatisch aktiv bei Apple Music / Pro & Liquid Glass)",
@@ -29116,8 +29190,48 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 updateDeveloperCategoryVisibility();
             }
         } catch(e) {}
+        window.getDevSimulatedLoadingMs = function() {
+            try {
+                if (AppStorage.getItem('gp_developer_mode_enabled') !== 'true') return 0;
+                if (AppStorage.getItem('gp_dev_sim_loading_enabled') !== 'true') return 0;
+                const sec = parseInt(AppStorage.getItem('gp_dev_sim_loading_sec') || '30', 10);
+                if (!Number.isFinite(sec) || sec <= 0) return 0;
+                return Math.min(Math.max(sec, 1), 120) * 1000;
+            } catch (_) { return 0; }
+        };
+        function syncDevSimLoadingUI() {
+            const enabled = AppStorage.getItem('gp_dev_sim_loading_enabled') === 'true';
+            const sec = Math.min(Math.max(parseInt(AppStorage.getItem('gp_dev_sim_loading_sec') || '30', 10) || 30, 5), 120);
+            const toggleBtn = document.getElementById('dev-sim-loading-toggle');
+            const slider = document.getElementById('dev-sim-loading-sec');
+            const valEl = document.getElementById('dev-sim-loading-val');
+            if (toggleBtn) {
+                toggleBtn.textContent = enabled ? 'AN' : 'AUS';
+                toggleBtn.className = enabled
+                    ? 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-black transition-all cursor-pointer shrink-0 shadow-md shadow-amber-500/25'
+                    : 'px-3 py-1.5 rounded-lg bg-slate-700 text-slate-300 text-xs font-bold transition-all cursor-pointer shrink-0';
+            }
+            if (slider) slider.value = String(sec);
+            if (valEl) valEl.textContent = sec + 's';
+        }
+        window.toggleDevSimLoading = function() {
+            const next = AppStorage.getItem('gp_dev_sim_loading_enabled') !== 'true';
+            AppStorage.setItem('gp_dev_sim_loading_enabled', next ? 'true' : 'false');
+            syncDevSimLoadingUI();
+            if (typeof showToast === 'function') {
+                showToast(next ? '⏳ Lade-Simulation aktiviert (' + (AppStorage.getItem('gp_dev_sim_loading_sec') || '30') + 's)' : 'Lade-Simulation deaktiviert', 'info');
+            }
+        };
+        window.changeDevSimLoadingSec = function(val) {
+            const sec = Math.min(Math.max(parseInt(val, 10) || 30, 5), 120);
+            AppStorage.setItem('gp_dev_sim_loading_sec', String(sec));
+            syncDevSimLoadingUI();
+        };
+        try { syncDevSimLoadingUI(); } catch (_) {}
         window.disableDeveloperMode = function() {
             AppStorage.setItem('gp_developer_mode_enabled', 'false');
+            AppStorage.setItem('gp_dev_sim_loading_enabled', 'false');
+            syncDevSimLoadingUI();
             updateDeveloperCategoryVisibility();
             closeSettingsCategory();
             if (typeof showToast === 'function') {
@@ -33271,6 +33385,12 @@ window.setLyricsStyle = function(style) {
                 return inFlightLyricsPromise;
             }
 
+            // Dev Loading-Simulator: erzwingt Lade-Skeleton für die konfigurierte Dauer
+            const devSimMs = (typeof window.getDevSimulatedLoadingMs === 'function') ? window.getDevSimulatedLoadingMs() : 0;
+            if (devSimMs > 0) {
+                renderLyricsLoading(title, artist);
+                await new Promise(r => setTimeout(r, devSimMs));
+            }
             // Strikter Cache-Check:
             if (!force && lyricsMemoryCache.has(cacheKey)) {
                 const cached = lyricsMemoryCache.get(cacheKey);
@@ -35289,6 +35409,8 @@ window.setLyricsStyle = function(style) {
             }
             if (topTracksEl) topTracksEl.innerHTML = buildGlassSkeletonList(4, false);
             if (topArtistsEl) topArtistsEl.innerHTML = buildGlassSkeletonList(4, true);
+            const devWrappedSimMs = (typeof window.getDevSimulatedLoadingMs === 'function') ? window.getDevSimulatedLoadingMs() : 0;
+            if (devWrappedSimMs > 0) await new Promise(r => setTimeout(r, devWrappedSimMs));
             try {
                 const cb = Date.now();
                 const [resTracks, resArtists, resUser] = await Promise.all([
@@ -35955,6 +36077,14 @@ window.setLyricsStyle = function(style) {
             }
             if (bgEl) bgEl.src = '';
             if (skeletonEl) skeletonEl.style.opacity = '1';
+            const bioSkeletonEl = document.getElementById('artist-modal-bio');
+            if (bioSkeletonEl) {
+                bioSkeletonEl.innerHTML = `<div class="gp-load-skel flex flex-col gap-2 w-full items-center py-1">
+                    <div class="gp-load-shimmer bg-white/[0.06] rounded-lg h-3 w-[88%]"></div>
+                    <div class="gp-load-shimmer bg-white/[0.06] rounded-lg h-3 w-[94%]" style="animation-delay:0.18s"></div>
+                    <div class="gp-load-shimmer bg-white/[0.06] rounded-lg h-3 w-[72%]" style="animation-delay:0.36s"></div>
+                </div>`;
+            }
             const tracksListEl = document.getElementById('artist-top-tracks-list');
             if (tracksListEl) {
                 tracksListEl.innerHTML = `<div class="gp-load-skel flex flex-col gap-2 w-full">
@@ -35966,7 +36096,12 @@ window.setLyricsStyle = function(style) {
             renderArtistSlideshow();
 
             // Verifizierte Künstler-Daten laden
-            fetchArtistDetails(artistName, requestId);
+            const devArtistSimMs = (typeof window.getDevSimulatedLoadingMs === 'function') ? window.getDevSimulatedLoadingMs() : 0;
+            if (devArtistSimMs > 0) {
+                setTimeout(() => fetchArtistDetails(artistName, requestId), devArtistSimMs);
+            } else {
+                fetchArtistDetails(artistName, requestId);
+            }
         };
 
         window.closeArtistModal = function() {

@@ -230,6 +230,24 @@
         clearTimeout(timer);
         if (!document.hidden) timer = setTimeout(sync, Math.max(delay, retryAt - Date.now()));
     }
+    function renderLoadingSkeleton() {
+        const list = document.getElementById('user-wishes-list');
+        const container = document.getElementById('community-wishes-container');
+        if (!list) return;
+        const widths = [76, 64, 82];
+        list.innerHTML = `<div class="gp-load-skel flex flex-col gap-3 w-full">${widths.map((w, i) => {
+            const d = (i * 0.16).toFixed(2);
+            return `<div class="p-3.5 rounded-2xl bg-white/[0.035] border border-white/10 space-y-2.5">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="h-4 rounded-lg bg-white/[0.06] gp-load-shimmer" style="width:${w}%;animation-delay:${d}s"></div>
+                    <div class="h-5 w-16 rounded-full bg-white/[0.06] gp-load-shimmer shrink-0" style="animation-delay:${d}s"></div>
+                </div>
+                <div class="h-2.5 w-[92%] rounded-md bg-white/[0.06] gp-load-shimmer" style="animation-delay:${d}s"></div>
+                <div class="h-2.5 w-[58%] rounded-md bg-white/[0.06] gp-load-shimmer" style="animation-delay:${d}s"></div>
+            </div>`;
+        }).join('')}</div>`;
+        if (container) container.classList.remove('hidden');
+    }
     function sync() {
         if (document.hidden || inFlight) return inFlight;
         if (navigator.onLine === false) { status = 'error'; updateCopy(); return; }
@@ -237,8 +255,11 @@
             schedule(Math.max(1, MIN_REFRESH_MS - (Date.now() - lastAttempt))); return;
         }
         lastAttempt = Date.now();
+        const simMs = (typeof window.getDevSimulatedLoadingMs === 'function') ? window.getDevSimulatedLoadingMs() : 0;
+        if (!lastSuccess || simMs > 0) renderLoadingSkeleton();
         inFlight = (async () => {
             try {
+                if (simMs > 0) await new Promise(r => setTimeout(r, simMs));
                 const results = await Promise.allSettled([
                     getIssues('roadmap-feature', 100, 'asc'), getIssues('community-wish', 30, 'desc')
                 ]);

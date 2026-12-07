@@ -1,8 +1,9 @@
 {
-  "version": "24.245.109",
-  "buildTime": "2026-12-07T13:18:00.000Z",
+  "version": "24.245.110",
+  "buildTime": "2026-12-07T13:45:00.000Z",
   "shortNotes": [
-    "Pure Apple × Horizon Liquid-Glass-Ladeanimationen für Lyrics (Standard bei Apple Music / Pro & Liquid Glass)",
-    "Neue Glas-Skeletons für Stats.fm Wrapped, Künstler-Profil-Galerie & Künstler-Top-Tracks"
+    "Pure Apple × Horizon Glass-Skeletons jetzt auch für Künstler-Galerie, Biografie, Roadmap & Status-Seite",
+    "Einstellungen: Update-Suche repariert & mit neuer Glass-Ladeanimation ausgestattet",
+    "Entwickleroptionen: Neuer Lade-Simulator (Standard AUS, bis zu 2 Minuten)"
   ]
 }
