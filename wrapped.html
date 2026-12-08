@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gamingpig · Spotify Wrapped 2026 Experience</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="./js/features/wrapped-data.js"></script>
+  <style>
+    :root {
+      --bg: #121115;
+      --coral: #f26b7a;
+      --lime: #c4e854;
+      --lav: #b4b8ff;
+      --mint: #34d399;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100dvh; width: 100%; overflow: hidden;
+      background: #09080c; color: #f8fafc;
+      font-family: var(--font-sans); user-select: none;
+    }
+
+    /* Fullscreen Story Stage */
+    #wrapped-stage {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 0%, #1e1b2e 0%, #0d0c12 52%, #050507 100%);
+    }
+
+    #story-shell {
+      position: relative;
+      width: min(460px, 100vw);
+      height: min(860px, 100dvh);
+      background: #151418;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: 0 32px 96px rgba(0,0,0,0.88);
+    }
+    @media (min-width: 520px) {
+      #story-shell {
+        height: min(840px, calc(100dvh - 28px));
+        border-radius: 32px;
+        border: 1px solid rgba(255,255,255,0.14);
+      }
+    }
+
+    /* Grain texture overlay (lightweight static radial pattern) */
+    .grain-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.38;
+      background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 0);
+      background-size: 4px 4px;
+    }
+
+    /* Psychedelic Thermal Swirl (Top Right & Top Center) */
+    .thermal-swirl {
+      position: absolute; top: -110px; right: -110px;
+      width: 390px; height: 290px; border-radius: 999px;
+      pointer-events: none; z-index: 2; opacity: 0;
+      background: radial-gradient(circle at 42% 48%,
+        rgba(192,132,252,0.85) 0%,
+        rgba(56,189,248,0.82) 24%,
+        rgba(163,230,53,0.78) 44%,
+        rgba(244,63,94,0.72) 64%,
+        transparent 78%);
+      transform: translate3d(40px, -40px, 0) scale(0.85) rotate(-18deg);
+      transition: transform 1.1s cubic-bezier(0.22,1,0.36,1), opacity 0.9s ease;
+    }
+    .thermal-swirl.visible {
+      opacity: 0.92;
+      transform: translate3d(0, 0, 0) scale(1) rotate(-12deg);
+    }
+    .thermal-swirl.slow-drift {
+      animation: swirlDrift 14s ease-in-out infinite alternate;
+    }
+    @keyframes swirlDrift {
+      from { transform: translate3d(0, 0, 0) scale(1) rotate(-12deg); }
+      to { transform: translate3d(-16px, 10px, 0) scale(1.06) rotate(-4deg); }
+    }
+
+    /* Top Chrome: Progress Bars + Controls */
+    #story-chrome {
+      position: relative; z-index: 30;
+      padding: max(14px, env(safe-area-inset-top)) 14px 8px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.68) 0%, transparent 100%);
+    }
+    .seg-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 10px; }
+    .seg-track { height: 3px; border-radius: 999px; background: rgba(255,255,255,0.22); overflow: hidden; }
+    .seg-fill {
+      width: 100%; height: 100%; background: #fff;
+      transform: scaleX(0); transform-origin: left center;
+      transition: transform 0.25s linear;
+    }
+    .seg-track.done .seg-fill { transform: scaleX(1); }
+
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .back-btn, .ctrl-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16);
+      color: #f8fafc; font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .back-btn:hover, .ctrl-btn:hover { background: rgba(255,255,255,0.18); }
+    .year-pills { display: flex; gap: 4px; }
+    .yr-btn {
+      padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06); color: #cbd5e1;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .yr-btn.active { background: #1db954; border-color: #1db954; color: #05130a; }
+
+    /* Slide Body */
+    #slide-body {
+      position: relative; z-index: 15; flex: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 12px 22px 24px; text-align: center;
+    }
+
+    /* Footer */
+    #story-footer {
+      position: relative; z-index: 25;
+      padding: 10px 20px max(16px, env(safe-area-inset-bottom));
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sp-brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 11.5px; letter-spacing: 0.04em; color: var(--coral); }
+    .nav-btns { display: flex; gap: 6px; }
+
+    /* ============== VIDEO COVER MOSAIC REVEAL ============== */
+    .mosaic-grid {
+      position: absolute; inset: 48px 18px 54px; z-index: 10;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+      pointer-events: none; transition: opacity 0.55s ease, transform 0.7s cubic-bezier(0.22,1,0.36,1);
+    }
+    .mosaic-grid.fade-out { opacity: 0; transform: scale(1.18); }
+    .m-tile {
+      border-radius: 6px; overflow: hidden; background: #1f1e24;
+      opacity: 0; transform: scale(0.75);
+      animation: tilePop 0.35s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    .m-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @keyframes tilePop { to { opacity: 0.85; transform: scale(1); } }
+
+    /* Top Song Hero Cover */
+    .top-song-cover {
+      width: 210px; height: 210px; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+      margin-bottom: 20px; position: relative; z-index: 14;
+      animation: coverZoomIn 0.75s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .top-song-cover img { width: 100%; height: 100%; object-fit: cover; }
+    @keyframes coverZoomIn {
+      from { opacity: 0; transform: scale(0.55); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .fade-up { animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+    .d1 { animation-delay: 0.15s; }
+    .d2 { animation-delay: 0.30s; }
+    .d3 { animation-delay: 0.45s; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Artist Collector Cards 2+3 */
+    .cards-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-bottom: 10px; }
+    .cards-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-bottom: 14px; }
+    .collector-card {
+      position: relative; border-radius: 14px; padding: 10px 18px 10px 10px;
+      text-align: left; color: #fff; overflow: hidden;
+      background: linear-gradient(145deg, #f3e8c8 0%, #93c5fd 35%, #6366f1 70%, #34d399 100%);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      animation: cardPop 0.48s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes cardPop {
+      from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.92); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .c-avatar {
+      width: 58px; height: 58px; border-radius: 999px; overflow: hidden;
+      margin: 0 auto 8px; border: 2px solid rgba(255,255,255,0.65); background: #0f172a;
+    }
+    .cards-row-3 .c-avatar { width: 44px; height: 44px; }
+    .c-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .c-name { font-weight: 900; font-size: 13px; line-height: 1.15; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cards-row-3 .c-name { font-size: 11px; }
+    .c-meta {
+      display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.45);
+      padding-top: 4px; font-size: 9px; font-weight: 800;
+    }
+    .c-vert {
+      position: absolute; right: 5px; top: 10px;
+      writing-mode: vertical-rl; font-size: 7px; font-weight: 900;
+      color: #0f172a; letter-spacing: 0.06em;
+    }
+
+    /* Album Collage */
+    .album-collage { position: relative; width: 280px; height: 190px; margin: 0 auto 14px; }
+    .alb-tile {
+      position: absolute; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.7); border: 1px solid rgba(255,255,255,0.2);
+      animation: cardPop 0.45s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .alb-tile img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Genre Stack */
+    .genre-row {
+      display: flex; align-items: center; gap: 14px; width: 100%;
+      padding: 12px 4px; border-top: 1px solid rgba(255,255,255,0.32);
+      text-align: left; color: var(--lime);
+    }
+    .genre-row:last-child { border-bottom: 1px solid rgba(255,255,255,0.32); }
+
+    /* Big CTA */
+    .cta-btn {
+      width: 100%; padding: 13px 16px; border-radius: 999px; border: none;
+      font-weight: 800; font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.15s ease;
+    }
+    .cta-btn:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+  <div id="wrapped-stage">
+    <div id="story-shell">
+      <div class="grain-layer"></div>
+      <div class="thermal-swirl" id="swirl-bg"></div>
+
+      <!-- Top Story Chrome -->
+      <div id="story-chrome">
+        <div class="seg-row" id="seg-row">
+          <div class="seg-track"><div class="seg-fill"></div></div>
+          <div class="seg-track"><div class="seg-fill"></div></div>
+          <div class="seg-track"><div class="seg-fill"></div></div>
+          <div class="seg-track"><div class="seg-fill"></div></div>
+          <div class="seg-track"><div class="seg-fill"></div></div>
+          <div class="seg-track"><div class="seg-fill"></div></div>
+        </div>
+        <div class="top-bar">
+          <a href="index.html" class="back-btn">← Zurück</a>
+          <div class="year-pills" id="year-pills">
+            <button type="button" class="yr-btn active" data-yr="sp_2026">2026</button>
+            <button type="button" class="yr-btn" data-yr="sp_2025">2025</button>
+            <button type="button" class="yr-btn" data-yr="sp_2024">2024</button>
+            <button type="button" class="yr-btn" data-yr="sp_2023">2023</button>
+          </div>
+          <button type="button" class="ctrl-btn" id="btn-play-pause">⏸</button>
+        </div>
+      </div>
+
+      <!-- Main Animated Slide Content -->
+      <div id="slide-body"></div>
+
+      <!-- Story Footer -->
+      <div id="story-footer">
+        <div class="sp-brand" id="footer-brand">
+          <span>SPOTIFY.COM/WRAPPED</span>
+        </div>
+        <div class="nav-btns">
+          <button type="button" class="ctrl-btn" id="btn-prev">◀</button>
+          <button type="button" class="ctrl-btn" id="btn-next">▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initWrappedStory() {
+      var WRAPPED = window.OFFICIAL_SPOTIFY_WRAPPED || {};
+      var curYear = 'sp_2026';
+      var curSlide = 0;
+      var totalSlides = 6;
+      var paused = false;
+      var slideTimer = null;
+      var slideElapsed = 0;
+      var SLIDE_MS = 6800;
+
+      var bodyEl = document.getElementById('slide-body');
+      var swirlEl = document.getElementById('swirl-bg');
+      var brandEl = document.getElementById('footer-brand');
+
+      function animateCounter(el, targetVal, suffix, durMs) {
+        if (!el) return;
+        var start = performance.now();
+        var dur = durMs || 1100;
+        function step(now) {
+          var p = Math.min(1, (now - start) / dur);
+          var ease = 1 - Math.pow(1 - p, 3);
+          var val = Math.round(targetVal * ease).toLocaleString('de-DE');
+          el.textContent = val + (suffix || '');
+          if (p < 1) requestAnimationFrame(step);
+          else el.textContent = targetVal.toLocaleString('de-DE') + (suffix || '');
+        }
+        requestAnimationFrame(step);
+      }
+
+      function getAllCovers(pack) {
+        var urls = [];
+        (pack.tracks || []).forEach(function (t) { if (t.cover) urls.push(t.cover); });
+        (pack.topArtists || []).forEach(function (a) { if (a.cover) urls.push(a.cover); });
+        Object.keys(WRAPPED).forEach(function (k) {
+          (WRAPPED[k].tracks || []).forEach(function (t) { if (t.cover && urls.length < 30) urls.push(t.cover); });
+        });
+        return urls;
+      }
+
+      function renderSlide() {
+        var pack = WRAPPED[curYear] || WRAPPED.sp_2026 || {};
+        var hl = pack.highlights || { minutesListened: '307.149', listeningAge: '26', totalGenres: '342', totalSongs: '4.392', topGenre: 'Electropop', topGenres: ['Electropop', 'EDM', 'German Pop', 'A Cappella', 'Pop Rock'], audioTwin: 'Dietikon, Schweiz' };
+        var artists = pack.topArtists || [
+          { name: 'VDSIS', statBadge: '0.001%', globalRank: '#4', cover: pack.cover },
+          { name: 'Luca Casella', statBadge: '0.05%', globalRank: '#5', cover: (pack.tracks && pack.tracks[0] && pack.tracks[0].cover) || pack.cover },
+          { name: 'Marcus & Martinus', statBadge: '0.005%', globalRank: '#210', cover: pack.cover },
+          { name: 'Oscar Stembridge', statBadge: '0.005%', globalRank: '#9', cover: pack.cover },
+          { name: 'Gus Jeffers', statBadge: '0.005%', globalRank: '#1', cover: pack.cover }
+        ];
+        var tracks = pack.tracks || [];
+        var top1 = tracks[0] || { title: 'Safer With You', artist: 'Luca Casella', streams: '2.997 Streams', cover: pack.cover };
+
+        swirlEl.classList.remove('visible', 'slow-drift');
+        brandEl.style.color = '#f26b7a';
+
+        if (curSlide === 0) {
+          // SLIDE 0: Intro + Gesamthörzeit
+          swirlEl.classList.add('visible', 'slow-drift');
+          brandEl.style.color = '#34d399';
+          var minsNum = parseInt(String(hl.minutesListened || '307149').replace(/\D/g, ''), 10) || 307149;
+          bodyEl.innerHTML = '' +
+            '<p class="fade-up" style="font-family:var(--font-mono);font-size:11px;color:#34d399;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;">GAMINGPIG · ' + (pack.label || 'WRAPPED 2026').toUpperCase() + '</p>' +
+            '<h1 id="wrap-min-counter" class="fade-up d1" style="font-size:56px;font-weight:900;letter-spacing:-0.04em;color:#fff;line-height:1;">0</h1>' +
+            '<p class="fade-up d1" style="font-size:17px;font-weight:800;color:#6ee7b7;margin-top:6px;">Minuten gehört</p>' +
+            '<div class="fade-up d2" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:26px;">' +
+              '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px 8px;">' +
+                '<div style="font-size:9px;color:#94a3b8;font-family:var(--font-mono);">SONGS</div>' +
+                '<div style="font-size:19px;font-weight:900;color:#38bdf8;margin-top:2px;">' + (hl.totalSongs || '4.392') + '</div>' +
+              '</div>' +
+              '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px 8px;">' +
+                '<div style="font-size:9px;color:#94a3b8;font-family:var(--font-mono);">GENRES</div>' +
+                '<div style="font-size:19px;font-weight:900;color:#c084fc;margin-top:2px;">' + (hl.totalGenres || '342') + '</div>' +
+              '</div>' +
+              '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px 8px;">' +
+                '<div style="font-size:9px;color:#94a3b8;font-family:var(--font-mono);">LISTENING AGE</div>' +
+                '<div style="font-size:19px;font-weight:900;color:#facc15;margin-top:2px;">' + (hl.listeningAge || '26') + '</div>' +
+              '</div>' +
+            '</div>';
+          animateCounter(document.getElementById('wrap-min-counter'), minsNum, '', 1300);
+          return;
+        }
+
+        if (curSlide === 1) {
+          // SLIDE 1: Exakte Video-Animation (Mosaic -> Zoom Cover -> Swirl -> Total Plays Rollup)
+          var covers = getAllCovers(pack).slice(0, 25);
+          var tilesHtml = covers.map(function (u, i) {
+            return '<div class="m-tile" style="animation-delay:' + ((i % 7) * 55) + 'ms;"><img src="' + u + '" alt=""></div>';
+          }).join('');
+          var playsNum = parseInt(String(top1.streams || '2997').replace(/\D/g, ''), 10) || 2997;
+
+          bodyEl.innerHTML = '' +
+            '<div class="mosaic-grid" id="vid-mosaic">' + tilesHtml + '</div>' +
+            '<div id="vid-hero" style="opacity:0;transition:opacity 0.45s ease;position:relative;z-index:16;">' +
+              '<div class="top-song-cover"><img src="' + (top1.cover || '') + '" alt=""></div>' +
+              '<p class="fade-up" style="color:#f26b7a;font-size:14px;font-weight:800;margin-bottom:4px;">My Top Song</p>' +
+              '<h2 class="fade-up d1" style="color:#f26b7a;font-size:32px;font-weight:900;letter-spacing:-0.03em;line-height:1.1;">' + top1.title + '</h2>' +
+              '<p class="fade-up d1" style="color:rgba(242,107,122,0.88);font-size:16px;font-weight:700;margin-top:4px;">' + top1.artist + '</p>' +
+              '<p class="fade-up d2" style="color:#cbd5e1;font-size:12px;font-weight:700;margin-top:18px;">Total Plays</p>' +
+              '<div id="wrap-plays-counter" class="fade-up d3" style="color:#f26b7a;font-size:36px;font-weight:900;font-variant-numeric:tabular-nums;">0</div>' +
+            '</div>';
+
+          setTimeout(function () {
+            var m = document.getElementById('vid-mosaic');
+            var h = document.getElementById('vid-hero');
+            if (m) m.classList.add('fade-out');
+            if (h) h.style.opacity = '1';
+            swirlEl.classList.add('visible');
+            animateCounter(document.getElementById('wrap-plays-counter'), playsNum, '', 1150);
+          }, 1250);
+          return;
+        }
+
+        if (curSlide === 2) {
+          // SLIDE 2: Top 5 Artists Collector Cards (2 + 3)
+          brandEl.style.color = '#a5b4fc';
+          function makeCard(ar, idx, isSmall) {
+            var fanM = (ar.subtitle || ar.statBadge || '').match(/(0\.\d+%)/);
+            var globM = (ar.subtitle || ar.globalRank || '').match(/#(\d+)/);
+            return '' +
+              '<div class="collector-card" style="animation-delay:' + (idx * 90) + 'ms;">' +
+                '<span class="c-vert">2026 WRAPPED</span>' +
+                '<div class="c-avatar"><img src="' + (ar.cover || '') + '" alt=""></div>' +
+                '<div class="c-name">' + (ar.name || '') + '</div>' +
+                '<div class="c-meta"><span>' + (fanM ? fanM[1] : '0.01%') + '</span><span>#' + (globM ? globM[1] : (idx + 1)) + '</span></div>' +
+              '</div>';
+          }
+          bodyEl.innerHTML = '' +
+            '<h2 class="fade-up" style="font-size:21px;font-weight:900;color:#e2e8f0;margin-bottom:14px;">My Top Artists</h2>' +
+            '<div class="cards-row-2">' + (artists[0] ? makeCard(artists[0], 0) : '') + (artists[1] ? makeCard(artists[1], 1) : '') + '</div>' +
+            '<div class="cards-row-3">' + [2, 3, 4].map(function (i) { return artists[i] ? makeCard(artists[i], i, true) : ''; }).join('') + '</div>' +
+            '<div class="fade-up d2" style="width:100%;text-align:left;max-width:260px;margin:4px auto 0;">' +
+              artists.slice(0, 5).map(function (a, idx) {
+                return '<div style="display:flex;gap:12px;font-size:13px;font-weight:800;padding:2px 0;"><span style="color:#94a3b8;width:14px;">' + (idx + 1) + '</span><span>' + a.name + '</span></div>';
+              }).join('') +
+            '</div>';
+          return;
+        }
+
+        if (curSlide === 3) {
+          // SLIDE 3: Top Genres (Acid Lime)
+          swirlEl.classList.add('visible');
+          brandEl.style.color = '#c4e854';
+          var genres = hl.topGenres || ['Electropop', 'EDM', 'German Pop', 'A Cappella', 'Pop Rock'];
+          bodyEl.innerHTML = '' +
+            '<h2 class="fade-up" style="color:var(--lime);font-size:22px;font-weight:900;margin-bottom:18px;">My Top Genres</h2>' +
+            '<div style="width:100%;max-width:340px;">' +
+              genres.slice(0, 5).map(function (g, i) {
+                return '<div class="genre-row fade-up" style="animation-delay:' + (i * 80) + 'ms;">' +
+                  '<span style="font-size:15px;font-weight:700;width:18px;">' + (i + 1) + '</span>' +
+                  '<span style="font-size:24px;font-weight:900;letter-spacing:-0.02em;">' + g + '</span>' +
+                '</div>';
+              }).join('') +
+            '</div>';
+          return;
+        }
+
+        if (curSlide === 4) {
+          // SLIDE 4: Sound Status (Open Relationship · 89%)
+          brandEl.style.color = '#c7ccff';
+          bodyEl.innerHTML = '' +
+            '<p class="fade-up" style="color:#c7ccff;font-size:16px;font-weight:700;">My Sound Status</p>' +
+            '<h2 class="fade-up d1" style="color:#c7ccff;font-size:32px;font-weight:900;line-height:1.1;margin:4px 0 22px;">Open<br>Relationship</h2>' +
+            '<div class="fade-up d2" style="margin:6px 0 22px;">' +
+              '<svg width="136" height="148" viewBox="0 0 120 130">' +
+                '<defs><linearGradient id="hgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="45%" stop-color="#818cf8"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>' +
+                '<path d="M36,44 V26 A24,24 0 0,1 84,26" fill="none" stroke="#60a5fa" stroke-width="10" stroke-linecap="round"/>' +
+                '<path d="M60,120 C16,90 12,48 36,42 C49,39 57,47 60,54 C63,47 71,39 84,42 C108,48 104,90 60,120 Z" fill="url(#hgrad)"/>' +
+                '<circle cx="60" cy="72" r="7" fill="#0d0c12"/><polygon points="55,75 65,75 67,96 53,96" fill="#0d0c12"/>' +
+              '</svg>' +
+            '</div>' +
+            '<p class="fade-up d3" style="color:#e0e7ff;font-size:15px;line-height:1.5;max-width:300px;">Why commit to one sound? <strong>89%</strong> of streams went to repeat listens.</p>';
+          return;
+        }
+
+        // SLIDE 5: Finale Summary & Jump to Sharecard Generator
+        swirlEl.classList.add('visible');
+        brandEl.style.color = '#34d399';
+        bodyEl.innerHTML = '' +
+          '<p class="fade-up" style="font-family:var(--font-mono);font-size:11px;color:#34d399;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">WRAPPED COMPLETE</p>' +
+          '<h2 class="fade-up d1" style="font-size:28px;font-weight:900;margin-bottom:14px;">Gamingpig · 2026</h2>' +
+          '<div class="fade-up d2" style="width:100%;display:grid;gap:8px;text-align:left;margin-bottom:20px;">' +
+            '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:11px 14px;display:flex;justify-content:space-between;"><span style="color:#94a3b8;font-size:12px;">Hörzeit</span><strong style="color:#34d399;">' + (hl.minutesListened || '307.149') + ' Min</strong></div>' +
+            '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:11px 14px;display:flex;justify-content:space-between;"><span style="color:#94a3b8;font-size:12px;">#1 Artist</span><strong>' + ((artists[0] && artists[0].name) || 'VDSIS') + '</strong></div>' +
+            '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:11px 14px;display:flex;justify-content:space-between;"><span style="color:#94a3b8;font-size:12px;">#1 Song</span><strong style="color:#f26b7a;">' + top1.title + '</strong></div>' +
+            '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:11px 14px;display:flex;justify-content:space-between;"><span style="color:#94a3b8;font-size:12px;">Audio Twin</span><strong>' + (hl.audioTwin || 'Dietikon, Schweiz') + '</strong></div>' +
+          '</div>' +
+          '<button type="button" class="cta-btn fade-up d3" onclick="window.location.href=\'index.html#sharecard-wrapped\'" style="background:linear-gradient(90deg,#1db954,#38bdf8);color:#041109;margin-bottom:8px;">🎨 Wrapped 26 Sharecards erstellen</button>' +
+          '<button type="button" class="cta-btn fade-up d3" id="btn-replay-all" style="background:rgba(255,255,255,0.10);color:#fff;">↻ Story nochmal abspielen</button>';
+
+        var rep = document.getElementById('btn-replay-all');
+        if (rep) rep.onclick = function () { goSlide(0); };
+      }
+
+      function goSlide(idx) {
+        curSlide = (idx + totalSlides) % totalSlides;
+        slideElapsed = 0;
+        renderSlide();
+        updateBars();
+      }
+
+      function updateBars() {
+        var tracks = document.querySelectorAll('#seg-row .seg-track');
+        tracks.forEach(function (tr, i) {
+          tr.classList.toggle('done', i < curSlide);
+          var fill = tr.querySelector('.seg-fill');
+          if (!fill) return;
+          if (i < curSlide) fill.style.transform = 'scaleX(1)';
+          else if (i > curSlide) fill.style.transform = 'scaleX(0)';
+          else fill.style.transform = 'scaleX(' + Math.min(1, slideElapsed / SLIDE_MS).toFixed(3) + ')';
+        });
+      }
+
+      function startLoop() {
+        if (slideTimer) clearInterval(slideTimer);
+        slideTimer = setInterval(function () {
+          if (paused) return;
+          slideElapsed += 200;
+          if (slideElapsed >= SLIDE_MS) {
+            if (curSlide < totalSlides - 1) goSlide(curSlide + 1);
+            else { paused = true; document.getElementById('btn-play-pause').textContent = '▶'; }
+          } else {
+            updateBars();
+          }
+        }, 200);
+      }
+
+      document.getElementById('btn-prev').addEventListener('click', function () { paused = false; document.getElementById('btn-play-pause').textContent = '⏸'; goSlide(curSlide - 1); });
+      document.getElementById('btn-next').addEventListener('click', function () { paused = false; document.getElementById('btn-play-pause').textContent = '⏸'; goSlide(curSlide + 1); });
+      document.getElementById('btn-play-pause').addEventListener('click', function () {
+        paused = !paused;
+        this.textContent = paused ? '▶' : '⏸';
+      });
+      document.querySelectorAll('#year-pills .yr-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          curYear = b.getAttribute('data-yr');
+          document.querySelectorAll('#year-pills .yr-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+          paused = false;
+          document.getElementById('btn-play-pause').textContent = '⏸';
+          goSlide(0);
+        });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') goSlide(curSlide + 1);
+        else if (e.key === 'ArrowLeft') goSlide(curSlide - 1);
+        else if (e.key === ' ') { e.preventDefault(); paused = !paused; document.getElementById('btn-play-pause').textContent = paused ? '▶' : '⏸'; }
+      });
+
+      goSlide(0);
+      startLoop();
+    })();
+  </script>
+</body>
+</html>

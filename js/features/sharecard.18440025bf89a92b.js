@@ -100,14 +100,16 @@ window.generateShareCard = function() {
             });
         }
 
-        // NEW: Zwanzig Share-Card-Designs inkl. sechs daten-echter Spotify Wrapped 2026 Karten.
+        // NEW: 22 Share-Card-Designs inkl. acht veredelter Spotify Wrapped 2026 Karten.
         const SHARECARD_DESIGNS = [
             { id: 'wrapped-top-artists', label: 'Wrapped 26 · Top Artists (5×)', draw: drawShareCardWrappedTopArtists },
+            { id: 'wrapped-top-albums', label: 'Wrapped 26 · Top Albums', draw: drawShareCardWrappedTopAlbums },
+            { id: 'wrapped-top-song-vid', label: 'Wrapped 26 · Top Song (2,997×)', draw: drawShareCardWrappedTopSongVideo },
             { id: 'wrapped-hoerzeit', label: 'Wrapped 26 · Hörzeit 307k', draw: drawShareCardWrappedHoerzeit },
             { id: 'wrapped-top-songs', label: 'Wrapped 26 · Top 5 Songs', draw: drawShareCardWrappedTopSongs },
             { id: 'wrapped-top-genres', label: 'Wrapped 26 · Top Genres', draw: drawShareCardWrappedTopGenres },
-            { id: 'wrapped-sound-status', label: 'Wrapped 26 · Sound Status', draw: drawShareCardWrappedSoundStatus },
-            { id: 'wrapped-lightbeam', label: 'Wrapped 26 · My 2026', draw: drawShareCardWrappedLightbeam },
+            { id: 'wrapped-sound-status', label: 'Wrapped 26 · Sound Status (89%)', draw: drawShareCardWrappedSoundStatus },
+            { id: 'wrapped-lightbeam', label: 'Wrapped 26 · My 2026 Lightbeam', draw: drawShareCardWrappedLightbeam },
             { id: 'classic', label: 'Classic', draw: drawShareCardClassic },
             { id: 'minimal', label: 'Minimal', draw: drawShareCardMinimal },
             { id: 'poster', label: 'Poster', draw: drawShareCardPoster },
@@ -1696,6 +1698,118 @@ window.generateShareCard = function() {
             wrapText(ctx, (hl.minutesListened || '307.149') + ' min streamed · #1 ' + (t1.title || 'Safer With You') + ' (' + (t1.streams || '2.997') + 'x)', W / 2, artY + artSize + 64 * s, W - 88 * s, 30 * s);
 
             drawWrappedFooter(ctx, W, H, s, lavender);
+        }
+
+        // 7. Wrapped 26 · Top Albums Collage (nach Screenshot)
+        function drawShareCardWrappedTopAlbums(ctx, W, H, artImg) {
+            const s = W / 600;
+            const pack = getWrapped26Pack();
+            const tracks = (pack.tracks || []).slice(0, 5);
+            const artists = (pack.topArtists || []).slice(0, 5);
+            const albums = [
+                { name: 'Hei (Fan Spesial)', by: 'Marcus & Martinus', img: wrappedImgCache.get(artists[2] && artists[2].cover) || artImg },
+                { name: 'Wie im Film', by: 'Adriano', img: wrappedImgCache.get(tracks[1] && tracks[1].cover) || artImg },
+                { name: 'ACAPOP 1', by: 'Acapop! KIDS', img: wrappedImgCache.get(tracks[2] && tracks[2].cover) || artImg },
+                { name: 'Together', by: 'Marcus & Martinus', img: wrappedImgCache.get(tracks[3] && tracks[3].cover) || artImg },
+                { name: 'Der Junge mit dem A', by: 'VDSIS', img: wrappedImgCache.get(artists[0] && artists[0].cover) || artImg }
+            ];
+
+            drawWrappedBase(ctx, W, H, s, '#18181c', 'rgba(139, 92, 246, 0.16)');
+            drawWrappedSwirlCorner(ctx, W, H, s, 'corner');
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = "900 " + Math.round(24 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('My Top Albums', W / 2, 62 * s);
+
+            // Überlappende 5-Cover-Collage
+            const slots = [
+                { x: 90 * s, y: 90 * s, sz: 165 * s, rot: -0.04 },
+                { x: 255 * s, y: 86 * s, sz: 158 * s, rot: 0.05 },
+                { x: 145 * s, y: 205 * s, sz: 120 * s, rot: -0.05 },
+                { x: 245 * s, y: 235 * s, sz: 118 * s, rot: 0.02 },
+                { x: 358 * s, y: 205 * s, sz: 128 * s, rot: 0.06 }
+            ];
+            slots.forEach((sl, idx) => {
+                ctx.save();
+                ctx.translate(sl.x + sl.sz / 2, sl.y + sl.sz / 2);
+                ctx.rotate(sl.rot);
+                ctx.shadowColor = 'rgba(0,0,0,0.68)';
+                ctx.shadowBlur = 22 * s;
+                ctx.fillStyle = '#27272a';
+                ctx.fillRect(-sl.sz / 2, -sl.sz / 2, sl.sz, sl.sz);
+                if (albums[idx] && albums[idx].img) {
+                    drawImageCover(ctx, albums[idx].img, -sl.sz / 2, -sl.sz / 2, sl.sz, sl.sz);
+                }
+                ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+                ctx.lineWidth = 1.5 * s;
+                ctx.strokeRect(-sl.sz / 2, -sl.sz / 2, sl.sz, sl.sz);
+                ctx.restore();
+            });
+
+            // 1–5 Nummerierte Albenliste unten
+            albums.forEach((al, idx) => {
+                const ay = 398 * s + idx * 66 * s;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = "700 " + Math.round(15 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText(String(idx + 1), 64 * s, ay);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = "900 " + Math.round(19 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText(al.name, 96 * s, ay);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = "500 " + Math.round(14 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText(al.by, 96 * s, ay + 20 * s);
+            });
+
+            drawWrappedFooter(ctx, W, H, s, '#e2e8f0');
+        }
+
+        // 8. Wrapped 26 · Top Song Video Edition (Safer With You · 2,997)
+        function drawShareCardWrappedTopSongVideo(ctx, W, H, artImg) {
+            const s = W / 600;
+            const pack = getWrapped26Pack();
+            const t1 = (pack.tracks && pack.tracks[0]) || { title: 'Safer With You', artist: 'Luca Casella', streams: '2,997' };
+            const coral = '#f26b7a';
+            drawWrappedBase(ctx, W, H, s, '#161517', 'rgba(244, 114, 182, 0.14)');
+            drawWrappedSwirlCorner(ctx, W, H, s, 'corner');
+
+            const cim = wrappedImgCache.get(t1.cover) || artImg;
+            const artSize = 276 * s;
+            const artX = (W - artSize) / 2;
+            const artY = 104 * s;
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.72)';
+            ctx.shadowBlur = 34 * s;
+            ctx.fillStyle = '#27272a';
+            ctx.fillRect(artX, artY, artSize, artSize);
+            ctx.restore();
+            if (cim) drawImageCover(ctx, cim, artX, artY, artSize, artSize);
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = coral;
+            ctx.font = "800 " + Math.round(19 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('My Top Song', W / 2, artY + artSize + 50 * s);
+
+            ctx.font = "900 " + Math.round(40 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText(t1.title || 'Safer With You', W / 2, artY + artSize + 100 * s);
+
+            ctx.fillStyle = 'rgba(242, 107, 122, 0.88)';
+            ctx.font = "700 " + Math.round(20 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText(t1.artist || 'Luca Casella', W / 2, artY + artSize + 136 * s);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = "700 " + Math.round(15 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('Total Plays', W / 2, artY + artSize + 188 * s);
+
+            ctx.fillStyle = coral;
+            ctx.font = "900 " + Math.round(42 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            const playNum = String(t1.streams || '2,997').replace(/\s*Streams/i, '').replace('.', ',');
+            ctx.fillText(playNum, W / 2, artY + artSize + 236 * s);
+
+            drawWrappedFooter(ctx, W, H, s, coral);
         }
 
         // ========================================================= //
