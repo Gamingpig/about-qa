@@ -23,6 +23,23 @@ window.generateShareCard = function() {
             }
         };
 
+        window.openSharecardWithData = function(customTitle, customArtist, customArtSrc) {
+            const title = customTitle || 'Top Song';
+            const artist = customArtist || 'Gamingpig';
+            if (typeof showToast === 'function') showToast(t('toast_sharecard_creating'));
+            const proceed = (artImg) => openSharecardPicker(artImg, title, artist);
+            if (customArtSrc && !customArtSrc.startsWith('data:')) {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                const timer = setTimeout(() => proceed(null), 1500);
+                img.onload = () => { clearTimeout(timer); proceed(img); };
+                img.onerror = () => { clearTimeout(timer); proceed(null); };
+                img.src = customArtSrc;
+            } else {
+                proceed(null);
+            }
+        };
+
         // NEW v24.20: Schnellexport - lädt direkt das Classic-Design herunter, ohne das
         // Auswahlmenü zu öffnen. Nutzt exakt dieselbe, bereits bewährte Bild-Lade- und
         // Zeichenlogik wie generateShareCard()/downloadSharecardDesign() - kein neuer,
@@ -57,8 +74,12 @@ window.generateShareCard = function() {
             }
         };
 
-        // NEW: Vierzehn Share-Card-Designs zur Auswahl.
+        // NEW: Achtzehn Share-Card-Designs inkl. vier offizieller Spotify Wrapped 2026 Stile.
         const SHARECARD_DESIGNS = [
+            { id: 'wrapped-top-song', label: 'Wrapped 26 · Top Song', draw: drawShareCardWrappedTopSong },
+            { id: 'wrapped-collector', label: 'Wrapped 26 · Collector Card', draw: drawShareCardWrappedCollector },
+            { id: 'wrapped-lightbeam', label: 'Wrapped 26 · Lightbeam', draw: drawShareCardWrappedLightbeam },
+            { id: 'wrapped-acid-swirl', label: 'Wrapped 26 · Acid Swirl', draw: drawShareCardWrappedAcidSwirl },
             { id: 'classic', label: 'Classic', draw: drawShareCardClassic },
             { id: 'minimal', label: 'Minimal', draw: drawShareCardMinimal },
             { id: 'poster', label: 'Poster', draw: drawShareCardPoster },
@@ -1121,6 +1142,289 @@ window.generateShareCard = function() {
             const trimmed = lines.slice(0, 2);
             const startY = y - (trimmed.length - 1) * lineHeight;
             trimmed.forEach((l, i) => ctx.fillText(l, x, startY + i * lineHeight));
+        }
+
+        // ========================================================= //
+        // OFFICIAL SPOTIFY WRAPPED 2026 SHARE-CARD DESIGNS (4)      //
+        // ========================================================= //
+        function drawWrappedBase(ctx, W, H, s, bgColor, glowColor) {
+            ctx.fillStyle = bgColor || '#151417';
+            ctx.fillRect(0, 0, W, H);
+            if (glowColor) {
+                const g = ctx.createRadialGradient(W * 0.5, H * 0.35, 10 * s, W * 0.5, H * 0.35, W * 0.9);
+                g.addColorStop(0, glowColor);
+                g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, W, H);
+            }
+            // Subtile Filmkorn-Punkte (ohne teure getImageData-Schleife)
+            ctx.fillStyle = 'rgba(255,255,255,0.035)';
+            for (let i = 0; i < 64; i++) {
+                const gx = ((i * 97) % 100) / 100 * W;
+                const gy = ((i * 53 + 17) % 100) / 100 * H;
+                ctx.fillRect(gx, gy, 2 * s, 2 * s);
+            }
+        }
+
+        function drawWrappedSwirlCorner(ctx, W, H, s, mode) {
+            ctx.save();
+            const cx = mode === 'top' ? W * 0.56 : W * 0.86;
+            const cy = mode === 'top' ? H * 0.04 : H * 0.14;
+            const rings = [
+                { r: 220 * s, c: 'rgba(255, 84, 120, 0.42)' },
+                { r: 175 * s, c: 'rgba(56, 189, 248, 0.46)' },
+                { r: 132 * s, c: 'rgba(163, 230, 53, 0.50)' },
+                { r: 92 * s, c: 'rgba(251, 146, 60, 0.52)' },
+                { r: 54 * s, c: 'rgba(192, 132, 252, 0.58)' }
+            ];
+            rings.forEach((rg, idx) => {
+                const gr = ctx.createRadialGradient(cx + idx * 8 * s, cy + idx * 4 * s, rg.r * 0.25, cx, cy, rg.r);
+                gr.addColorStop(0, 'transparent');
+                gr.addColorStop(0.65, rg.c);
+                gr.addColorStop(1, 'transparent');
+                ctx.fillStyle = gr;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, rg.r * 1.15, rg.r * 0.72, -0.32, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.restore();
+        }
+
+        function drawWrappedFooter(ctx, W, H, s, accentColor) {
+            const fy = H - 36 * s;
+            // Spotify-stilisiertes 3-Bogen Emblem links
+            const lx = 44 * s;
+            ctx.save();
+            ctx.fillStyle = accentColor;
+            ctx.beginPath();
+            ctx.arc(lx, fy - 4 * s, 16 * s, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#151417';
+            ctx.lineWidth = 2.4 * s;
+            ctx.lineCap = 'round';
+            [-5, -1, 3].forEach((dy, i) => {
+                ctx.beginPath();
+                ctx.arc(lx, fy + (10 - dy) * s, (13 - i * 2.5) * s, -Math.PI * 0.72, -Math.PI * 0.28);
+                ctx.stroke();
+            });
+            ctx.restore();
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = accentColor;
+            ctx.font = "800 " + Math.round(14 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('SPOTIFY.COM/WRAPPED', W - 36 * s, fy);
+        }
+
+        // 1. Wrapped 26 · Top Song (aus dem Video)
+        function drawShareCardWrappedTopSong(ctx, W, H, artImg, title, artist) {
+            const s = W / 600;
+            drawWrappedBase(ctx, W, H, s, '#161517', 'rgba(244, 114, 182, 0.14)');
+            drawWrappedSwirlCorner(ctx, W, H, s, 'corner');
+
+            const artSize = 270 * s;
+            const artX = (W - artSize) / 2;
+            const artY = 115 * s;
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.65)';
+            ctx.shadowBlur = 32 * s;
+            ctx.fillStyle = '#27272a';
+            ctx.fillRect(artX, artY, artSize, artSize);
+            ctx.restore();
+            if (artImg) drawImageCover(ctx, artImg, artX, artY, artSize, artSize);
+
+            const coral = '#f26b7a';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = coral;
+            ctx.font = "800 " + Math.round(19 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('My Top Song', W / 2, artY + artSize + 52 * s);
+
+            ctx.font = "900 " + Math.round(38 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            wrapText(ctx, title, W / 2, artY + artSize + 106 * s, W - 80 * s, 44 * s);
+
+            ctx.fillStyle = 'rgba(242, 107, 122, 0.88)';
+            ctx.font = "700 " + Math.round(20 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText(artist, W / 2, artY + artSize + 165 * s);
+
+            drawWrappedFooter(ctx, W, H, s, coral);
+        }
+
+        // 2. Wrapped 26 · Collector Card (aus My Top Artists PNG)
+        function drawShareCardWrappedCollector(ctx, W, H, artImg, title, artist) {
+            const s = W / 600;
+            drawWrappedBase(ctx, W, H, s, '#141522', 'rgba(99, 102, 241, 0.22)');
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = "800 " + Math.round(20 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('GP900 · Collector Edition', W / 2, 66 * s);
+
+            // Iridescent Sammel-Karte in der Mitte
+            const cx = 76 * s, cy = 104 * s, cw = W - 152 * s, ch = H - 208 * s;
+            ctx.save();
+            roundRectPath(ctx, cx, cy, cw, ch, 26 * s);
+            const cardGrad = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
+            cardGrad.addColorStop(0, '#f3e8c8');
+            cardGrad.addColorStop(0.28, '#93c5fd');
+            cardGrad.addColorStop(0.62, '#6366f1');
+            cardGrad.addColorStop(1, '#34d399');
+            ctx.fillStyle = cardGrad;
+            ctx.shadowColor = 'rgba(56, 189, 248, 0.35)';
+            ctx.shadowBlur = 30 * s;
+            ctx.fill();
+            ctx.restore();
+
+            // Rechter vertikaler Seitenstreifen "2026 WRAPPED"
+            ctx.save();
+            ctx.translate(cx + cw - 24 * s, cy + 36 * s);
+            ctx.rotate(Math.PI / 2);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = "900 " + Math.round(14 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.textAlign = 'left';
+            ctx.fillText('2026 WRAPPED  ·  TOP TRACK', 0, 0);
+            ctx.restore();
+
+            // Rundes Artwork in der Karte
+            const rSize = 230 * s;
+            const rCx = cx + (cw - 36 * s) / 2;
+            const rCy = cy + 148 * s;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(rCx, rCy, rSize / 2, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(rCx - rSize / 2, rCy - rSize / 2, rSize, rSize);
+            if (artImg) drawImageCover(ctx, artImg, rCx - rSize / 2, rCy - rSize / 2, rSize, rSize);
+            ctx.restore();
+
+            // Karten-Titel & Stats unten
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = "900 " + Math.round(30 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            wrapTextLeft(ctx, title, cx + 28 * s, cy + ch - 115 * s, cw - 86 * s, 34 * s);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = 1.5 * s;
+            ctx.beginPath();
+            ctx.moveTo(cx + 28 * s, cy + ch - 76 * s);
+            ctx.lineTo(cx + cw - 52 * s, cy + ch - 76 * s);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.82)';
+            ctx.font = "800 " + Math.round(11 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('ARTIST', cx + 28 * s, cy + ch - 54 * s);
+            ctx.fillText('EDITION', cx + cw * 0.56, cy + ch - 54 * s);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = "800 " + Math.round(17 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText(artist.slice(0, 18), cx + 28 * s, cy + ch - 30 * s);
+            ctx.fillText('#1 FAN', cx + cw * 0.56, cy + ch - 30 * s);
+
+            drawWrappedFooter(ctx, W, H, s, '#a5b4fc');
+        }
+
+        // 3. Wrapped 26 · Lightbeam (aus My 2025 PNG)
+        function drawShareCardWrappedLightbeam(ctx, W, H, artImg, title, artist) {
+            const s = W / 600;
+            drawWrappedBase(ctx, W, H, s, '#171530', 'rgba(99, 102, 241, 0.25)');
+
+            // Radiale prismatische Lichtstrahlen
+            ctx.save();
+            const beamAngles = [-2.5, -1.9, -1.25, -0.55, 0.35, 1.05, 1.95, 2.7];
+            beamAngles.forEach((ang, idx) => {
+                ctx.save();
+                ctx.translate(W / 2, H * 0.44);
+                ctx.rotate(ang);
+                const bg = ctx.createLinearGradient(150 * s, 0, 420 * s, 0);
+                bg.addColorStop(0, 'transparent');
+                bg.addColorStop(0.5, idx % 2 === 0 ? 'rgba(134, 239, 172, 0.52)' : 'rgba(129, 140, 248, 0.55)');
+                bg.addColorStop(1, 'transparent');
+                ctx.fillStyle = bg;
+                ctx.beginPath();
+                ctx.ellipse(290 * s, 0, 130 * s, 11 * s, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+            ctx.restore();
+
+            const lavender = '#b4b8ff';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = lavender;
+            ctx.font = "900 " + Math.round(42 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('My 2026', W / 2, 136 * s);
+
+            const artSize = 276 * s;
+            const artX = (W - artSize) / 2;
+            const artY = 185 * s;
+            ctx.save();
+            ctx.shadowColor = 'rgba(165, 180, 252, 0.45)';
+            ctx.shadowBlur = 32 * s;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(artX, artY, artSize, artSize);
+            ctx.restore();
+            if (artImg) drawImageCover(ctx, artImg, artX, artY, artSize, artSize);
+
+            ctx.fillStyle = '#e0e7ff';
+            ctx.font = "600 " + Math.round(23 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            wrapText(ctx, title + ' · ' + artist, W / 2, artY + artSize + 68 * s, W - 96 * s, 30 * s);
+
+            drawWrappedFooter(ctx, W, H, s, lavender);
+        }
+
+        // 4. Wrapped 26 · Acid Swirl (aus My Top Genres PNG)
+        function drawShareCardWrappedAcidSwirl(ctx, W, H, artImg, title, artist) {
+            const s = W / 600;
+            drawWrappedBase(ctx, W, H, s, '#18191b', 'rgba(196, 232, 84, 0.12)');
+            drawWrappedSwirlCorner(ctx, W, H, s, 'top');
+
+            const lime = '#c4e854';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = lime;
+            ctx.font = "800 " + Math.round(22 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('Gamingpig · Wrapped Sound', W / 2, 128 * s);
+
+            // Kleines Cover + Linien-Stack wie bei Top Genres
+            const artSize = 156 * s;
+            const artX = (W - artSize) / 2;
+            const artY = 158 * s;
+            if (artImg) {
+                ctx.save();
+                roundRectPath(ctx, artX, artY, artSize, artSize, 18 * s);
+                ctx.clip();
+                drawImageCover(ctx, artImg, artX, artY, artSize, artSize);
+                ctx.restore();
+            }
+
+            const listY = 365 * s;
+            const rows = [
+                { num: '1', txt: title },
+                { num: '2', txt: artist },
+                { num: '3', txt: 'GP900 Live Rotation' }
+            ];
+            rows.forEach((row, idx) => {
+                const ry = listY + idx * 88 * s;
+                ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+                ctx.lineWidth = 1.2 * s;
+                ctx.beginPath();
+                ctx.moveTo(68 * s, ry - 44 * s);
+                ctx.lineTo(W - 68 * s, ry - 44 * s);
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = lime;
+                ctx.font = "700 " + Math.round(18 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText(row.num, 74 * s, ry);
+
+                ctx.font = "900 " + Math.round(28 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText(row.txt.slice(0, 22), 118 * s, ry + 2 * s);
+            });
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+            ctx.beginPath();
+            ctx.moveTo(68 * s, listY + 3 * 88 * s - 44 * s);
+            ctx.lineTo(W - 68 * s, listY + 3 * 88 * s - 44 * s);
+            ctx.stroke();
+
+            drawWrappedFooter(ctx, W, H, s, lime);
         }
 
         // ========================================================= //
