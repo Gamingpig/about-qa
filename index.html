@@ -3425,6 +3425,7 @@
     <script src="js/read-aloud-service.1fc24873f319082e.js"></script>
     <script src="js/i18n-manager.56dbdc7cc518ed8b.js"></script>
     <script src="js/core/update-manager.js"></script>
+<script src="js/features/wrapped-data.js"></script>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -9962,7 +9963,7 @@ html.gp-android:not(.dark) #ui-controls {
           <div class="gp-upd-halo"></div>
           <div class="gp-upd-logo"><img src="icon-192.png" alt="Gamingpig"></div>
         </div>
-        <div class="gp-upd-pill" id="gp-upd-top-pill">Update verfügbar · v24.245.114</div>
+        <div class="gp-upd-pill" id="gp-upd-top-pill">Update verfügbar · v24.245.115</div>
         <h2 id="gp-upd-top-title" style="font-size:22px;font-weight:800;margin-bottom:8px;letter-spacing:-0.02em;">Neues Update bereit</h2>
         <p id="gp-upd-top-msg" style="font-size:13.5px;color:#cbd5e1;line-height:1.6;">Die neue Version steht bereit. Dein Gerät, Grafik &amp; Verbindung werden automatisch erkannt und optimal eingestellt.</p>
         <button type="button" class="gp-upd-btn" id="gp-upd-start-btn">Update installieren &amp; Gerät optimieren</button>
@@ -10087,6 +10088,15 @@ html.gp-android:not(.dark) #ui-controls {
             desc: 'Moderner Liquid Glass Update-/Boot-Screen für alle Updates & automatische GPU-/CPU-/Akku-Optimierung',
             durationMs: 36000,
             slowDurationMs: 48000
+          },
+          {
+            id: '24_245_115',
+            version: 'v24.245.115',
+            key: 'gp_live_update_seen_24_245_115',
+            title: 'Wrapped 2026 Voll-Upgrade & Cleanup',
+            desc: '307.149 Min, Top-Genres, Streamzahlen, Track-First Artist-Fix & modulares wrapped-data.js',
+            durationMs: 34000,
+            slowDurationMs: 46000
           }
         ];
 
@@ -10597,7 +10607,7 @@ html.gp-android:not(.dark) #ui-controls {
     <div id="footer-expandable-menu" class="hidden fixed z-[95] p-3.5 rounded-2xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-xl w-[315px] xxs:w-[340px] sm:w-[370px] max-w-[calc(100vw-1.5rem)] text-xs space-y-2.5" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between px-1 pb-1.5 border-b border-white/10 gap-2">
             <span id="footer-menu-title" data-i18n="footer_menu_title" class="font-bold text-slate-400 text-[10px] uppercase tracking-wider truncate">Navigation &amp; Rechtliches</span>
-            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.114</span>
+            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.115</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-left">
             <button onclick="openEpicWhatsNewTour(false); toggleFooterMenu(false)" id="footer-whats-new-btn" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 text-slate-200 hover:text-white font-medium flex items-center gap-2 transition-all active:scale-[0.98]">
@@ -11899,6 +11909,8 @@ html.gp-android:not(.dark) #ui-controls {
                 <button onclick="fetchStatsFmWrapped('weeks')" id="tab-wrapped-weeks" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-white/70 hover:text-white transition-all whitespace-nowrap">4 Wochen</button>
                 <button onclick="fetchStatsFmWrapped('months')" id="tab-wrapped-months" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-white/70 hover:text-white transition-all whitespace-nowrap">6 Monate</button>
             </div>
+            <!-- Wrapped 2026 Highlights (Minuten, Alter, Genres, Songs) -->
+            <div id="wrapped-highlights-bar" class="hidden w-full mb-2.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-left"></div>
             <!-- Top Tracks List -->
             <div id="wrapped-tracks-list" class="w-full flex flex-col gap-2 max-h-56 overflow-y-auto pr-1 text-left mb-2" style="scrollbar-width: thin;">
                 <div class="gp-load-skel flex flex-col gap-2 w-full">
@@ -11912,7 +11924,8 @@ html.gp-android:not(.dark) #ui-controls {
         <div id="wrapped-slide-1" class="w-full px-6 py-4 z-10 flex-col items-center text-center hidden">
             <span class="text-3xl mb-1">👑</span>
             <h3 class="text-2xl font-black text-white tracking-tight mb-0.5">Top 5 Künstler</h3>
-            <p class="text-white/60 text-xs mb-3">Meine meistgehörten Artists</p>
+            <p class="text-white/60 text-xs mb-2">Meine meistgehörten Artists</p>
+            <div id="wrapped-genres-pills" class="hidden flex-wrap items-center justify-center gap-1.5 mb-2.5"></div>
             <!-- Top 5 Artists List -->
             <div id="wrapped-top-artists-list" class="w-full flex flex-col gap-2 max-h-64 overflow-y-auto pr-1 text-left mb-2" style="scrollbar-width: thin;">
                 <div class="gp-load-skel flex flex-col gap-2 w-full">
@@ -12483,7 +12496,7 @@ html.gp-android:not(.dark) #ui-controls {
                         <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-lg shrink-0">📱</div>
                         <div class="min-w-0">
                             <div class="text-xs sm:text-sm font-bold text-slate-100">System-Update</div>
-                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.114</div>
+                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.115</div>
                         </div>
                     </div>
                     <span id="settings-update-status-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold whitespace-nowrap shrink-0">Aktuell ✓</span>
@@ -12959,7 +12972,7 @@ html.gp-android:not(.dark) #ui-controls {
             <div class="settings-item p-3.5 rounded-2xl bg-slate-800/60 border border-white/10 space-y-3">
                 <div class="flex items-center justify-between py-1 border-b border-white/5">
                     <span class="text-xs text-slate-400">Website-Version</span>
-                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.114</span>
+                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.115</span>
                 </div>
                 <!-- 7-Tap Target Build-Nummer! -->
                 <div id="settings-build-number-row" onclick="handleBuildNumberTap()" class="flex items-center justify-between py-2 px-2.5 -mx-1 rounded-xl hover:bg-slate-700/50 cursor-pointer transition-colors active:scale-98 select-none border border-transparent hover:border-white/5" title="7x schnell tippen für Entwickleroptionen">
@@ -12968,9 +12981,9 @@ html.gp-android:not(.dark) #ui-controls {
                             <span>Build-Nummer</span>
                             <span class="text-[10px] text-slate-400">(Tippen)</span>
                         </div>
-                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.08-114 (QA)</div>
+                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.08-115 (QA)</div>
                     </div>
-                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.114</span>
+                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.115</span>
                 </div>
                 <div class="flex items-center justify-between py-1 border-t border-white/5">
                     <span class="text-xs text-slate-400">PWA &amp; Offline-Cache</span>
@@ -13050,7 +13063,7 @@ html.gp-android:not(.dark) #ui-controls {
         </div>
     </div>
     <!-- Version Label -->
-    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.114</p>
+    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.115</p>
 </div>
 <!-- ========================================================= -->
 <!-- 🕹️ CYBER ARCADE & EASTER EGG VAULT (16 GAMES & SECRETS)     -->
@@ -20073,6 +20086,11 @@ html.gp-android:not(.dark) #ui-controls {
                     if (hasWaiting || (liveVer && currentVer && liveNum > curNum)) {
                         const notes = data.shortNotes || [];
                         updateSettingsSystemUpdateUI({ version: liveVer || currentVer, shortNotes: notes, forceReady: hasWaiting });
+                        const infoStatusEl = document.getElementById('settings-update-status');
+                        if (infoStatusEl) {
+                            infoStatusEl.innerText = 'Update gefunden: v' + (liveVer || 'neu');
+                            infoStatusEl.style.color = '#f59e0b';
+                        }
                         showUpdatePrompt('Version v' + (liveVer || 'neu') + ' verfügbar!', liveVer, notes);
                         if (typeof checkLiveVersionForUpdateScreen === 'function') checkLiveVersionForUpdateScreen();
                         if (userInitiated && typeof showSystemToast === 'function') {
@@ -20080,11 +20098,16 @@ html.gp-android:not(.dark) #ui-controls {
                         }
                     } else {
                         updateSettingsSystemUpdateUI(null);
+                        const infoStatusEl = document.getElementById('settings-update-status');
+                        if (infoStatusEl) {
+                            infoStatusEl.innerText = 'Dein System ist aktuell (v' + (currentVer || '24.245.115') + ')';
+                            infoStatusEl.style.color = '#10b981';
+                        }
                         if (userInitiated) {
                             if (typeof showSystemToast === 'function') {
-                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.114') + ')');
+                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.115') + ')');
                             } else if (typeof toast === 'function') {
-                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.114') + ')');
+                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.115') + ')');
                             }
                         }
                     }
@@ -22101,6 +22124,16 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.115", date: "08. Dezember 2026", type: "feature", items: {
+                de: [
+                    "🎁 Spotify Wrapped 2026 Voll-Upgrade: 307.149 Hörminuten, Listening Age 26, 342 Genres, Top-5-Genres & exakte Streamzahlen",
+                    "🎯 Track-First Künstler-Fix (gegen Namensvetter wie Dimi), toter AMLL-Host deaktiviert & modulares wrapped-data.js"
+                ],
+                en: [
+                    "🎁 Spotify Wrapped 2026 full upgrade: 307,149 minutes listened, listening age 26, 342 genres & exact stream counts",
+                    "🎯 Track-first artist disambiguation, disabled dead AMLL host & modularized wrapped-data.js"
+                ]
+        }},
         { version: "v24.245.114", date: "08. Dezember 2026", type: "feature", items: {
                 de: [
                     "✨ Neuer Pure Apple Liquid Glass Update- & Boot-Screen für alle Updates (ohne drehende Zahnräder)",
@@ -33894,13 +33927,15 @@ window.setLyricsStyle = function(style) {
                         return out;
                     };
 
-                    // AMLL Apple Music TTML
+                    // AMLL Apple Music TTML (deaktiviert, da amll-api.bikonoo.eu.org per DNS nicht mehr auflöst)
+                    const AMLL_ENABLED = false;
                     const AMLL_API_BASE = 'https://amll-api.bikonoo.eu.org';
                     const AMLL_MIRRORS = [
                         (p) => `${AMLL_API_BASE}${p}`,
                         (p) => `https://api.allorigins.win/raw?url=${encodeURIComponent(AMLL_API_BASE + p)}`
                     ];
                     const fetchAmllJson = async (path, isCancelled) => {
+                        if (!AMLL_ENABLED) return null;
                         for (const build of AMLL_MIRRORS) {
                             if (isCancelled && isCancelled()) return null;
                             try {
@@ -35570,105 +35605,7 @@ window.setLyricsStyle = function(style) {
             }
         }, { capture: true, passive: true });
         let currentWrappedRange = 'sp_2026';
-        const OFFICIAL_SPOTIFY_WRAPPED = {
-            sp_2026: {
-                label: 'Spotify Wrapped 2026',
-                playlistUrl: 'https://open.spotify.com/playlist/37i9dQZEVXgvuLLK4005a0',
-                cover: 'https://i.scdn.co/image/ab67ba690000db9eddc420ad14560e59c4216904',
-                songCount: '100 Songs · ca. 5 Std.',
-                topArtists: [
-                    { name: 'VDSIS', cover: 'https://i.scdn.co/image/ab6761610000e5eb0dc3f28c9e6bae3c47ae34fd', subtitle: 'Top 0.001% Fan · Global Fan #4', statBadge: 'Top 0.001% Fan', globalRank: 'Global Fan #4', topTrack: 'Wrapped 2026 · #1 Artist', topCover: 'https://i.scdn.co/image/ab6761610000e5eb0dc3f28c9e6bae3c47ae34fd' },
-                    { name: 'Luca Casella', cover: 'https://i.scdn.co/image/ab67616d000011eb8af469d7da4b658166d2cd3a', subtitle: 'Top 0.05% Fan · Global Fan #5 · #1: Safer With You', topTrack: 'Safer With You', topCover: 'https://i.scdn.co/image/ab67616d000011eb8af469d7da4b658166d2cd3a' },
-                    { name: 'Marcus & Martinus', cover: 'https://i.scdn.co/image/ab67616d000011ebdbabdda2756a52cdbc6077a5', subtitle: 'Top 0.005% Fan · Global Fan #210 · #1: Unforgettable', topTrack: 'Unforgettable', topCover: 'https://i.scdn.co/image/ab67616d000011ebdbabdda2756a52cdbc6077a5' },
-                    { name: 'Oscar Stembridge', cover: 'https://i.scdn.co/image/ab67616d000011eb1d58c2c89f46babcff9b62ca', subtitle: 'Top 0.005% Fan · Global Fan #9 · #1: Hold On Me', topTrack: 'Hold On Me', topCover: 'https://i.scdn.co/image/ab67616d000011eb1d58c2c89f46babcff9b62ca' },
-                    { name: 'Gus Jeffers', cover: 'https://i.scdn.co/image/ab67616d000011ebb72e58f20b57123853b8e8e8', subtitle: 'Global Fan #1 · #1: Overrated', topTrack: 'Overrated', topCover: 'https://i.scdn.co/image/ab67616d000011ebb72e58f20b57123853b8e8e8' }
-                ],
-                tracks: [
-                    { title: 'Safer With You', artist: 'Luca Casella', url: 'https://open.spotify.com/track/1Gnx1vhghRUFTqW642oylg', cover: 'https://i.scdn.co/image/ab67616d000011eb8af469d7da4b658166d2cd3a' },
-                    { title: 'Du Fehlst Mir', artist: 'Luca Casella', url: 'https://open.spotify.com/track/0kPcCxxva0cxrmJLirDQKI', cover: 'https://i.scdn.co/image/ab67616d000011eb540ddfdc92a462ca69c73963' },
-                    { title: 'Sky High', artist: 'Elektronomia', url: 'https://open.spotify.com/track/0Id4mflvticjdKDRkyEkWZ', cover: 'https://i.scdn.co/image/ab67616d000011ebde633574e00b283f41ca84be' },
-                    { title: 'Light Me Up', artist: 'Luca Casella', url: 'https://open.spotify.com/track/0V974mM8J4ghh0nSseFr9z', cover: 'https://i.scdn.co/image/ab67616d000011eb65e23b77f2ac1f3bcb346cd7' },
-                    { title: 'Nie wieder', artist: 'Luca Casella', url: 'https://open.spotify.com/track/4fRoWV6OQn1XMC9DZHZcpk', cover: 'https://i.scdn.co/image/ab67616d000011ebb75ef2dd9fae8a9a863ad1f2' },
-                    { title: 'Overrated', artist: 'Gus Jeffers', url: 'https://open.spotify.com/track/48HVybu7NmepXgJahZuYTd', cover: 'https://i.scdn.co/image/ab67616d000011ebb72e58f20b57123853b8e8e8' },
-                    { title: 'Unforgettable', artist: 'Marcus & Martinus', url: 'https://open.spotify.com/track/5L8C1PZGCpZf8STcN79H5j', cover: 'https://i.scdn.co/image/ab67616d000011ebdbabdda2756a52cdbc6077a5' },
-                    { title: 'My Defender', artist: 'Tate Butts', url: 'https://open.spotify.com/track/2iqOX5BW5YC3CqlZBMOEXt', cover: 'https://i.scdn.co/image/ab67616d000011eb35ca5051328e0d1e242d1c38' },
-                    { title: 'Hold On Me', artist: 'Oscar Stembridge', url: 'https://open.spotify.com/track/4S5cEg20PUL5SljJC59Rvg', cover: 'https://i.scdn.co/image/ab67616d000011eb1d58c2c89f46babcff9b62ca' },
-                    { title: 'Little Bird', artist: 'Oscar Stembridge', url: 'https://open.spotify.com/track/0eWmckh5yefvjUsuUyb1Sf', cover: 'https://i.scdn.co/image/ab67616d000011eb956669b4dbb99650d1edbfe1' }
-                ]
-            },
-            sp_2025: {
-                label: 'Spotify Wrapped 2025',
-                playlistUrl: 'https://open.spotify.com/playlist/37i9dQZEVXcXHWVVT0lfDq',
-                cover: 'https://i.scdn.co/image/ab67616d000011eb88da69718b8e73389c6fbad7',
-                songCount: '100 Songs · ca. 4 Std. 15 Min.',
-                tracks: [
-                    { title: 'Sky High', artist: 'Elektronomia', url: 'https://open.spotify.com/track/61k7xAKMsuvTf2j2YnieSi', cover: 'https://i.scdn.co/image/ab67616d000011eb88da69718b8e73389c6fbad7' },
-                    { title: 'Laufrad - MartinBepunkt Remix', artist: 'Josef, MartinBepunkt', url: 'https://open.spotify.com/track/21ooXPFYQIPIo74Md1EaTC', cover: 'https://i.scdn.co/image/ab67616d000011ebc8421abda5c9676cf3b12812' },
-                    { title: 'Viva La Vida (The Voice Kids) - Battle Live', artist: 'Bjarne, Alexandra, Anabel O.', url: 'https://open.spotify.com/track/7AIilm8Z3rgtCJ4ijfnI6X', cover: 'https://i.scdn.co/image/ab67616d000011eb28f0e27df20feb1c6f70991c' },
-                    { title: 'Hold On Me', artist: 'Oscar Stembridge', url: 'https://open.spotify.com/track/4S5cEg20PUL5SljJC59Rvg', cover: 'https://i.scdn.co/image/ab67616d000011eb1d58c2c89f46babcff9b62ca' },
-                    { title: 'Little Bird', artist: 'Oscar Stembridge', url: 'https://open.spotify.com/track/0eWmckh5yefvjUsuUyb1Sf', cover: 'https://i.scdn.co/image/ab67616d000011eb956669b4dbb99650d1edbfe1' },
-                    { title: 'Dead Man Walking', artist: 'Oscar Stembridge', url: 'https://open.spotify.com/track/1lRVf8pk57SYVvPsgZ5uBo', cover: 'https://i.scdn.co/image/ab67616d000011eb14922f9ae8c1a7bb299033e2' },
-                    { title: 'Wir sein', artist: 'Finlay Hartinger', url: 'https://open.spotify.com/track/54i1s333ioxm2hVsUJoANq', cover: 'https://i.scdn.co/image/ab67616d000011ebd1c1ace47de0614e671b975e' },
-                    { title: 'Wer wenn nicht wir', artist: 'Finlay Hartinger', url: 'https://open.spotify.com/track/3KO9O46WIkncqkXmyCiAMo', cover: 'https://i.scdn.co/image/ab67616d000011eb9b73d63cecc6eee182f79ece' },
-                    { title: 'Zeit', artist: 'MVX', url: 'https://open.spotify.com/track/5a8UovlaExd09GyYqgYddj', cover: 'https://i.scdn.co/image/ab67616d000011eb4582209d050ad0282e64f3c1' },
-                    { title: 'Save the Best for Us', artist: 'Bjarne', url: 'https://open.spotify.com/track/7Dy1fC0nNAYNriQYWuMqsl', cover: 'https://i.scdn.co/image/ab67616d000011eb048e1ef4795a98b069b3da43' }
-                ]
-            },
-            sp_2024: {
-                label: 'Spotify Wrapped 2024',
-                playlistUrl: 'https://open.spotify.com/playlist/37i9dQZF1FoyQGyinuuvRu',
-                cover: 'https://i.scdn.co/image/ab67616d000011eb88da69718b8e73389c6fbad7',
-                songCount: '100 Songs · ca. 5 Std.',
-                tracks: [
-                    { title: 'Sky High', artist: 'Elektronomia', url: 'https://open.spotify.com/track/61k7xAKMsuvTf2j2YnieSi', cover: 'https://i.scdn.co/image/ab67616d000011eb88da69718b8e73389c6fbad7' },
-                    { title: 'Wir sein', artist: 'Finlay Hartinger', url: 'https://open.spotify.com/track/54i1s333ioxm2hVsUJoANq', cover: 'https://i.scdn.co/image/ab67616d000011ebd1c1ace47de0614e671b975e' },
-                    { title: "I'm Blue", artist: 'Kush Kush', url: 'https://open.spotify.com/track/7eEhJ5vbP9tVyF5leRaDm4', cover: 'https://i.scdn.co/image/ab67616d000011ebd4f7b9ff22d6683ee45c9503' },
-                    { title: 'MIDDLE OF THE NIGHT', artist: 'Elley Duhé', url: 'https://open.spotify.com/track/45JYEmfoWSpCA3Paut7YXE', cover: 'https://i.scdn.co/image/ab67616d000011ebe2d712966a13667c0ebdf469' },
-                    { title: 'Nekozilla', artist: 'Different Heaven', url: 'https://open.spotify.com/track/0aGwoW8nbViCz5aUxh2fU5', cover: 'https://i.scdn.co/image/ab67616d000011ebc5d106258d9d3ea4d0d4b70a' },
-                    { title: 'Wer wenn nicht wir', artist: 'Finlay Hartinger', url: 'https://open.spotify.com/track/3KO9O46WIkncqkXmyCiAMo', cover: 'https://i.scdn.co/image/ab67616d000011eb9b73d63cecc6eee182f79ece' },
-                    { title: 'Symbolism', artist: 'Electro-Light', url: 'https://open.spotify.com/track/2RQWB4Asy1rjZL4IUcJ7kn', cover: 'https://i.scdn.co/image/ab67616d000011eb6d87241d99c45077e3b648b0' },
-                    { title: "I'm Good (Blue)", artist: 'David Guetta, Bebe Rexha', url: 'https://open.spotify.com/track/4uUG5RXrOk84mYEfFvj3cK', cover: 'https://i.scdn.co/image/ab67616d000011ebf24c7321eabddffc3829676b' },
-                    { title: 'Bot Fight', artist: 'Everen Maxwell', url: 'https://open.spotify.com/track/29g0FD7lk8B3Qj2VXKihLt', cover: 'https://i.scdn.co/image/ab67616d000011ebf109737bc756986ff59225d3' },
-                    { title: 'All of Me', artist: 'Finlay Hartinger', url: 'https://open.spotify.com/track/0Doeq8KJb7zXGLag117neI', cover: 'https://i.scdn.co/image/ab67616d000011ebf8c084a7ff0b1a6c6c621894' }
-                ]
-            },
-            sp_2023: {
-                label: 'Spotify Wrapped 2023',
-                playlistUrl: 'https://open.spotify.com/playlist/37i9dQZF1Fa1IIVtEpGUcU',
-                cover: 'https://i.scdn.co/image/ab67616d000011ebf95e0f2321eb3f4eff36db58',
-                songCount: '100 Songs · ca. 5 Std. 30 Min.',
-                tracks: [
-                    { title: 'Shiatsu', artist: 'Catiso', url: 'https://open.spotify.com/track/7loE24OzfbspSFm9uUv2s0', cover: 'https://i.scdn.co/image/ab67616d000011ebf95e0f2321eb3f4eff36db58' },
-                    { title: 'Close To You', artist: 'Elektronomia', url: 'https://open.spotify.com/track/3K2W3DlIMh2mpeGfxqxEH7', cover: 'https://i.scdn.co/image/ab67616d000011eb692153a1eb5f9d1755bb8cb0' },
-                    { title: 'Zanobi', artist: 'Catiso', url: 'https://open.spotify.com/track/6JK7JJydE7iAovHB7sZwao', cover: 'https://i.scdn.co/image/ab67616d000011ebf95e0f2321eb3f4eff36db58' },
-                    { title: 'Wellerman', artist: "Vienna Boys' Choir", url: 'https://open.spotify.com/track/6q8h9d9e5tL92sg7NKcQu5', cover: 'https://i.scdn.co/image/ab67616d000011ebcf00f160280a475c69047a7e' },
-                    { title: 'Znikam', artist: 'Gibbs, DOPEHOUSE', url: 'https://open.spotify.com/track/5WiYsSsbSMOkHGH29CTmB1', cover: 'https://i.scdn.co/image/ab67616d000011ebc55f1cfa81943fa1cb85c6d0' },
-                    { title: 'Pijemy Za Lepszy Czas', artist: 'Smolasty, 730 Huncho, Nearr', url: 'https://open.spotify.com/track/7AkhdNNsq4gzw28EtOHHCb', cover: 'https://i.scdn.co/image/ab67616d000011eb0c1b13c6f1c5420e9f8b361e' },
-                    { title: 'Policeman', artist: 'Jamal, Jambojet, USPM', url: 'https://open.spotify.com/track/5bTRw958W3Gf95RwXgJ2ql', cover: 'https://i.scdn.co/image/ab67616d000011eba3cdda5418b50d34dbb77a58' },
-                    { title: 'Ona jest upalona - Remix', artist: 'Veason, WONIU, WiT_kowski', url: 'https://open.spotify.com/track/0y9bSuqS1HRaExhB26W8lO', cover: 'https://i.scdn.co/image/ab67616d000011eb631895987ab16cce4071232d' },
-                    { title: 'Piękny Świat', artist: 'Gibbs, Kiełas', url: 'https://open.spotify.com/track/11Z7oHnQzt8iwfkQwHZ70I', cover: 'https://i.scdn.co/image/ab67616d000011ebc55f1cfa81943fa1cb85c6d0' },
-                    { title: 'Beast', artist: 'Catiso', url: 'https://open.spotify.com/track/0ADRARGdYHhgRbVcA2bzz3', cover: 'https://i.scdn.co/image/ab67616d000011eb9b771cf8750970a96ef2ae94' }
-                ]
-            },
-            sp_alltime: {
-                label: 'Spotify All-Time Top Songs',
-                playlistUrl: 'https://open.spotify.com/playlist/37i9dQZF1CKMFBxUbxRIAg',
-                cover: 'https://i.scdn.co/image/ab67616d000011eb1d58c2c89f46babcff9b62ca',
-                songCount: '121 Songs · ca. 5 Std. 30 Min.',
-                tracks: [
-                    { title: 'Hold On Me', artist: 'Oscar Stembridge', url: 'https://open.spotify.com/track/4S5cEg20PUL5SljJC59Rvg', cover: 'https://i.scdn.co/image/ab67616d000011eb1d58c2c89f46babcff9b62ca' },
-                    { title: 'Sky High', artist: 'Elektronomia', url: 'https://open.spotify.com/track/61k7xAKMsuvTf2j2YnieSi', cover: 'https://i.scdn.co/image/ab67616d000011eb88da69718b8e73389c6fbad7' },
-                    { title: 'Little Bird', artist: 'Oscar Stembridge', url: 'https://open.spotify.com/track/0eWmckh5yefvjUsuUyb1Sf', cover: 'https://i.scdn.co/image/ab67616d000011eb956669b4dbb99650d1edbfe1' },
-                    { title: 'Dead Man Walking', artist: 'Oscar Stembridge', url: 'https://open.spotify.com/track/44fmr0ohtGtHeJuwOFc1P4', cover: 'https://i.scdn.co/image/ab67616d000011eb9ace21401ea876bd4581d991' },
-                    { title: 'Viva La Vida (The Voice Kids) - Battle Live', artist: 'Bjarne, Alexandra, Anabel O.', url: 'https://open.spotify.com/track/7AIilm8Z3rgtCJ4ijfnI6X', cover: 'https://i.scdn.co/image/ab67616d000011eb28f0e27df20feb1c6f70991c' },
-                    { title: 'Laufrad - MartinBepunkt Remix', artist: 'Josef, MartinBepunkt', url: 'https://open.spotify.com/track/21ooXPFYQIPIo74Md1EaTC', cover: 'https://i.scdn.co/image/ab67616d000011ebc8421abda5c9676cf3b12812' },
-                    { title: 'Wir sein', artist: 'Finlay Hartinger', url: 'https://open.spotify.com/track/54i1s333ioxm2hVsUJoANq', cover: 'https://i.scdn.co/image/ab67616d000011ebd1c1ace47de0614e671b975e' },
-                    { title: 'Du Fehlst Mir', artist: 'Luca Casella', url: 'https://open.spotify.com/track/0kPcCxxva0cxrmJLirDQKI', cover: 'https://i.scdn.co/image/ab67616d000011eb540ddfdc92a462ca69c73963' },
-                    { title: 'Overrated', artist: 'Gus Jeffers', url: 'https://open.spotify.com/track/48HVybu7NmepXgJahZuYTd', cover: 'https://i.scdn.co/image/ab67616d000011ebb72e58f20b57123853b8e8e8' },
-                    { title: 'Kein Wir', artist: 'MVX', url: 'https://open.spotify.com/track/6E2jy1n8bWT9Mcd7LFQ8zF', cover: 'https://i.scdn.co/image/ab67616d000011eb35ca0e7d528887ea6bf10e64' }
-                ]
-            }
-        };
+        const OFFICIAL_SPOTIFY_WRAPPED = window.OFFICIAL_SPOTIFY_WRAPPED || {};
         let currentWrappedSlide = 0;
         let lastTopTrackTitle = 'Top Song';
         let lastTopArtistName = 'Gamingpig';
@@ -35763,10 +35700,29 @@ window.setLyricsStyle = function(style) {
             const devWrappedSimMs = (typeof window.getDevSimulatedLoadingMs === 'function') ? window.getDevSimulatedLoadingMs() : 0;
             if (devWrappedSimMs > 0) await new Promise(r => setTimeout(r, devWrappedSimMs));
             const subEl = document.getElementById('wrapped-source-subtitle');
+            const hlEl = document.getElementById('wrapped-highlights-bar');
+            const genresEl = document.getElementById('wrapped-genres-pills');
+            if (hlEl) { hlEl.innerHTML = ''; hlEl.classList.add('hidden'); }
+            if (genresEl) { genresEl.innerHTML = ''; genresEl.classList.add('hidden'); }
             const officialPack = OFFICIAL_SPOTIFY_WRAPPED[range];
             if (officialPack) {
                 if (subEl) subEl.innerHTML = `Echtes Spotify Wrapped · <a href="${officialPack.playlistUrl}" target="_blank" rel="noopener noreferrer" class="text-green-400 hover:underline font-bold">Playlist auf Spotify ↗</a>`;
                 if (topArtEl && officialPack.cover) topArtEl.src = officialPack.cover;
+                if (hlEl && officialPack.highlights) {
+                    const hl = officialPack.highlights;
+                    hlEl.classList.remove('hidden');
+                    hlEl.innerHTML = `
+                        <div class="p-2 rounded-xl bg-white/5 border border-white/10"><p class="text-[9px] text-white/50 uppercase font-mono">Hörzeit</p><p class="text-xs font-black text-green-400">${escapeHTML(hl.minutesListened)} Min</p></div>
+                        <div class="p-2 rounded-xl bg-white/5 border border-white/10"><p class="text-[9px] text-white/50 uppercase font-mono">Listening Age</p><p class="text-xs font-black text-purple-300">${escapeHTML(hl.listeningAge)} Jahre</p></div>
+                        <div class="p-2 rounded-xl bg-white/5 border border-white/10"><p class="text-[9px] text-white/50 uppercase font-mono">Genres</p><p class="text-xs font-black text-cyan-300">${escapeHTML(hl.totalGenres)}</p></div>
+                        <div class="p-2 rounded-xl bg-white/5 border border-white/10"><p class="text-[9px] text-white/50 uppercase font-mono">Top Genre</p><p class="text-xs font-black text-lime-300 truncate">${escapeHTML(hl.topGenre)}</p></div>
+                    `;
+                }
+                if (genresEl && officialPack.highlights && Array.isArray(officialPack.highlights.topGenres)) {
+                    genresEl.classList.remove('hidden');
+                    genresEl.classList.add('flex');
+                    genresEl.innerHTML = officialPack.highlights.topGenres.map((g, gi) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${gi === 0 ? 'bg-green-500/20 text-green-300 border border-green-500/35' : 'bg-white/5 text-white/75 border border-white/10'}">#${gi + 1} ${escapeHTML(g)}</span>`).join('');
+                }
                 if (topTracksEl) {
                     topTracksEl.innerHTML = officialPack.tracks.map((tr, i) => `
                         <a href="${tr.url}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-2.5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
@@ -35774,7 +35730,7 @@ window.setLyricsStyle = function(style) {
                             <img src="${tr.cover}" class="w-10 h-10 rounded-xl object-cover bg-black/40 shrink-0" alt="">
                             <div class="min-w-0 flex-1">
                                 <p class="text-xs font-bold text-white truncate">${escapeHTML(tr.title)}</p>
-                                <p class="text-[10px] text-white/60 truncate">${escapeHTML(tr.artist)}</p>
+                                <p class="text-[10px] text-white/60 truncate">${escapeHTML(tr.artist)}${tr.streams ? ' · ' + escapeHTML(tr.streams) : ''}</p>
                             </div>
                             <span class="text-[10px] font-mono text-green-400 font-bold shrink-0">Spotify ↗</span>
                         </a>
@@ -35822,7 +35778,7 @@ window.setLyricsStyle = function(style) {
                     lastTopStreams = officialPack.songCount;
                     if (shareTopTrack) shareTopTrack.innerText = top1Track.title;
                     if (shareTrackArtist) shareTrackArtist.innerText = 'von ' + top1Track.artist;
-                    if (shareTrackStreams) shareTrackStreams.innerText = '#1 in ' + officialPack.label;
+                    if (shareTrackStreams) shareTrackStreams.innerText = top1Track.streams || ('#1 in ' + officialPack.label);
                     if (shareArt) shareArt.src = top1Track.cover;
                 }
                 return;
