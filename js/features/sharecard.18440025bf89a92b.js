@@ -74,12 +74,36 @@ window.generateShareCard = function() {
             }
         };
 
-        // NEW: Achtzehn Share-Card-Designs inkl. vier offizieller Spotify Wrapped 2026 Stile.
+        // Cache für echte Wrapped-Coverbilder (Artists & Tracks)
+        const wrappedImgCache = new Map();
+        function preloadWrappedImages(onUpdate) {
+            const pack = (window.OFFICIAL_SPOTIFY_WRAPPED && window.OFFICIAL_SPOTIFY_WRAPPED.sp_2026) || null;
+            if (!pack) return;
+            const urls = [];
+            (pack.topArtists || []).slice(0, 5).forEach(a => { if (a.cover) urls.push(a.cover); });
+            (pack.tracks || []).slice(0, 5).forEach(t => { if (t.cover) urls.push(t.cover); });
+            urls.forEach(url => {
+                if (wrappedImgCache.has(url)) return;
+                wrappedImgCache.set(url, null);
+                const im = new Image();
+                im.crossOrigin = 'anonymous';
+                im.onload = () => {
+                    wrappedImgCache.set(url, im);
+                    if (typeof onUpdate === 'function') onUpdate();
+                };
+                im.onerror = () => {};
+                im.src = url;
+            });
+        }
+
+        // NEW: Zwanzig Share-Card-Designs inkl. sechs daten-echter Spotify Wrapped 2026 Karten.
         const SHARECARD_DESIGNS = [
-            { id: 'wrapped-top-song', label: 'Wrapped 26 · Top Song', draw: drawShareCardWrappedTopSong },
-            { id: 'wrapped-collector', label: 'Wrapped 26 · Collector Card', draw: drawShareCardWrappedCollector },
-            { id: 'wrapped-lightbeam', label: 'Wrapped 26 · Lightbeam', draw: drawShareCardWrappedLightbeam },
-            { id: 'wrapped-acid-swirl', label: 'Wrapped 26 · Acid Swirl', draw: drawShareCardWrappedAcidSwirl },
+            { id: 'wrapped-top-artists', label: 'Wrapped 26 · Top Artists (5×)', draw: drawShareCardWrappedTopArtists },
+            { id: 'wrapped-hoerzeit', label: 'Wrapped 26 · Hörzeit 307k', draw: drawShareCardWrappedHoerzeit },
+            { id: 'wrapped-top-songs', label: 'Wrapped 26 · Top 5 Songs', draw: drawShareCardWrappedTopSongs },
+            { id: 'wrapped-top-genres', label: 'Wrapped 26 · Top Genres', draw: drawShareCardWrappedTopGenres },
+            { id: 'wrapped-sound-status', label: 'Wrapped 26 · Sound Status', draw: drawShareCardWrappedSoundStatus },
+            { id: 'wrapped-lightbeam', label: 'Wrapped 26 · My 2026', draw: drawShareCardWrappedLightbeam },
             { id: 'classic', label: 'Classic', draw: drawShareCardClassic },
             { id: 'minimal', label: 'Minimal', draw: drawShareCardMinimal },
             { id: 'poster', label: 'Poster', draw: drawShareCardPoster },
@@ -109,6 +133,17 @@ window.generateShareCard = function() {
                     <span class="sc-label">${escapeHTML(d.label)}</span>
                 </div>`).join('');
 
+            const redrawAll = () => {
+                if (!overlay.classList.contains('sc-active')) return;
+                SHARECARD_DESIGNS.forEach((d, i) => {
+                    const cell = grid.children[i];
+                    if (!cell) return;
+                    const canvas = cell.querySelector('canvas');
+                    const ctx = canvas.getContext('2d');
+                    try { d.draw(ctx, 240, 320, artImg, title, artist); } catch (e) {}
+                });
+            };
+
             SHARECARD_DESIGNS.forEach((d, i) => {
                 const cell = grid.children[i];
                 const canvas = cell.querySelector('canvas');
@@ -118,6 +153,12 @@ window.generateShareCard = function() {
             });
 
             overlay.classList.add('sc-active');
+            let repaintQueued = false;
+            preloadWrappedImages(() => {
+                if (repaintQueued) return;
+                repaintQueued = true;
+                requestAnimationFrame(() => { repaintQueued = false; redrawAll(); });
+            });
             pushOverlayHistory();
         }
 
@@ -1145,8 +1186,28 @@ window.generateShareCard = function() {
         }
 
         // ========================================================= //
-        // OFFICIAL SPOTIFY WRAPPED 2026 SHARE-CARD DESIGNS (4)      //
+        // OFFICIAL SPOTIFY WRAPPED 2026 SHARE CARDS (6 ECHTE DECKS) //
         // ========================================================= //
+        function getWrapped26Pack() {
+            return (window.OFFICIAL_SPOTIFY_WRAPPED && window.OFFICIAL_SPOTIFY_WRAPPED.sp_2026) || {
+                highlights: { minutesListened: '307.149', listeningAge: '26', totalGenres: '342', totalSongs: '4.392', topGenre: 'Electropop', topGenres: ['Electropop', 'EDM', 'German Pop', 'A Cappella', 'Pop Rock'], audioTwin: 'Dietikon, Schweiz' },
+                topArtists: [
+                    { name: 'VDSIS', statBadge: '0.001%', globalRank: '#4' },
+                    { name: 'Luca Casella', statBadge: '0.05%', globalRank: '#5' },
+                    { name: 'Marcus & Martinus', statBadge: '0.005%', globalRank: '#210' },
+                    { name: 'Oscar Stembridge', statBadge: '0.005%', globalRank: '#9' },
+                    { name: 'Gus Jeffers', statBadge: '0.005%', globalRank: '#1' }
+                ],
+                tracks: [
+                    { title: 'Safer With You', artist: 'Luca Casella', streams: '2.997' },
+                    { title: 'Du Fehlst Mir', artist: 'Luca Casella', streams: '2.304' },
+                    { title: 'Sky High', artist: 'Elektronomia', streams: '2.286' },
+                    { title: 'Light Me Up', artist: 'Luca Casella', streams: '1.909' },
+                    { title: 'Nie wieder', artist: 'Luca Casella', streams: '1.817' }
+                ]
+            };
+        }
+
         function drawWrappedBase(ctx, W, H, s, bgColor, glowColor) {
             ctx.fillStyle = bgColor || '#151417';
             ctx.fillRect(0, 0, W, H);
@@ -1157,12 +1218,9 @@ window.generateShareCard = function() {
                 ctx.fillStyle = g;
                 ctx.fillRect(0, 0, W, H);
             }
-            // Subtile Filmkorn-Punkte (ohne teure getImageData-Schleife)
             ctx.fillStyle = 'rgba(255,255,255,0.035)';
             for (let i = 0; i < 64; i++) {
-                const gx = ((i * 97) % 100) / 100 * W;
-                const gy = ((i * 53 + 17) % 100) / 100 * H;
-                ctx.fillRect(gx, gy, 2 * s, 2 * s);
+                ctx.fillRect((((i * 97) % 100) / 100) * W, (((i * 53 + 17) % 100) / 100) * H, 2 * s, 2 * s);
             }
         }
 
@@ -1191,146 +1249,411 @@ window.generateShareCard = function() {
         }
 
         function drawWrappedFooter(ctx, W, H, s, accentColor) {
-            const fy = H - 36 * s;
-            // Spotify-stilisiertes 3-Bogen Emblem links
-            const lx = 44 * s;
+            const fy = H - 32 * s;
+            const lx = 40 * s;
             ctx.save();
             ctx.fillStyle = accentColor;
             ctx.beginPath();
-            ctx.arc(lx, fy - 4 * s, 16 * s, 0, Math.PI * 2);
+            ctx.arc(lx, fy - 4 * s, 14 * s, 0, Math.PI * 2);
             ctx.fill();
             ctx.strokeStyle = '#151417';
-            ctx.lineWidth = 2.4 * s;
+            ctx.lineWidth = 2.2 * s;
             ctx.lineCap = 'round';
             [-5, -1, 3].forEach((dy, i) => {
                 ctx.beginPath();
-                ctx.arc(lx, fy + (10 - dy) * s, (13 - i * 2.5) * s, -Math.PI * 0.72, -Math.PI * 0.28);
+                ctx.arc(lx, fy + (9 - dy) * s, (11 - i * 2.2) * s, -Math.PI * 0.72, -Math.PI * 0.28);
                 ctx.stroke();
             });
             ctx.restore();
-
             ctx.textAlign = 'right';
             ctx.fillStyle = accentColor;
-            ctx.font = "800 " + Math.round(14 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
-            ctx.fillText('SPOTIFY.COM/WRAPPED', W - 36 * s, fy);
+            ctx.font = "800 " + Math.round(13 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('SPOTIFY.COM/WRAPPED', W - 34 * s, fy);
         }
 
-        // 1. Wrapped 26 · Top Song (aus dem Video)
-        function drawShareCardWrappedTopSong(ctx, W, H, artImg, title, artist) {
-            const s = W / 600;
-            drawWrappedBase(ctx, W, H, s, '#161517', 'rgba(244, 114, 182, 0.14)');
-            drawWrappedSwirlCorner(ctx, W, H, s, 'corner');
-
-            const artSize = 270 * s;
-            const artX = (W - artSize) / 2;
-            const artY = 115 * s;
+        function drawCollectorMiniCard(ctx, s, x, y, w, h, artistObj, rankNum, fallbackImg) {
             ctx.save();
-            ctx.shadowColor = 'rgba(0,0,0,0.65)';
-            ctx.shadowBlur = 32 * s;
-            ctx.fillStyle = '#27272a';
-            ctx.fillRect(artX, artY, artSize, artSize);
-            ctx.restore();
-            if (artImg) drawImageCover(ctx, artImg, artX, artY, artSize, artSize);
-
-            const coral = '#f26b7a';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = coral;
-            ctx.font = "800 " + Math.round(19 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
-            ctx.fillText('My Top Song', W / 2, artY + artSize + 52 * s);
-
-            ctx.font = "900 " + Math.round(38 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
-            wrapText(ctx, title, W / 2, artY + artSize + 106 * s, W - 80 * s, 44 * s);
-
-            ctx.fillStyle = 'rgba(242, 107, 122, 0.88)';
-            ctx.font = "700 " + Math.round(20 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
-            ctx.fillText(artist, W / 2, artY + artSize + 165 * s);
-
-            drawWrappedFooter(ctx, W, H, s, coral);
-        }
-
-        // 2. Wrapped 26 · Collector Card (aus My Top Artists PNG)
-        function drawShareCardWrappedCollector(ctx, W, H, artImg, title, artist) {
-            const s = W / 600;
-            drawWrappedBase(ctx, W, H, s, '#141522', 'rgba(99, 102, 241, 0.22)');
-
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#cbd5e1';
-            ctx.font = "800 " + Math.round(20 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
-            ctx.fillText('GP900 · Collector Edition', W / 2, 66 * s);
-
-            // Iridescent Sammel-Karte in der Mitte
-            const cx = 76 * s, cy = 104 * s, cw = W - 152 * s, ch = H - 208 * s;
-            ctx.save();
-            roundRectPath(ctx, cx, cy, cw, ch, 26 * s);
-            const cardGrad = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
-            cardGrad.addColorStop(0, '#f3e8c8');
-            cardGrad.addColorStop(0.28, '#93c5fd');
-            cardGrad.addColorStop(0.62, '#6366f1');
-            cardGrad.addColorStop(1, '#34d399');
-            ctx.fillStyle = cardGrad;
-            ctx.shadowColor = 'rgba(56, 189, 248, 0.35)';
-            ctx.shadowBlur = 30 * s;
+            roundRectPath(ctx, x, y, w, h, 14 * s);
+            const g = ctx.createLinearGradient(x, y, x + w, y + h);
+            g.addColorStop(0, '#f3e8c8');
+            g.addColorStop(0.32, '#93c5fd');
+            g.addColorStop(0.66, '#6366f1');
+            g.addColorStop(1, '#34d399');
+            ctx.fillStyle = g;
+            ctx.shadowColor = 'rgba(56,189,248,0.24)';
+            ctx.shadowBlur = 14 * s;
             ctx.fill();
             ctx.restore();
 
-            // Rechter vertikaler Seitenstreifen "2026 WRAPPED"
+            // Vertikales "2026 WRAPPED"
             ctx.save();
-            ctx.translate(cx + cw - 24 * s, cy + 36 * s);
+            ctx.translate(x + w - 10 * s, y + 14 * s);
             ctx.rotate(Math.PI / 2);
             ctx.fillStyle = '#0f172a';
-            ctx.font = "900 " + Math.round(14 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.font = "900 " + Math.round(7.5 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
             ctx.textAlign = 'left';
-            ctx.fillText('2026 WRAPPED  ·  TOP TRACK', 0, 0);
+            ctx.fillText('2026 WRAPPED', 0, 0);
             ctx.restore();
 
-            // Rundes Artwork in der Karte
-            const rSize = 230 * s;
-            const rCx = cx + (cw - 36 * s) / 2;
-            const rCy = cy + 148 * s;
+            // Rundes Künstlerfoto
+            const img = wrappedImgCache.get(artistObj.cover) || fallbackImg;
+            const r = Math.min(w * 0.31, h * 0.25);
+            const rcx = x + (w - 16 * s) / 2;
+            const rcy = y + r + 16 * s;
             ctx.save();
             ctx.beginPath();
-            ctx.arc(rCx, rCy, rSize / 2, 0, Math.PI * 2);
+            ctx.arc(rcx, rcy, r, 0, Math.PI * 2);
             ctx.clip();
             ctx.fillStyle = '#0f172a';
-            ctx.fillRect(rCx - rSize / 2, rCy - rSize / 2, rSize, rSize);
-            if (artImg) drawImageCover(ctx, artImg, rCx - rSize / 2, rCy - rSize / 2, rSize, rSize);
+            ctx.fillRect(rcx - r, rcy - r, r * 2, r * 2);
+            if (img) drawImageCover(ctx, img, rcx - r, rcy - r, r * 2, r * 2);
             ctx.restore();
 
-            // Karten-Titel & Stats unten
+            // Name & Fan% / Global #
             ctx.textAlign = 'left';
             ctx.fillStyle = '#ffffff';
-            ctx.font = "900 " + Math.round(30 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
-            wrapTextLeft(ctx, title, cx + 28 * s, cy + ch - 115 * s, cw - 86 * s, 34 * s);
+            ctx.font = "900 " + Math.round(14 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText((artistObj.name || '').slice(0, 16), x + 12 * s, y + h - 46 * s);
 
             ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-            ctx.lineWidth = 1.5 * s;
+            ctx.lineWidth = 1 * s;
             ctx.beginPath();
-            ctx.moveTo(cx + 28 * s, cy + ch - 76 * s);
-            ctx.lineTo(cx + cw - 52 * s, cy + ch - 76 * s);
+            ctx.moveTo(x + 12 * s, y + h - 38 * s);
+            ctx.lineTo(x + w - 22 * s, y + h - 38 * s);
             ctx.stroke();
 
-            ctx.fillStyle = 'rgba(255,255,255,0.82)';
-            ctx.font = "800 " + Math.round(11 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
-            ctx.fillText('ARTIST', cx + 28 * s, cy + ch - 54 * s);
-            ctx.fillText('EDITION', cx + cw * 0.56, cy + ch - 54 * s);
+            const fanMatch = (artistObj.subtitle || artistObj.statBadge || '').match(/(0\.\d+%)/);
+            const globMatch = (artistObj.subtitle || artistObj.globalRank || '').match(/#(\d+)/);
+            const fanTxt = fanMatch ? fanMatch[1] : '0.01%';
+            const globTxt = globMatch ? globMatch[1] : String(rankNum);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.font = "800 " + Math.round(6.8 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('TOP FAN %', x + 12 * s, y + h - 27 * s);
+            ctx.fillText('GLOBAL FAN #', x + w * 0.46, y + h - 27 * s);
 
             ctx.fillStyle = '#ffffff';
-            ctx.font = "800 " + Math.round(17 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
-            ctx.fillText(artist.slice(0, 18), cx + 28 * s, cy + ch - 30 * s);
-            ctx.fillText('#1 FAN', cx + cw * 0.56, cy + ch - 30 * s);
+            ctx.font = "900 " + Math.round(12 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText(fanTxt, x + 12 * s, y + h - 12 * s);
+            ctx.fillText(globTxt, x + w * 0.46, y + h - 12 * s);
+        }
+
+        // 1. Wrapped 26 · Top Artists (Alle 5 echten Collector Cards + Liste wie Screenshot)
+        function drawShareCardWrappedTopArtists(ctx, W, H, artImg) {
+            const s = W / 600;
+            const pack = getWrapped26Pack();
+            const artists = (pack.topArtists || []).slice(0, 5);
+            drawWrappedBase(ctx, W, H, s, '#171620', 'rgba(99, 102, 241, 0.24)');
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = "900 " + Math.round(24 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('My Top Artists', W / 2, 54 * s);
+
+            // Top Row (2 Cards)
+            const topW = 212 * s, topH = 210 * s;
+            if (artists[0]) drawCollectorMiniCard(ctx, s, W / 2 - topW - 10 * s, 74 * s, topW, topH, artists[0], 1, artImg);
+            if (artists[1]) drawCollectorMiniCard(ctx, s, W / 2 + 10 * s, 74 * s, topW, topH, artists[1], 2, artImg);
+
+            // Bottom Row (3 Cards)
+            const botW = 166 * s, botH = 198 * s, gap = 12 * s;
+            const startX = (W - (3 * botW + 2 * gap)) / 2;
+            [2, 3, 4].forEach((idx, col) => {
+                if (artists[idx]) drawCollectorMiniCard(ctx, s, startX + col * (botW + gap), 300 * s, botW, botH, artists[idx], idx + 1, artImg);
+            });
+
+            // 1–5 Nummerierte Liste unten
+            artists.forEach((ar, idx) => {
+                const ly = 532 * s + idx * 36 * s;
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = "700 " + Math.round(15 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText(String(idx + 1), 224 * s, ly);
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = "800 " + Math.round(18 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText(ar.name || '', 244 * s, ly);
+            });
 
             drawWrappedFooter(ctx, W, H, s, '#a5b4fc');
         }
 
-        // 3. Wrapped 26 · Lightbeam (aus My 2025 PNG)
-        function drawShareCardWrappedLightbeam(ctx, W, H, artImg, title, artist) {
+        // 2. Wrapped 26 · Hörzeit & Jahres-Stats (307.149 Min)
+        function drawShareCardWrappedHoerzeit(ctx, W, H, artImg) {
             const s = W / 600;
+            const pack = getWrapped26Pack();
+            const hl = pack.highlights || {};
+            const topArt = (pack.topArtists && pack.topArtists[0]) || { name: 'VDSIS', statBadge: '38.821 Min', globalRank: 'Global Fan #4' };
+            const topTr = (pack.tracks && pack.tracks[0]) || { title: 'Safer With You', artist: 'Luca Casella', streams: '2.997' };
+
+            drawWrappedBase(ctx, W, H, s, '#0b101d', 'rgba(16, 185, 129, 0.24)');
+            drawWrappedSwirlCorner(ctx, W, H, s, 'corner');
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#34d399';
+            ctx.font = "800 " + Math.round(15 * s) + "px 'JetBrains Mono', monospace";
+            ctx.fillText('GAMINGPIG · SPOTIFY WRAPPED 2026', W / 2, 70 * s);
+
+            // Große Hörzeit
+            ctx.fillStyle = '#ffffff';
+            ctx.font = "900 " + Math.round(78 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText(hl.minutesListened || '307.149', W / 2, 166 * s);
+
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = "800 " + Math.round(22 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('MINUTEN GEHÖRT IN 2026', W / 2, 206 * s);
+
+            // 3 Stats-Pills (Songs, Genres, Age)
+            const stats = [
+                { k: 'SONGS', v: hl.totalSongs || '4.392', c: '#38bdf8' },
+                { k: 'GENRES', v: hl.totalGenres || '342', c: '#c084fc' },
+                { k: 'AGE', v: (hl.listeningAge || '26') + ' J.', c: '#facc15' }
+            ];
+            const bw = 154 * s, bh = 86 * s, bgap = 16 * s, sx = (W - (3 * bw + 2 * bgap)) / 2;
+            stats.forEach((st, idx) => {
+                const bx = sx + idx * (bw + bgap), by = 244 * s;
+                roundRectPath(ctx, bx, by, bw, bh, 16 * s);
+                ctx.fillStyle = 'rgba(255,255,255,0.06)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+                ctx.lineWidth = 1.2 * s;
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = "700 " + Math.round(11 * s) + "px 'JetBrains Mono', monospace";
+                ctx.fillText(st.k, bx + bw / 2, by + 30 * s);
+                ctx.fillStyle = st.c;
+                ctx.font = "900 " + Math.round(28 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText(st.v, bx + bw / 2, by + 64 * s);
+            });
+
+            // Top Artist + Top Track Showcase Cards
+            const rows = [
+                { tag: '👑 #1 TOP ARTIST', main: topArt.name, sub: topArt.statBadge + ' · ' + topArt.globalRank, cover: topArt.cover },
+                { tag: '🎵 #1 TOP SONG', main: topTr.title, sub: topTr.artist + ' · ' + topTr.streams, cover: topTr.cover },
+                { tag: '🎧 TOP GENRE & AUDIO TWIN', main: hl.topGenre || 'Electropop', sub: hl.audioTwin || 'Dietikon, Schweiz', cover: null }
+            ];
+            rows.forEach((rw, idx) => {
+                const ry = 362 * s + idx * 112 * s;
+                roundRectPath(ctx, 48 * s, ry, W - 96 * s, 96 * s, 18 * s);
+                ctx.fillStyle = 'rgba(255,255,255,0.05)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                ctx.stroke();
+
+                const rImg = (rw.cover && wrappedImgCache.get(rw.cover)) || artImg;
+                if (rw.cover && rImg) {
+                    ctx.save();
+                    roundRectPath(ctx, 64 * s, ry + 16 * s, 64 * s, 64 * s, 12 * s);
+                    ctx.clip();
+                    drawImageCover(ctx, rImg, 64 * s, ry + 16 * s, 64 * s, 64 * s);
+                    ctx.restore();
+                }
+
+                const tx = rw.cover ? 144 * s : 68 * s;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#34d399';
+                ctx.font = "800 " + Math.round(11 * s) + "px 'JetBrains Mono', monospace";
+                ctx.fillText(rw.tag, tx, ry + 30 * s);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = "900 " + Math.round(23 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText(rw.main, tx, ry + 58 * s);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = "600 " + Math.round(14 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText(rw.sub, tx, ry + 80 * s);
+            });
+
+            drawWrappedFooter(ctx, W, H, s, '#34d399');
+        }
+
+        // 3. Wrapped 26 · Top 5 Songs (Video Style mit echte 5 Tracks & Covern)
+        function drawShareCardWrappedTopSongs(ctx, W, H, artImg) {
+            const s = W / 600;
+            const pack = getWrapped26Pack();
+            const tracks = (pack.tracks || []).slice(0, 5);
+            const coral = '#f26b7a';
+            drawWrappedBase(ctx, W, H, s, '#161517', 'rgba(244, 114, 182, 0.14)');
+            drawWrappedSwirlCorner(ctx, W, H, s, 'corner');
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = coral;
+            ctx.font = "900 " + Math.round(28 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('My Top Songs 2026', W / 2, 72 * s);
+
+            // Highlight #1 Cover
+            const t1 = tracks[0] || {};
+            const c1 = wrappedImgCache.get(t1.cover) || artImg;
+            const covS = 148 * s;
+            if (c1) {
+                ctx.save();
+                roundRectPath(ctx, 52 * s, 104 * s, covS, covS, 16 * s);
+                ctx.clip();
+                drawImageCover(ctx, c1, 52 * s, 104 * s, covS, covS);
+                ctx.restore();
+            }
+            ctx.textAlign = 'left';
+            ctx.fillStyle = coral;
+            ctx.font = "800 " + Math.round(12 * s) + "px 'JetBrains Mono', monospace";
+            ctx.fillText('#1 MOST PLAYED', 222 * s, 134 * s);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = "900 " + Math.round(30 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText((t1.title || 'Safer With You').slice(0, 18), 222 * s, 174 * s);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = "700 " + Math.round(17 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText((t1.artist || 'Luca Casella') + ' · ' + (t1.streams || '2.997 Streams'), 222 * s, 206 * s);
+
+            // Liste 1–5
+            tracks.forEach((tr, idx) => {
+                const ry = 296 * s + idx * 82 * s;
+                ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                ctx.lineWidth = 1 * s;
+                ctx.beginPath();
+                ctx.moveTo(52 * s, ry - 18 * s);
+                ctx.lineTo(W - 52 * s, ry - 18 * s);
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = idx === 0 ? coral : '#94a3b8';
+                ctx.font = "900 " + Math.round(20 * s) + "px 'JetBrains Mono', monospace";
+                ctx.fillText(String(idx + 1), 54 * s, ry + 24 * s);
+
+                const cim = wrappedImgCache.get(tr.cover) || artImg;
+                if (cim) {
+                    ctx.save();
+                    roundRectPath(ctx, 94 * s, ry - 4 * s, 48 * s, 48 * s, 8 * s);
+                    ctx.clip();
+                    drawImageCover(ctx, cim, 94 * s, ry - 4 * s, 48 * s, 48 * s);
+                    ctx.restore();
+                }
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = "800 " + Math.round(20 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText((tr.title || '').slice(0, 22), 158 * s, ry + 16 * s);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = "600 " + Math.round(14 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText((tr.artist || '') + ' · ' + (tr.streams || ''), 158 * s, ry + 38 * s);
+            });
+
+            drawWrappedFooter(ctx, W, H, s, coral);
+        }
+
+        // 4. Wrapped 26 · Top Genres (exakt nach My Top Genres PNG)
+        function drawShareCardWrappedTopGenres(ctx, W, H) {
+            const s = W / 600;
+            const pack = getWrapped26Pack();
+            const genres = (pack.highlights && pack.highlights.topGenres) || ['Electropop', 'EDM', 'German Pop', 'A Cappella', 'Pop Rock'];
+            const lime = '#c4e854';
+
+            drawWrappedBase(ctx, W, H, s, '#1b1c1f', 'rgba(196, 232, 84, 0.12)');
+            drawWrappedSwirlCorner(ctx, W, H, s, 'top');
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = lime;
+            ctx.font = "800 " + Math.round(26 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('My Top Genres', W / 2, 162 * s);
+
+            genres.slice(0, 5).forEach((gName, idx) => {
+                const ry = 256 * s + idx * 96 * s;
+                ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+                ctx.lineWidth = 1.2 * s;
+                ctx.beginPath();
+                ctx.moveTo(64 * s, ry - 48 * s);
+                ctx.lineTo(W - 64 * s, ry - 48 * s);
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = lime;
+                ctx.font = "700 " + Math.round(18 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText(String(idx + 1), 66 * s, ry);
+
+                ctx.font = "900 " + Math.round(32 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.fillText(gName, 118 * s, ry + 3 * s);
+            });
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.beginPath();
+            ctx.moveTo(64 * s, 256 * s + 5 * 96 * s - 48 * s);
+            ctx.lineTo(W - 64 * s, 256 * s + 5 * 96 * s - 48 * s);
+            ctx.stroke();
+
+            drawWrappedFooter(ctx, W, H, s, lime);
+        }
+
+        // 5. Wrapped 26 · Sound Status (Open Relationship · 89% + gezeichnetes 3D Herz-Schloss)
+        function drawShareCardWrappedSoundStatus(ctx, W, H) {
+            const s = W / 600;
+            const lav = '#c7ccff';
+            drawWrappedBase(ctx, W, H, s, '#14131a', 'rgba(139, 92, 246, 0.22)');
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = lav;
+            ctx.font = "700 " + Math.round(21 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('My Sound Status', W / 2, 74 * s);
+            ctx.font = "900 " + Math.round(44 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('Open', W / 2, 128 * s);
+            ctx.fillText('Relationship', W / 2, 174 * s);
+
+            // 3D-Chrom Herzschloss mit Bügel
+            ctx.save();
+            const hx = W / 2, hy = 358 * s;
+            // Bügel
+            ctx.strokeStyle = '#60a5fa';
+            ctx.lineWidth = 18 * s;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(hx - 14 * s, hy - 96 * s, 44 * s, Math.PI, Math.PI * 1.92);
+            ctx.stroke();
+
+            // Herzkörper mit Chrom-Gradient
+            const hg = ctx.createLinearGradient(hx - 100 * s, hy - 80 * s, hx + 100 * s, hy + 100 * s);
+            hg.addColorStop(0, '#f43f5e');
+            hg.addColorStop(0.35, '#818cf8');
+            hg.addColorStop(0.7, '#38bdf8');
+            hg.addColorStop(1, '#fb7185');
+            ctx.fillStyle = hg;
+            ctx.shadowColor = 'rgba(139, 92, 246, 0.45)';
+            ctx.shadowBlur = 32 * s;
+            ctx.beginPath();
+            ctx.moveTo(hx, hy + 96 * s);
+            ctx.bezierCurveTo(hx - 135 * s, hy + 10 * s, hx - 120 * s, hy - 98 * s, hx, hy - 44 * s);
+            ctx.bezierCurveTo(hx + 120 * s, hy - 98 * s, hx + 135 * s, hy + 10 * s, hx, hy + 96 * s);
+            ctx.fill();
+
+            // Schlüsselloch
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#090910';
+            ctx.beginPath();
+            ctx.arc(hx, hy - 6 * s, 14 * s, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(hx - 8 * s, hy + 2 * s);
+            ctx.lineTo(hx + 8 * s, hy + 2 * s);
+            ctx.lineTo(hx + 12 * s, hy + 38 * s);
+            ctx.lineTo(hx - 12 * s, hy + 38 * s);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            ctx.fillStyle = '#e0e7ff';
+            ctx.font = "600 " + Math.round(22 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            wrapText(ctx, "Why commit to one sound? 89% of Gamingpig's streams went to repeat listens.", W / 2, 578 * s, W - 96 * s, 32 * s);
+
+            drawWrappedFooter(ctx, W, H, s, lav);
+        }
+
+        // 6. Wrapped 26 · Lightbeam (My 2026 mit echten 307.149 Min & Top-Track)
+        function drawShareCardWrappedLightbeam(ctx, W, H, artImg) {
+            const s = W / 600;
+            const pack = getWrapped26Pack();
+            const hl = pack.highlights || {};
+            const t1 = (pack.tracks && pack.tracks[0]) || { title: 'Safer With You', artist: 'Luca Casella', streams: '2.997' };
             drawWrappedBase(ctx, W, H, s, '#171530', 'rgba(99, 102, 241, 0.25)');
 
-            // Radiale prismatische Lichtstrahlen
             ctx.save();
-            const beamAngles = [-2.5, -1.9, -1.25, -0.55, 0.35, 1.05, 1.95, 2.7];
-            beamAngles.forEach((ang, idx) => {
+            [-2.5, -1.9, -1.25, -0.55, 0.35, 1.05, 1.95, 2.7].forEach((ang, idx) => {
                 ctx.save();
                 ctx.translate(W / 2, H * 0.44);
                 ctx.rotate(ang);
@@ -1349,82 +1672,26 @@ window.generateShareCard = function() {
             const lavender = '#b4b8ff';
             ctx.textAlign = 'center';
             ctx.fillStyle = lavender;
-            ctx.font = "900 " + Math.round(42 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
-            ctx.fillText('My 2026', W / 2, 136 * s);
+            ctx.font = "900 " + Math.round(44 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            ctx.fillText('My 2026', W / 2, 126 * s);
 
-            const artSize = 276 * s;
+            const cim = wrappedImgCache.get(t1.cover) || artImg;
+            const artSize = 264 * s;
             const artX = (W - artSize) / 2;
-            const artY = 185 * s;
+            const artY = 172 * s;
             ctx.save();
             ctx.shadowColor = 'rgba(165, 180, 252, 0.45)';
             ctx.shadowBlur = 32 * s;
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(artX, artY, artSize, artSize);
             ctx.restore();
-            if (artImg) drawImageCover(ctx, artImg, artX, artY, artSize, artSize);
+            if (cim) drawImageCover(ctx, cim, artX, artY, artSize, artSize);
 
             ctx.fillStyle = '#e0e7ff';
-            ctx.font = "600 " + Math.round(23 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
-            wrapText(ctx, title + ' · ' + artist, W / 2, artY + artSize + 68 * s, W - 96 * s, 30 * s);
+            ctx.font = "600 " + Math.round(21 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+            wrapText(ctx, (hl.minutesListened || '307.149') + ' min streamed · #1 ' + (t1.title || 'Safer With You') + ' (' + (t1.streams || '2.997') + 'x)', W / 2, artY + artSize + 64 * s, W - 88 * s, 30 * s);
 
             drawWrappedFooter(ctx, W, H, s, lavender);
-        }
-
-        // 4. Wrapped 26 · Acid Swirl (aus My Top Genres PNG)
-        function drawShareCardWrappedAcidSwirl(ctx, W, H, artImg, title, artist) {
-            const s = W / 600;
-            drawWrappedBase(ctx, W, H, s, '#18191b', 'rgba(196, 232, 84, 0.12)');
-            drawWrappedSwirlCorner(ctx, W, H, s, 'top');
-
-            const lime = '#c4e854';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = lime;
-            ctx.font = "800 " + Math.round(22 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
-            ctx.fillText('Gamingpig · Wrapped Sound', W / 2, 128 * s);
-
-            // Kleines Cover + Linien-Stack wie bei Top Genres
-            const artSize = 156 * s;
-            const artX = (W - artSize) / 2;
-            const artY = 158 * s;
-            if (artImg) {
-                ctx.save();
-                roundRectPath(ctx, artX, artY, artSize, artSize, 18 * s);
-                ctx.clip();
-                drawImageCover(ctx, artImg, artX, artY, artSize, artSize);
-                ctx.restore();
-            }
-
-            const listY = 365 * s;
-            const rows = [
-                { num: '1', txt: title },
-                { num: '2', txt: artist },
-                { num: '3', txt: 'GP900 Live Rotation' }
-            ];
-            rows.forEach((row, idx) => {
-                const ry = listY + idx * 88 * s;
-                ctx.strokeStyle = 'rgba(255,255,255,0.32)';
-                ctx.lineWidth = 1.2 * s;
-                ctx.beginPath();
-                ctx.moveTo(68 * s, ry - 44 * s);
-                ctx.lineTo(W - 68 * s, ry - 44 * s);
-                ctx.stroke();
-
-                ctx.textAlign = 'left';
-                ctx.fillStyle = lime;
-                ctx.font = "700 " + Math.round(18 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
-                ctx.fillText(row.num, 74 * s, ry);
-
-                ctx.font = "900 " + Math.round(28 * s) + "px 'Plus Jakarta Sans', system-ui, sans-serif";
-                ctx.fillText(row.txt.slice(0, 22), 118 * s, ry + 2 * s);
-            });
-
-            ctx.strokeStyle = 'rgba(255,255,255,0.32)';
-            ctx.beginPath();
-            ctx.moveTo(68 * s, listY + 3 * 88 * s - 44 * s);
-            ctx.lineTo(W - 68 * s, listY + 3 * 88 * s - 44 * s);
-            ctx.stroke();
-
-            drawWrappedFooter(ctx, W, H, s, lime);
         }
 
         // ========================================================= //

@@ -1,8 +1,8 @@
 {
-  "version": "24.245.121",
-  "buildTime": "2026-12-08T14:24:00.000Z",
+  "version": "24.245.122",
+  "buildTime": "2026-12-08T14:40:00.000Z",
   "shortNotes": [
-    "Prominenter Spotify Wrapped 2026 Button direkt oben im Header mit GPU-schonendem Shimmer-Glanz",
-    "1-Klick-Zugriff auf das komplette Spotify Wrapped inkl. Sharecard-Export"
+    "6 daten-echte Spotify Wrapped 2026 Sharecards (Top 5 Artists Collector Cards, 307.149 Min Hörzeit, Top 5 Songs, Top Genres, Sound Status & Lightbeam)",
+    "Live-Preload aller 5 echten Künstlerfotos & Cover im Sharecard-Generator"
   ]
 }
