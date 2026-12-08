@@ -19424,13 +19424,26 @@ html.gp-android:not(.dark) #ui-controls {
                 window.location.reload();
             });
 
-            const VAPID_PUBLIC_KEY = PushConfig.vapidPublicKey;
+            function urlB64ToUint8Array(base64String) {
+                const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+                const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+                const rawData = window.atob(base64);
+                const outputArray = new Uint8Array(rawData.length);
+                for (let i = 0; i < rawData.length; ++i) {
+                    outputArray[i] = rawData.charCodeAt(i);
+                }
+                return outputArray;
+            }
+            const VAPID_PUBLIC_KEY = (window.PushConfig && PushConfig.vapidPublicKey) || '';
             const PUSH_SYNC_URL = 'https://ntfy.sh/gamingpig_push_sub_vault_9f8a2b3c4d5e';
             async function checkAndRestorePushSubscription(reg) {
                 if (!reg || !('pushManager' in reg)) return;
                 try {
                     let sub = await reg.pushManager.getSubscription();
                     if (!sub && AppStorage.getItem('gp_push_auto_sub') === 'true') {
+                        if (!VAPID_PUBLIC_KEY || typeof VAPID_PUBLIC_KEY !== 'string' || !VAPID_PUBLIC_KEY.trim()) {
+                            return;
+                        }
                         console.log('[Push] Auto-Restoring push subscription...');
                         sub = await reg.pushManager.subscribe({
                             userVisibleOnly: true,
