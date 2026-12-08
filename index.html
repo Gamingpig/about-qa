@@ -9982,13 +9982,13 @@ html.gp-android:not(.dark) #ui-controls {
           <div class="gp-upd-halo"></div>
           <div class="gp-upd-logo"><img src="icon-192.png" alt="Gamingpig"></div>
         </div>
-        <div class="gp-upd-pill" id="gp-upd-top-pill">Update verfügbar · v24.245.124</div>
+        <div class="gp-upd-pill" id="gp-upd-top-pill">Update verfügbar · v24.245.125</div>
         <h2 id="gp-upd-top-title" style="font-size:22px;font-weight:800;margin-bottom:8px;letter-spacing:-0.02em;">Neues Update bereit</h2>
         <p id="gp-upd-top-msg" style="font-size:13.5px;color:#cbd5e1;line-height:1.6;">Die neue Version steht bereit. Dein Gerät, Grafik &amp; Verbindung werden automatisch erkannt und optimal eingestellt.</p>
         <div id="gp-upd-notes-preview" class="gp-upd-notes" style="display:none;"></div>
         <div class="gp-upd-power-note">⚡ <strong>Hinweis:</strong> Dein Gerät sollte während des Updates an den Strom / das Ladegerät angeschlossen sein.</div>
         <button type="button" class="gp-upd-btn" id="gp-upd-start-btn">Update installieren &amp; Gerät optimieren</button>
-        <button type="button" class="gp-upd-btn-sec" id="gp-upd-later-btn" style="display:none;">Später erinnern</button>
+        <button type="button" class="gp-upd-btn-sec" id="gp-upd-turbo-btn" style="color:#fde68a;border-color:rgba(251,191,36,0.30);background:rgba(251,191,36,0.08);">⚡ Turbo-Installation (Schneller · mehr Strom/Leistung)</button>
       </div>
       <div class="gp-upd-card" id="gp-upd-step2" style="display:none;">
         <div class="gp-upd-stage">
@@ -10201,6 +10201,15 @@ html.gp-android:not(.dark) #ui-controls {
             desc: 'Eigene Fullscreen Wrapped-Erlebnisumgebung (wrapped.html) mit Video-Choreografie & 8 Wrapped-26-Sharecard-Decks inkl. Top Albums',
             durationMs: 36000,
             slowDurationMs: 48000
+          },
+          {
+            id: '24_245_125',
+            version: 'v24.245.125',
+            key: 'gp_live_update_seen_24_245_125',
+            title: 'Turbo-Install-Modus statt „Später erinnern“',
+            desc: 'Optionale High-Performance-Installation (4× schneller mit aktivem GPU/CPU-Rendering) bei höherem Strombedarf',
+            durationMs: 34000,
+            slowDurationMs: 46000
           }
         ];
 
@@ -10300,7 +10309,6 @@ html.gp-android:not(.dark) #ui-controls {
           var step2 = document.getElementById('gp-upd-step2');
           var delayEl = document.getElementById('gp-upd-delay');
           var notesPrevEl = document.getElementById('gp-upd-notes-preview');
-          var laterBtn = document.getElementById('gp-upd-later-btn');
           if (step1) step1.style.display = 'block';
           if (step2) step2.style.display = 'none';
           if (delayEl) delayEl.style.display = 'none';
@@ -10333,42 +10341,52 @@ html.gp-android:not(.dark) #ui-controls {
             notesPrevEl.style.display = 'block';
           }
 
-          if (laterBtn) {
-            laterBtn.style.display = reloadAfterBoot ? 'block' : 'none';
-            var freshLater = laterBtn.cloneNode(true);
-            laterBtn.parentNode.replaceChild(freshLater, laterBtn);
-            freshLater.addEventListener('click', function () {
-              ov.classList.remove('active');
-              document.body.classList.remove('gp-upd-hibernated');
-              document.documentElement.classList.remove('overflow-hidden');
-              installerActive = false;
-              try {
-                var latestV = pending[pending.length - 1].version.replace(/^v/, '');
-                sessionStorage.setItem('gp_upd_snoozed_' + latestV, '1');
-              } catch (_) {}
-            });
-          }
-
           ov.classList.add('active');
           document.body.classList.add('gp-upd-hibernated');
           document.documentElement.classList.add('overflow-hidden');
 
-          var startBtn = document.getElementById('gp-upd-start-btn');
-          var freshBtn = startBtn.cloneNode(true);
-          startBtn.parentNode.replaceChild(freshBtn, startBtn);
-          freshBtn.addEventListener('click', function () {
+          var beginInstall = function (isTurbo) {
             if (step1) step1.style.display = 'none';
             if (step2) step2.style.display = 'block';
+            if (isTurbo) document.body.classList.remove('gp-upd-hibernated');
             var dev = scanDevice();
-            // Gründliche, realistische Laufzeit pro Paket (skaliert sauber mit Geräte-Profil & Paketanzahl)
-            var scanPhaseMs = 6000;
+            var turboActive = !!isTurbo;
+            var turboStop = null;
+            if (turboActive) {
+              try {
+                var tc = document.createElement('canvas');
+                tc.width = 256; tc.height = 256;
+                tc.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0.14;pointer-events:none;z-index:0;';
+                step2.insertBefore(tc, step2.firstChild);
+                var tctx = tc.getContext('2d');
+                var tRaf = 0, tTick = 0;
+                var turboLoop = function () {
+                  if (!ov.classList.contains('active')) return;
+                  tTick++;
+                  if (tctx) {
+                    var grad = tctx.createRadialGradient(128 + Math.sin(tTick * 0.08) * 60, 128 + Math.cos(tTick * 0.07) * 60, 10, 128, 128, 160);
+                    grad.addColorStop(0, 'rgba(251,191,36,0.9)');
+                    grad.addColorStop(0.5, 'rgba(56,189,248,0.6)');
+                    grad.addColorStop(1, 'transparent');
+                    tctx.clearRect(0, 0, 256, 256);
+                    tctx.fillStyle = grad;
+                    tctx.fillRect(0, 0, 256, 256);
+                  }
+                  tRaf = requestAnimationFrame(turboLoop);
+                };
+                tRaf = requestAnimationFrame(turboLoop);
+                turboStop = function () { cancelAnimationFrame(tRaf); if (tc.parentNode) tc.parentNode.removeChild(tc); };
+              } catch (_) {}
+            }
+            var scanPhaseMs = turboActive ? 1500 : 6000;
             var pkgDurations = pending.map(function (p) {
+              if (turboActive) return 7500;
               return dev.isSlow ? (p.slowDurationMs || 46000) : (p.durationMs || 34000);
             });
             var pkgTotalMs = pkgDurations.reduce(function (a, b) { return a + b; }, 0);
             var totalMs = scanPhaseMs + pkgTotalMs;
             var animStart = performance.now();
-            var currentStepLabel = 'Initialisiere…';
+            var currentStepLabel = turboActive ? '⚡ Turbo-Initialisierung…' : 'Initialisiere…';
 
             // Echtes Pre-Warming & Service-Worker-Check im Hintergrund
             try {
@@ -10396,9 +10414,9 @@ html.gp-android:not(.dark) #ui-controls {
               }
             };
             updateProgUI();
-            progTimer = setInterval(updateProgUI, 500);
+            progTimer = setInterval(updateProgUI, turboActive ? 120 : 500);
 
-            currentStepLabel = 'Hardware & GPU werden geprüft…';
+            currentStepLabel = turboActive ? '⚡ Turbo: Hardware & GPU…' : 'Hardware & GPU werden geprüft…';
             setTimeout(function () {
               document.getElementById('gp-upd-badge').textContent = 'Gerätescan';
               document.getElementById('gp-upd-title').textContent = 'Gerät wird kalibriert';
@@ -10440,6 +10458,7 @@ html.gp-android:not(.dark) #ui-controls {
             }, Math.round(totalMs * 0.94));
 
             setTimeout(function () {
+              if (turboStop) turboStop();
               ov.classList.remove('active');
               var bs = document.getElementById('gp-boot-screen');
               bs.classList.add('active');
@@ -10483,7 +10502,17 @@ html.gp-android:not(.dark) #ui-controls {
                 document.documentElement.classList.remove('overflow-hidden');
               }, 1600);
             }, totalMs + 250);
-          });
+          };
+          var startBtn = document.getElementById('gp-upd-start-btn');
+          var freshBtn = startBtn.cloneNode(true);
+          startBtn.parentNode.replaceChild(freshBtn, startBtn);
+          freshBtn.addEventListener('click', function () { beginInstall(false); });
+          var turboBtn = document.getElementById('gp-upd-turbo-btn');
+          if (turboBtn) {
+            var freshTurbo = turboBtn.cloneNode(true);
+            turboBtn.parentNode.replaceChild(freshTurbo, turboBtn);
+            freshTurbo.addEventListener('click', function () { beginInstall(true); });
+          }
         }
 
         window.GP_UPDATE_PACKAGES = UPDATE_PACKAGES;
@@ -10832,7 +10861,7 @@ html.gp-android:not(.dark) #ui-controls {
     <div id="footer-expandable-menu" class="hidden fixed z-[95] p-3.5 rounded-2xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-xl w-[315px] xxs:w-[340px] sm:w-[370px] max-w-[calc(100vw-1.5rem)] text-xs space-y-2.5" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between px-1 pb-1.5 border-b border-white/10 gap-2">
             <span id="footer-menu-title" data-i18n="footer_menu_title" class="font-bold text-slate-400 text-[10px] uppercase tracking-wider truncate">Navigation &amp; Rechtliches</span>
-            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.124</span>
+            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.125</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-left">
             <button onclick="openEpicWhatsNewTour(false); toggleFooterMenu(false)" id="footer-whats-new-btn" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 text-slate-200 hover:text-white font-medium flex items-center gap-2 transition-all active:scale-[0.98]">
@@ -12733,7 +12762,7 @@ html.gp-android:not(.dark) #ui-controls {
                         <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-lg shrink-0">📱</div>
                         <div class="min-w-0">
                             <div class="text-xs sm:text-sm font-bold text-slate-100">System-Update</div>
-                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.124</div>
+                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.125</div>
                         </div>
                     </div>
                     <span id="settings-update-status-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold whitespace-nowrap shrink-0">Aktuell ✓</span>
@@ -13209,7 +13238,7 @@ html.gp-android:not(.dark) #ui-controls {
             <div class="settings-item p-3.5 rounded-2xl bg-slate-800/60 border border-white/10 space-y-3">
                 <div class="flex items-center justify-between py-1 border-b border-white/5">
                     <span class="text-xs text-slate-400">Website-Version</span>
-                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.124</span>
+                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.125</span>
                 </div>
                 <!-- 7-Tap Target Build-Nummer! -->
                 <div id="settings-build-number-row" onclick="handleBuildNumberTap()" class="flex items-center justify-between py-2 px-2.5 -mx-1 rounded-xl hover:bg-slate-700/50 cursor-pointer transition-colors active:scale-98 select-none border border-transparent hover:border-white/5" title="7x schnell tippen für Entwickleroptionen">
@@ -13218,9 +13247,9 @@ html.gp-android:not(.dark) #ui-controls {
                             <span>Build-Nummer</span>
                             <span class="text-[10px] text-slate-400">(Tippen)</span>
                         </div>
-                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.08-124 (QA)</div>
+                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.08-125 (QA)</div>
                     </div>
-                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.124</span>
+                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.125</span>
                 </div>
                 <div class="flex items-center justify-between py-1 border-t border-white/5">
                     <span class="text-xs text-slate-400">PWA &amp; Offline-Cache</span>
@@ -13300,7 +13329,7 @@ html.gp-android:not(.dark) #ui-controls {
         </div>
     </div>
     <!-- Version Label -->
-    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.124</p>
+    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.125</p>
 </div>
 <!-- ========================================================= -->
 <!-- 🕹️ CYBER ARCADE & EASTER EGG VAULT (16 GAMES & SECRETS)     -->
@@ -20337,14 +20366,14 @@ html.gp-android:not(.dark) #ui-controls {
                         updateSettingsSystemUpdateUI(null);
                         const infoStatusEl = document.getElementById('settings-update-status');
                         if (infoStatusEl) {
-                            infoStatusEl.innerText = 'Dein System ist aktuell (v' + (currentVer || '24.245.124') + ')';
+                            infoStatusEl.innerText = 'Dein System ist aktuell (v' + (currentVer || '24.245.125') + ')';
                             infoStatusEl.style.color = '#10b981';
                         }
                         if (userInitiated) {
                             if (typeof showSystemToast === 'function') {
-                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.124') + ')');
+                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.125') + ')');
                             } else if (typeof toast === 'function') {
-                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.124') + ')');
+                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.125') + ')');
                             }
                         }
                     }
@@ -22361,6 +22390,14 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.125", date: "08. Dezember 2026", type: "feature", items: {
+                de: [
+                    "⚡ Turbo-Install-Modus statt „Später erinnern“: Updates können optional ca. 4× schneller installiert werden (aktives 60fps-Rendering & höherer Energieverbrauch)"
+                ],
+                en: [
+                    "⚡ Turbo Install mode replacing 'Remind me later': optional ~4x faster update installs with active 60fps rendering and higher power draw"
+                ]
+        }},
         { version: "v24.245.124", date: "08. Dezember 2026", type: "feature", items: {
                 de: [
                     "🎬 Eigene Fullscreen Spotify Wrapped 2026 Experience (wrapped.html) mit Video-Mosaic-Reveal, Cover-Zoom, rollenden Zählern & 5 Collector-Cards",

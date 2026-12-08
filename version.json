@@ -1,8 +1,8 @@
 {
-  "version": "24.245.124",
-  "buildTime": "2026-12-08T21:10:00.000Z",
+  "version": "24.245.125",
+  "buildTime": "2026-12-08T21:20:00.000Z",
   "shortNotes": [
-    "QA Preview: Eigene Fullscreen Spotify Wrapped 2026 App (wrapped.html) mit Video-Animationen (Mosaic, Rollup, Swirl)",
-    "8 veredelte Wrapped-26 Sharecards inkl. Top Albums Collage & Top Song Video-Edition"
+    "Turbo-Install-Modus statt „Später erinnern“: Updates können optional 4× schneller installiert werden (aktives 60fps-Rendering)",
+    "QA Preview: wrapped.html + 8 Wrapped-26 Sharecards bleiben in QA aktiv"
   ]
 }
