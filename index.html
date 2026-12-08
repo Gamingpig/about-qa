@@ -36862,7 +36862,36 @@ window.setLyricsStyle = function(style) {
             let spotifyArtistId = null;
 
             try {
-                // A. Exakte Track->Artist-Auflösung (verhindert Namensvetter wie "Dimi" Toronto vs. "Dimi - Dem Himmel so nah")
+                // A0. Track-First Apple Artist ID (verhindert Namensvetter wie "Dimi" Toronto vs. "Dimi - Dem Himmel so nah")
+                let matchedAppleArtistId = null;
+                let itunesDeResults = null;
+                const resolveAppleIdPromise = (async () => {
+                    if (!activeTrackTitle) return null;
+                    for (const ctryParam of ['&country=de', '']) {
+                        try {
+                            const disambUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(primaryArtist + ' ' + activeTrackTitle)}&entity=song&limit=8${ctryParam}`;
+                            const dRes = await fetch(disambUrl);
+                            if (dRes.ok) {
+                                const dd = await dRes.json();
+                                const candNorm = normalizeArtistName(primaryArtist);
+                                const trackNorm = normalizeArtistName(activeTrackTitle);
+                                const exactSong = (dd?.results || []).find(t => {
+                                    const aN = normalizeArtistName(t.artistName || '');
+                                    const tN = normalizeArtistName(t.trackName || '');
+                                    return (aN.includes(candNorm) || candNorm.includes(aN)) && (tN.includes(trackNorm) || trackNorm.includes(tN));
+                                });
+                                if (exactSong && exactSong.artistId) {
+                                    matchedAppleArtistId = String(exactSong.artistId);
+                                    itunesDeResults = dd.results;
+                                    return matchedAppleArtistId;
+                                }
+                            }
+                        } catch (_) {}
+                    }
+                    return null;
+                })();
+
+                // A. Exakte Track->Artist-Auflösung über Apple-Music-ID-Abgleich + stats.fm
                 const statsFmPromise = (async () => {
                     const applyStatsFmMatch = (match) => {
                         if (!match) return false;
@@ -36889,40 +36918,10 @@ window.setLyricsStyle = function(style) {
                         return true;
                     };
 
-                    if (activeSpotifyTrackId && /^[a-zA-Z0-9]{22}$/.test(activeSpotifyTrackId)) {
-                        try {
-                            const tRes = await fetchArtistWithRetry(`https://api.stats.fm/api/v1/tracks/${encodeURIComponent(activeSpotifyTrackId)}?type=spotify`, 4500, 1, [400]);
-                            if (tRes && tRes.ok) {
-                                const td = await tRes.json().catch(() => null);
-                                const trackArtists = td?.item?.artists || [];
-                                if (trackArtists.length) {
-                                    const exactArtist = trackArtists.find(a => normalizeArtistName(a.name || '') === normalizeArtistName(primaryArtist)) || trackArtists[0];
-                                    if (exactArtist && exactArtist.id) {
-                                        const aRes = await fetchArtistWithRetry(`https://api.stats.fm/api/v1/artists/${exactArtist.id}`, 4500, 1, [400]).catch(() => null);
-                                        const ad = aRes && aRes.ok ? await aRes.json().catch(() => null) : null;
-                                        if (applyStatsFmMatch(ad?.item || exactArtist)) return;
-                                    } else if (applyStatsFmMatch(exactArtist)) {
-                                        return;
-                                    }
-                                }
-                            }
-                        } catch (_) {}
-                        try {
-                            const jinaRes = await fetch(`https://r.jina.ai/https://open.spotify.com/track/${encodeURIComponent(activeSpotifyTrackId)}`, { signal: AbortSignal.timeout(4500) });
-                            if (jinaRes && jinaRes.ok) {
-                                const jTxt = await jinaRes.text();
-                                const mArtistId = jTxt.match(/open\.spotify\.com\/artist\/([a-zA-Z0-9]{22})/);
-                                if (mArtistId && mArtistId[1]) {
-                                    spotifyArtistId = mArtistId[1];
-                                    artistData.spotifyUrl = `https://open.spotify.com/artist/${spotifyArtistId}`;
-                                    const aRes = await fetchArtistWithRetry(`https://api.stats.fm/api/v1/artists/${encodeURIComponent(spotifyArtistId)}?type=spotify`, 4000, 1, [400]).catch(() => null);
-                                    const ad = aRes && aRes.ok ? await aRes.json().catch(() => null) : null;
-                                    if (ad?.item && applyStatsFmMatch(ad.item)) return;
-                                    return;
-                                }
-                            }
-                        } catch (_) {}
-                    }
+                    const appleIdForMatch = await Promise.race([
+                        resolveAppleIdPromise,
+                        new Promise(r => setTimeout(() => r(null), 2200))
+                    ]);
 
                     for (const candidate of artistCandidates) {
                         try {
@@ -36937,8 +36936,28 @@ window.setLyricsStyle = function(style) {
                                 const d = await res.json().catch(() => null);
                                 const artists = d?.items?.artists || [];
                                 if (!artists.length) continue;
-                                const match = rankArtistSearchResults(artists, candidate) || artists.find(a => (a.name || '').toLowerCase() === primaryLower) || artists[0];
-                                if (applyStatsFmMatch(match)) break;
+                                let match = null;
+                                if (appleIdForMatch) {
+                                    match = artists.find(a => Array.isArray(a.externalIds?.appleMusic) && a.externalIds.appleMusic.map(String).includes(appleIdForMatch)) || null;
+                                }
+                                if (!match && activeSpotifyTrackId && /^[a-zA-Z0-9]{22}$/.test(activeSpotifyTrackId)) {
+                                    try {
+                                        const jinaRes = await fetch(`https://r.jina.ai/https://open.spotify.com/track/${encodeURIComponent(activeSpotifyTrackId)}`, { signal: AbortSignal.timeout(4500) });
+                                        if (jinaRes && jinaRes.ok) {
+                                            const jTxt = await jinaRes.text();
+                                            const mArtistId = jTxt.match(/open\.spotify\.com\/artist\/([a-zA-Z0-9]{22})/);
+                                            if (mArtistId && mArtistId[1]) {
+                                                spotifyArtistId = mArtistId[1];
+                                                artistData.spotifyUrl = `https://open.spotify.com/artist/${spotifyArtistId}`;
+                                                match = artists.find(a => Array.isArray(a.externalIds?.spotify) && a.externalIds.spotify.includes(spotifyArtistId)) || null;
+                                            }
+                                        }
+                                    } catch (_) {}
+                                }
+                                if (!match && !appleIdForMatch) {
+                                    match = rankArtistSearchResults(artists, candidate) || artists.find(a => (a.name || '').toLowerCase() === primaryLower) || artists[0];
+                                }
+                                if (match && applyStatsFmMatch(match)) break;
                             }
                         } catch (_) {}
                     }
@@ -36970,7 +36989,8 @@ window.setLyricsStyle = function(style) {
                                             const pExtract = (page.extract || '').toLowerCase();
 
                                             const exactTitleMatch = (pTitleNorm === candNorm || pTitleBase.toLowerCase() === primaryLower);
-                                            const isMusician = musicKeywords.some(k => pExtract.includes(k) || pTitleRaw.toLowerCase().includes(k));
+                                            const isDisambig = /\b(may refer to|can refer to|disambiguation|bezeichnet:|steht für:)\b/i.test(page.extract || '') || pTitleRaw.toLowerCase().includes('disambiguation') || pTitleRaw.toLowerCase().includes('begriffsklärung');
+                                            const isMusician = !isDisambig && musicKeywords.some(k => pExtract.includes(k) || pTitleRaw.toLowerCase().includes(k));
 
                                             if (exactTitleMatch && isMusician) {
                                                 if (page.extract && !artistData.bio) {
@@ -36989,38 +37009,33 @@ window.setLyricsStyle = function(style) {
                     }
                 })();
 
-                // C. iTunes Search API (Track-First gegen Namensvetter, sonst Künstler-Suche)
+                // C. iTunes Search API (DE-Store + Track-First gegen Namensvetter & Compilations)
                 const itunesPromise = (async () => {
-                    if (activeTrackTitle) {
+                    const resolvedAppleId = await resolveAppleIdPromise;
+                    if (resolvedAppleId) {
                         try {
-                            const disambUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(primaryArtist + ' ' + activeTrackTitle)}&entity=song&limit=6`;
-                            const dRes = await fetch(disambUrl);
-                            if (dRes.ok) {
-                                const dd = await dRes.json();
-                                const candNorm = normalizeArtistName(primaryArtist);
-                                const trackNorm = normalizeArtistName(activeTrackTitle);
-                                const exactSong = (dd?.results || []).find(t => {
-                                    const aN = normalizeArtistName(t.artistName || '');
-                                    const tN = normalizeArtistName(t.trackName || '');
-                                    return (aN.includes(candNorm) || candNorm.includes(aN)) && (tN.includes(trackNorm) || trackNorm.includes(tN));
-                                });
-                                if (exactSong && exactSong.artistId) {
-                                    const lRes = await fetch(`https://itunes.apple.com/lookup?id=${exactSong.artistId}&entity=song&limit=8`);
-                                    if (lRes.ok) {
-                                        const ld = await lRes.json();
-                                        const songs = (ld?.results || []).filter(r => r.wrapperType === 'track' && r.trackName);
-                                        if (songs.length) {
-                                            const first = songs[0];
-                                            if (first.primaryGenreName && !artistData.genre) artistData.genre = first.primaryGenreName;
-                                            if (first.artistViewUrl) artistData.appleUrl = first.artistViewUrl;
-                                            songs.slice(0, 5).forEach(t => {
-                                                const art = (t.artworkUrl100 || '').replace('100x100bb', '500x500bb') || t.artworkUrl100 || t.artworkUrl60;
-                                                artistData.topTracks.push({ title: t.trackName, subtitle: t.collectionName || '', art: art, trackUrl: t.trackViewUrl });
-                                            });
-                                            return;
-                                        }
-                                    }
+                            const candNorm = normalizeArtistName(primaryArtist);
+                            const collectFromDe = Array.isArray(itunesDeResults)
+                                ? itunesDeResults.filter(t => String(t.artistId) === resolvedAppleId && normalizeArtistName(t.artistName || '').includes(candNorm))
+                                : [];
+                            const lRes = await fetch(`https://itunes.apple.com/lookup?id=${resolvedAppleId}&country=de&entity=song&limit=10`).catch(() => null);
+                            const ld = lRes && lRes.ok ? await lRes.json().catch(() => null) : null;
+                            const lookupSongs = (ld?.results || []).filter(r => r.wrapperType === 'track' && r.trackName && normalizeArtistName(r.artistName || '').includes(candNorm));
+                            const merged = [...collectFromDe];
+                            lookupSongs.forEach(s => {
+                                if (!merged.some(m => (m.trackName || '').toLowerCase() === (s.trackName || '').toLowerCase())) {
+                                    merged.push(s);
                                 }
+                            });
+                            if (merged.length) {
+                                const first = merged[0];
+                                if (first.primaryGenreName && !artistData.genre) artistData.genre = first.primaryGenreName;
+                                if (first.artistViewUrl) artistData.appleUrl = first.artistViewUrl;
+                                merged.slice(0, 5).forEach(t => {
+                                    const art = (t.artworkUrl100 || '').replace('100x100bb', '500x500bb') || t.artworkUrl100 || t.artworkUrl60;
+                                    artistData.topTracks.push({ title: t.trackName, subtitle: t.collectionName || '', art: art, trackUrl: t.trackViewUrl });
+                                });
+                                return;
                             }
                         } catch (_) {}
                     }
