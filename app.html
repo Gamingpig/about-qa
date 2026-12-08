@@ -9928,6 +9928,12 @@ html.gp-android:not(.dark) #ui-controls {
 }
 </style>
     <script src="./js/services/kartingService.js"></script>
+  <style>
+    .gp-wrapped-hero-btn { background: linear-gradient(125deg, #10b981 0%, #0ea5e9 34%, #8b5cf6 68%, #f43f5e 100%); border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 8px 24px rgba(16,185,129,0.25), 0 4px 16px rgba(139,92,246,0.22); }
+    .gp-wrapped-hero-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.42) 50%, transparent 75%); transform: translate3d(-130%, 0, 0); animation: gpWrappedSweep 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; pointer-events: none; }
+    @keyframes gpWrappedSweep { 0%, 45% { transform: translate3d(-130%, 0, 0); } 100% { transform: translate3d(130%, 0, 0); } }
+    html[data-gp-render-tier="eco"] .gp-wrapped-hero-btn::after { animation: none; display: none; }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen selection:bg-blue-500/30 overflow-x-hidden">
     <!-- ========================================================= -->
@@ -10191,7 +10197,7 @@ html.gp-android:not(.dark) #ui-controls {
     <div id="footer-expandable-menu" class="hidden fixed z-[95] p-3.5 rounded-2xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-xl w-[315px] xxs:w-[340px] sm:w-[370px] max-w-[calc(100vw-1.5rem)] text-xs space-y-2.5" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between px-1 pb-1.5 border-b border-white/10 gap-2">
             <span id="footer-menu-title" data-i18n="footer_menu_title" class="font-bold text-slate-400 text-[10px] uppercase tracking-wider truncate">Navigation &amp; Rechtliches</span>
-            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.120</span>
+            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.121</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-left">
             <button onclick="openEpicWhatsNewTour(false); toggleFooterMenu(false)" id="footer-whats-new-btn" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 text-slate-200 hover:text-white font-medium flex items-center gap-2 transition-all active:scale-[0.98]">
@@ -10563,6 +10569,13 @@ html.gp-android:not(.dark) #ui-controls {
                         <span class="animate-pulse">🎙️</span>
                         <span id="btn-smart-briefing-text">Smart Live-Briefing</span>
                         <span class="px-1.5 py-0.5 rounded-full bg-white/20 text-[9px] font-mono font-bold tracking-wider">AI/LIVE</span>
+                    </button>
+                </div>
+                <div class="relative inline-flex flex-col items-start">
+                    <button onclick="openSpotifyWrapped()" id="btn-header-wrapped" class="gp-wrapped-hero-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-white text-xs xxs:text-sm font-black active:scale-95 transition-transform relative overflow-hidden group" title="Komplettes Spotify Wrapped ansehen">
+                        <span>🎁</span>
+                        <span>Spotify Wrapped</span>
+                        <span class="px-1.5 py-0.5 rounded-full bg-black/30 border border-white/25 text-[9px] font-mono font-extrabold tracking-wider text-lime-300">2026</span>
                     </button>
                 </div>
             </div>
@@ -12080,7 +12093,7 @@ html.gp-android:not(.dark) #ui-controls {
                         <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-lg shrink-0">📱</div>
                         <div class="min-w-0">
                             <div class="text-xs sm:text-sm font-bold text-slate-100">System-Update</div>
-                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.120</div>
+                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.121</div>
                         </div>
                     </div>
                     <span id="settings-update-status-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold whitespace-nowrap shrink-0">Aktuell ✓</span>
@@ -12556,7 +12569,7 @@ html.gp-android:not(.dark) #ui-controls {
             <div class="settings-item p-3.5 rounded-2xl bg-slate-800/60 border border-white/10 space-y-3">
                 <div class="flex items-center justify-between py-1 border-b border-white/5">
                     <span class="text-xs text-slate-400">Website-Version</span>
-                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.120</span>
+                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.121</span>
                 </div>
                 <!-- 7-Tap Target Build-Nummer! -->
                 <div id="settings-build-number-row" onclick="handleBuildNumberTap()" class="flex items-center justify-between py-2 px-2.5 -mx-1 rounded-xl hover:bg-slate-700/50 cursor-pointer transition-colors active:scale-98 select-none border border-transparent hover:border-white/5" title="7x schnell tippen für Entwickleroptionen">
@@ -12565,9 +12578,9 @@ html.gp-android:not(.dark) #ui-controls {
                             <span>Build-Nummer</span>
                             <span class="text-[10px] text-slate-400">(Tippen)</span>
                         </div>
-                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.08-120 (QA)</div>
+                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.08-121 (QA)</div>
                     </div>
-                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.120</span>
+                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.121</span>
                 </div>
                 <div class="flex items-center justify-between py-1 border-t border-white/5">
                     <span class="text-xs text-slate-400">PWA &amp; Offline-Cache</span>
@@ -12647,7 +12660,7 @@ html.gp-android:not(.dark) #ui-controls {
         </div>
     </div>
     <!-- Version Label -->
-    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.120</p>
+    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.121</p>
 </div>
 <!-- ========================================================= -->
 <!-- 🕹️ CYBER ARCADE & EASTER EGG VAULT (16 GAMES & SECRETS)     -->
@@ -19684,14 +19697,14 @@ html.gp-android:not(.dark) #ui-controls {
                         updateSettingsSystemUpdateUI(null);
                         const infoStatusEl = document.getElementById('settings-update-status');
                         if (infoStatusEl) {
-                            infoStatusEl.innerText = 'Dein System ist aktuell (v' + (currentVer || '24.245.120') + ')';
+                            infoStatusEl.innerText = 'Dein System ist aktuell (v' + (currentVer || '24.245.121') + ')';
                             infoStatusEl.style.color = '#10b981';
                         }
                         if (userInitiated) {
                             if (typeof showSystemToast === 'function') {
-                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.120') + ')');
+                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.121') + ')');
                             } else if (typeof toast === 'function') {
-                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.120') + ')');
+                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.121') + ')');
                             }
                         }
                     }
@@ -21708,6 +21721,14 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.121", date: "08. Dezember 2026", type: "feature", items: {
+                de: [
+                    "🎁 Prominenter Spotify Wrapped 2026 Button direkt oben im Header mit GPU-schonendem Licht-Shimmer für 1-Klick-Zugriff aufs komplette Wrapped"
+                ],
+                en: [
+                    "🎁 Prominent Spotify Wrapped 2026 button added right in the top header with a GPU-light shimmer sweep"
+                ]
+        }},
         { version: "v24.245.120", date: "08. Dezember 2026", type: "feature", items: {
                 de: [
                     "🎨 4 offizielle Spotify Wrapped 2026 Sharecard-Designs im Generator (Wrapped 26 Top Song, Collector Card, Lightbeam & Acid Swirl) — für jeden Song exportierbar",
