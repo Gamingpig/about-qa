@@ -1,8 +1,8 @@
 {
-  "version": "24.245.117",
-  "buildTime": "2026-12-08T12:03:00.000Z",
+  "version": "24.245.118",
+  "buildTime": "2026-12-08T12:19:00.000Z",
   "shortNotes": [
-    "Reihenfolge-Reparatur & sauberer Rollback-Reinstall (ältere fehlende Updates wie 115 nach 116 werden sauber in korrekter Reihenfolge neu installiert)",
-    "Update-Screen Ressourcen- & Animations-Upgrade (kein Live-Blur/rAF-Loop mehr, reine GPU-Spring-Transitions)"
+    "Gründliche, realistische Update-Installationslaufzeiten je Paket wiederhergestellt (22–32s pro Paket + 4,5s Hardware-Scan)",
+    "Zero-Bloat GPU-Spring-Animationen & Reihenfolge-Reparatur bleiben aktiv"
   ]
 }
