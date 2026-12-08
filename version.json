@@ -1,8 +1,8 @@
 {
-  "version": "24.245.122",
-  "buildTime": "2026-12-08T14:40:00.000Z",
+  "version": "24.245.123",
+  "buildTime": "2026-12-08T14:43:00.000Z",
   "shortNotes": [
-    "6 daten-echte Spotify Wrapped 2026 Sharecards (Top 5 Artists Collector Cards, 307.149 Min Hörzeit, Top 5 Songs, Top Genres, Sound Status & Lightbeam)",
-    "Live-Preload aller 5 echten Künstlerfotos & Cover im Sharecard-Generator"
+    "Sharecard Track-Fix: Pausierte Musik zeigt auf Sharecards statt „Aktuell ist es ruhig...“ automatisch den letzten echten Track bzw. Wrapped #1",
+    "Alle 6 Wrapped-26 Sharecards (Top 5 Artists, 307.149 Min Hörzeit, Genres, Sound Status) bleiben aktiv"
   ]
 }

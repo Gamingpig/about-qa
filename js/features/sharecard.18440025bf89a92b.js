@@ -1,43 +1,71 @@
 /* Canvas renderer: loaded on first export. Drawing algorithms unchanged. */
 window.installShareCardFeature = function ({ t, escapeHTML, haptic, showToast, pushOverlayHistory, popOverlayHistory }) {
-window.generateShareCard = function() {
+function isIdleTrackLabel(str) {
+            if (!str) return true;
+            const idleT = (typeof t === 'function' && t('standby_idle_title')) || '';
+            const idleS = (typeof t === 'function' && t('standby_idle_subtitle')) || '';
+            if (idleT && str === idleT) return true;
+            if (idleS && str === idleS) return true;
+            return /aktuell ist es ruhig|genieße die stille|it's quiet right now|enjoy the silence|keine wiedergabe|gamingpig is offline|aucune musique|nenhuma música|todo tranquilo/i.test(str);
+        }
+
+        function resolveSharecardTrack() {
             const titleEl = document.getElementById('track-title');
             const artistEl = document.getElementById('track-artist');
             const artworkEl = document.getElementById('artwork');
-            const title = (titleEl && titleEl.innerText) ? titleEl.innerText : t('standby_idle_title');
-            const artist = (artistEl && artistEl.innerText) ? artistEl.innerText : t('standby_idle_subtitle');
-            const artSrc = artworkEl ? artworkEl.getAttribute('src') : null;
+            let title = (titleEl && titleEl.innerText) ? titleEl.innerText.trim() : '';
+            let artist = (artistEl && artistEl.innerText) ? artistEl.innerText.trim() : '';
+            let artSrc = artworkEl ? artworkEl.getAttribute('src') : null;
 
-            if (typeof showToast === 'function') showToast(t('toast_sharecard_creating'));
+            if (isIdleTrackLabel(title)) {
+                const last = window.__gpLastActiveTrack;
+                if (last && last.title && !isIdleTrackLabel(last.title)) {
+                    title = last.title;
+                    artist = last.artist || '';
+                    artSrc = last.artSrc || artSrc;
+                } else {
+                    const pack = window.OFFICIAL_SPOTIFY_WRAPPED && window.OFFICIAL_SPOTIFY_WRAPPED.sp_2026;
+                    const top1 = (pack && pack.tracks && pack.tracks[0]) || null;
+                    title = (top1 && top1.title) || 'Safer With You';
+                    artist = (top1 && top1.artist) || 'Luca Casella';
+                    artSrc = (top1 && top1.cover) || artSrc;
+                }
+            } else if (isIdleTrackLabel(artist)) {
+                artist = (window.__gpLastActiveTrack && window.__gpLastActiveTrack.artist) || '';
+            }
+            return { title, artist, artSrc };
+        }
 
-            const proceed = (artImg) => openSharecardPicker(artImg, title, artist);
-
+        function loadArtAndRun(artSrc, cb, timeoutMs) {
+            let done = false;
+            const finish = (img) => {
+                if (done) return;
+                done = true;
+                cb(img);
+            };
             if (artSrc && !artSrc.startsWith('data:')) {
                 const img = new Image();
                 img.crossOrigin = 'anonymous';
-                img.onload = () => proceed(img);
-                img.onerror = () => proceed(null);
+                const timer = timeoutMs ? setTimeout(() => finish(null), timeoutMs) : null;
+                img.onload = () => { if (timer) clearTimeout(timer); finish(img); };
+                img.onerror = () => { if (timer) clearTimeout(timer); finish(null); };
                 img.src = artSrc;
             } else {
-                proceed(null);
+                finish(null);
             }
+        }
+
+window.generateShareCard = function() {
+            const { title, artist, artSrc } = resolveSharecardTrack();
+            if (typeof showToast === 'function') showToast(t('toast_sharecard_creating'));
+            loadArtAndRun(artSrc, (artImg) => openSharecardPicker(artImg, title, artist), 1500);
         };
 
         window.openSharecardWithData = function(customTitle, customArtist, customArtSrc) {
             const title = customTitle || 'Top Song';
             const artist = customArtist || 'Gamingpig';
             if (typeof showToast === 'function') showToast(t('toast_sharecard_creating'));
-            const proceed = (artImg) => openSharecardPicker(artImg, title, artist);
-            if (customArtSrc && !customArtSrc.startsWith('data:')) {
-                const img = new Image();
-                img.crossOrigin = 'anonymous';
-                const timer = setTimeout(() => proceed(null), 1500);
-                img.onload = () => { clearTimeout(timer); proceed(img); };
-                img.onerror = () => { clearTimeout(timer); proceed(null); };
-                img.src = customArtSrc;
-            } else {
-                proceed(null);
-            }
+            loadArtAndRun(customArtSrc, (artImg) => openSharecardPicker(artImg, title, artist), 1500);
         };
 
         // NEW v24.20: Schnellexport - lädt direkt das Classic-Design herunter, ohne das
@@ -45,33 +73,9 @@ window.generateShareCard = function() {
         // Zeichenlogik wie generateShareCard()/downloadSharecardDesign() - kein neuer,
         // ungetesteter Code-Pfad, nur ein direkterer Einstiegspunkt.
         window.quickExportSongCard = function() {
-            const titleEl = document.getElementById('track-title');
-            const artistEl = document.getElementById('track-artist');
-            const artworkEl = document.getElementById('artwork');
-            const title = (titleEl && titleEl.innerText) ? titleEl.innerText : t('standby_idle_title');
-            const artist = (artistEl && artistEl.innerText) ? artistEl.innerText : t('standby_idle_subtitle');
-            const artSrc = artworkEl ? artworkEl.getAttribute('src') : null;
-
+            const { title, artist, artSrc } = resolveSharecardTrack();
             if (typeof showToast === 'function') showToast(t('toast_sharecard_creating'));
-
-            let proceeded = false;
-            const proceed = (artImg) => {
-                if (proceeded) return;
-                proceeded = true;
-                downloadSharecardDesign(SHARECARD_DESIGNS[0], artImg, title, artist);
-            };
-
-            if (artSrc && !artSrc.startsWith('data:')) {
-                const img = new Image();
-                img.crossOrigin = 'anonymous';
-                // Timeout-Sicherung: Sollte das Covernetzwerk hängen, exportiere nach 1200ms zuverlässig
-                const timer = setTimeout(() => proceed(null), 1200);
-                img.onload = () => { clearTimeout(timer); proceed(img); };
-                img.onerror = () => { clearTimeout(timer); proceed(null); };
-                img.src = artSrc;
-            } else {
-                proceed(null);
-            }
+            loadArtAndRun(artSrc, (artImg) => downloadSharecardDesign(SHARECARD_DESIGNS[0], artImg, title, artist), 1200);
         };
 
         // Cache für echte Wrapped-Coverbilder (Artists & Tracks)
