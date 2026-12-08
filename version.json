@@ -1,8 +1,8 @@
 {
-  "version": "24.245.118",
-  "buildTime": "2026-12-08T12:19:00.000Z",
+  "version": "24.245.119",
+  "buildTime": "2026-12-08T13:58:00.000Z",
   "shortNotes": [
-    "Gründliche, realistische Update-Installationslaufzeiten je Paket wiederhergestellt (22–32s pro Paket + 4,5s Hardware-Scan)",
-    "Zero-Bloat GPU-Spring-Animationen & Reihenfolge-Reparatur bleiben aktiv"
+    "Ultra-Low-Power Update-Screen: Hintergrund-Animationen werden während Updates pausiert + 500ms GPU-Timer",
+    "Strom-Hinweis & verlängerte Update-Laufzeiten (~34–48s je Paket + 6s Gerätescan)"
   ]
 }
