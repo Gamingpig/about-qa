@@ -35062,6 +35062,13 @@ window.setLyricsStyle = function(style) {
                 playlistUrl: 'https://open.spotify.com/playlist/37i9dQZEVXgvuLLK4005a0',
                 cover: 'https://i.scdn.co/image/ab67ba690000db9eddc420ad14560e59c4216904',
                 songCount: '100 Songs · ca. 5 Std.',
+                topArtists: [
+                    { name: 'VDSIS', cover: 'https://i.scdn.co/image/ab6761610000e5eb0dc3f28c9e6bae3c47ae34fd', subtitle: 'Top 0.001% Fan · Global Fan #4', statBadge: 'Top 0.001% Fan', globalRank: 'Global Fan #4', topTrack: 'Wrapped 2026 · #1 Artist', topCover: 'https://i.scdn.co/image/ab6761610000e5eb0dc3f28c9e6bae3c47ae34fd' },
+                    { name: 'Luca Casella', cover: 'https://i.scdn.co/image/ab67616d000011eb8af469d7da4b658166d2cd3a', subtitle: 'Top 0.05% Fan · Global Fan #5 · #1: Safer With You', topTrack: 'Safer With You', topCover: 'https://i.scdn.co/image/ab67616d000011eb8af469d7da4b658166d2cd3a' },
+                    { name: 'Marcus & Martinus', cover: 'https://i.scdn.co/image/ab67616d000011ebdbabdda2756a52cdbc6077a5', subtitle: 'Top 0.005% Fan · Global Fan #210 · #1: Unforgettable', topTrack: 'Unforgettable', topCover: 'https://i.scdn.co/image/ab67616d000011ebdbabdda2756a52cdbc6077a5' },
+                    { name: 'Oscar Stembridge', cover: 'https://i.scdn.co/image/ab67616d000011eb1d58c2c89f46babcff9b62ca', subtitle: 'Top 0.005% Fan · Global Fan #9 · #1: Hold On Me', topTrack: 'Hold On Me', topCover: 'https://i.scdn.co/image/ab67616d000011eb1d58c2c89f46babcff9b62ca' },
+                    { name: 'Gus Jeffers', cover: 'https://i.scdn.co/image/ab67616d000011ebb72e58f20b57123853b8e8e8', subtitle: 'Global Fan #1 · #1: Overrated', topTrack: 'Overrated', topCover: 'https://i.scdn.co/image/ab67616d000011ebb72e58f20b57123853b8e8e8' }
+                ],
                 tracks: [
                     { title: 'Safer With You', artist: 'Luca Casella', url: 'https://open.spotify.com/track/1Gnx1vhghRUFTqW642oylg', cover: 'https://i.scdn.co/image/ab67616d000011eb8af469d7da4b658166d2cd3a' },
                     { title: 'Du Fehlst Mir', artist: 'Luca Casella', url: 'https://open.spotify.com/track/0kPcCxxva0cxrmJLirDQKI', cover: 'https://i.scdn.co/image/ab67616d000011eb540ddfdc92a462ca69c73963' },
@@ -35259,15 +35266,20 @@ window.setLyricsStyle = function(style) {
                         </a>
                     `).join('');
                 }
-                const artistMap = new Map();
-                officialPack.tracks.forEach((tr, idx) => {
-                    const primary = tr.artist.split(',')[0].trim();
-                    const prev = artistMap.get(primary) || { name: primary, score: 0, count: 0, cover: tr.cover, topTrack: tr.title, topCover: tr.cover };
-                    prev.score += (11 - idx);
-                    prev.count += 1;
-                    artistMap.set(primary, prev);
-                });
-                const topArtists = Array.from(artistMap.values()).sort((a, b) => b.score - a.score).slice(0, 5);
+                let topArtists = Array.isArray(officialPack.topArtists) && officialPack.topArtists.length > 0
+                    ? officialPack.topArtists.slice(0, 5)
+                    : null;
+                if (!topArtists) {
+                    const artistMap = new Map();
+                    officialPack.tracks.forEach((tr, idx) => {
+                        const primary = tr.artist.split(',')[0].trim();
+                        const prev = artistMap.get(primary) || { name: primary, score: 0, count: 0, cover: tr.cover, topTrack: tr.title, topCover: tr.cover };
+                        prev.score += (11 - idx);
+                        prev.count += 1;
+                        artistMap.set(primary, prev);
+                    });
+                    topArtists = Array.from(artistMap.values()).sort((a, b) => b.score - a.score).slice(0, 5);
+                }
                 if (topArtistsEl) {
                     topArtistsEl.innerHTML = topArtists.map((ar, i) => `
                         <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-white/5 border border-white/10">
@@ -35275,7 +35287,7 @@ window.setLyricsStyle = function(style) {
                             <img src="${ar.cover}" class="w-10 h-10 rounded-full object-cover bg-black/40 shrink-0" alt="">
                             <div class="min-w-0 flex-1">
                                 <p class="text-xs font-bold text-white truncate">${escapeHTML(ar.name)}</p>
-                                <p class="text-[10px] text-white/60">${ar.count}× in den Top 10 · #1 Song: ${escapeHTML(ar.topTrack)}</p>
+                                <p class="text-[10px] text-white/60">${escapeHTML(ar.subtitle || (ar.count + '× in den Top 10 · #1 Song: ' + ar.topTrack))}</p>
                             </div>
                         </div>
                     `).join('');
@@ -35286,8 +35298,8 @@ window.setLyricsStyle = function(style) {
                     lastTopArtistName = top1Artist.name;
                     if (slide2Artist) slide2Artist.innerText = top1Artist.name;
                     if (slide2ArtistImg) slide2ArtistImg.src = top1Artist.cover;
-                    if (slide2ArtistStreams) slide2ArtistStreams.innerText = top1Artist.count + '× Top 10';
-                    if (slide2ArtistHours) slide2ArtistHours.innerText = officialPack.label.replace('Spotify ', '');
+                    if (slide2ArtistStreams) slide2ArtistStreams.innerText = top1Artist.statBadge || (top1Artist.count + '× Top 10');
+                    if (slide2ArtistHours) slide2ArtistHours.innerText = top1Artist.globalRank || officialPack.label.replace('Spotify ', '');
                     if (slide2ArtistTopTrackTitle) slide2ArtistTopTrackTitle.innerText = top1Artist.topTrack;
                     if (slide2ArtistTopTrackArt) slide2ArtistTopTrackArt.src = top1Artist.topCover;
                 }
