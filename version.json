@@ -1,8 +1,8 @@
 {
-  "version": "24.245.116",
-  "buildTime": "2026-12-08T11:32:00.000Z",
+  "version": "24.245.117",
+  "buildTime": "2026-12-08T12:03:00.000Z",
   "shortNotes": [
-    "Update-Screen & Update-Erfahrung optimiert: Neuerungs-Vorschau, 60fps-Fortschritt mit ETA & max. ~14s Kombi-Laufzeit",
-    "Echte Hardware-Chips (GPU, CPU/RAM, Rendering-Tier, Pakete), „Später erinnern“-Option & Service-Worker controllerchange-Aktivierung"
+    "Reihenfolge-Reparatur & sauberer Rollback-Reinstall (ältere fehlende Updates wie 115 nach 116 werden sauber in korrekter Reihenfolge neu installiert)",
+    "Update-Screen Ressourcen- & Animations-Upgrade (kein Live-Blur/rAF-Loop mehr, reine GPU-Spring-Transitions)"
   ]
 }
