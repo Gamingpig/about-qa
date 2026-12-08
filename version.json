@@ -1,9 +1,8 @@
 {
-  "version": "24.245.115",
-  "buildTime": "2026-12-08T11:20:00.000Z",
+  "version": "24.245.116",
+  "buildTime": "2026-12-08T11:32:00.000Z",
   "shortNotes": [
-    "Echtes Spotify Wrapped 2026 Upgrade (307.149 Min, Listening Age 26, 342 Genres, Top-5-Genres & exakte Streamzahlen)",
-    "Track-First Künstler-Auflösung gegen Namensvetter (z. B. Dimi) & Toter AMLL-Endpoint deaktiviert",
-    "Wrapped-Daten ausgelagert (js/features/wrapped-data.js) & Update-Prüfung vereinheitlicht"
+    "Update-Screen & Update-Erfahrung optimiert: Neuerungs-Vorschau, 60fps-Fortschritt mit ETA & max. ~14s Kombi-Laufzeit",
+    "Echte Hardware-Chips (GPU, CPU/RAM, Rendering-Tier, Pakete), „Später erinnern“-Option & Service-Worker controllerchange-Aktivierung"
   ]
 }
