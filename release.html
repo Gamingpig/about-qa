@@ -5,8 +5,8 @@
   <script src="./js/core/storage.e856be99df567fd2.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Release Notes v24.245.112 – Gamingpig</title>
-  <meta name="description" content="Offizielle Release Notes für Gamingpig v24.245.105 bis v24.245.112: Echtes Spotify Wrapped 2026 & Archiv 2023–2026, Status-Fix, Künstler-Galerie-Skeleton & Glass-Standard.">
+  <title>Release Notes v24.245.113 – Gamingpig</title>
+  <meta name="description" content="Offizielle Release Notes für Gamingpig v24.245.105 bis v24.245.113: System-Info Update-Prüfung gefixt, Canvas Glass-Loading, Desktop CPU/GPU-Entlastung & moderner Status-Prüfen-Button.">
   <meta name="theme-color" content="#090a0f">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <script>
@@ -129,10 +129,10 @@
         <span id="hero-tag">Offizielles Update • Jetzt Live</span>
       </div>
       <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-        Gamingpig <span class="bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">v24.245.112</span>
+        Gamingpig <span class="bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">v24.245.113</span>
       </h1>
       <p id="hero-subtitle" class="text-gray-400 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
-        Alle Neuerungen von v24.245.105 bis v24.245.112: Echtes Spotify Wrapped 2026, 2025, 2024, 2023 &amp; All-Time Top Songs direkt aus Spotify, Status-Fix, Künstler-Galerie-Skeleton &amp; Glass-Look als Standard.
+        Alle Neuerungen von v24.245.105 bis v24.245.113: System-Info Update-Prüfung repariert, Liquid Glass Loading für Spotify Canvas, Desktop CPU/GPU-Entlastung &amp; moderner Status-Prüfen-Button.
       </p>
       <div class="flex items-center justify-center gap-4 text-xs text-gray-500 font-mono pt-2">
         <span>07. Dezember 2026</span>
@@ -146,7 +146,7 @@
     <!-- 4 High-Impact Metric Chips -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-10">
       <div class="glass-panel rounded-2xl p-4 text-center">
-        <div class="text-2xl sm:text-3xl font-extrabold text-indigo-400 font-mono">v24.245.112</div>
+        <div class="text-2xl sm:text-3xl font-extrabold text-indigo-400 font-mono">v24.245.113</div>
         <div class="text-xs text-gray-400 mt-1 font-medium" data-i18n="metric_fade">Aktuelles Live-Release</div>
       </div>
       <div class="glass-panel rounded-2xl p-4 text-center">
@@ -166,7 +166,7 @@
     <!-- Kompakt / Detailliert Toggle Bar -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
       <h2 id="section-title" class="text-xl font-bold text-white flex items-center gap-2">
-        <span>⚡</span> Was ist neu in v24.245.105 – v24.245.112
+        <span>⚡</span> Was ist neu in v24.245.105 – v24.245.113
       </h2>
       <div class="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/5 border border-white/10 self-start sm:self-auto" role="tablist" aria-label="Release Notes Detailgrad">
         <button id="btn-release-compact" type="button" onclick="setReleaseMode('compact')" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-lg shadow-indigo-600/25 transition-all cursor-pointer">
@@ -180,8 +180,26 @@
 
     <!-- Kompakt-Ansicht -->
     <div id="release-compact-view" class="space-y-6">
-      <!-- Card Neu (v24.245.112) -->
+      <!-- Card Neu (v24.245.113) -->
       <article class="glass-panel rounded-2xl p-6 relative overflow-hidden border-emerald-500/35">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex-shrink-0 flex items-center justify-center text-xl">
+            ⚡
+          </div>
+          <div class="flex-1 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="text-lg font-bold text-white">Update-Prüfung, Canvas Glass-Loading &amp; Desktop Performance (v24.245.113)</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Neu · Aktuell</span>
+            </div>
+            <p class="text-sm text-gray-300 leading-relaxed">
+              System-Info Update-Prüfung in <code>update-manager.js</code> repariert, Liquid Glass Ladeanimation für Spotify Canvas ergänzt, Desktop CPU/GPU-Last auf Haupt- und Status-Seite reduziert sowie den Prüfen-Button modernisiert.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card Neu -1 (v24.245.112) -->
+      <article class="glass-panel rounded-2xl p-6 relative overflow-hidden border-emerald-500/20">
         <div class="flex items-start gap-4">
           <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex-shrink-0 flex items-center justify-center text-xl">
             🎧
@@ -189,7 +207,7 @@
           <div class="flex-1 space-y-2">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <h3 class="text-lg font-bold text-white">Echtes Spotify Wrapped 2026 &amp; Archiv 2023–2026 (v24.245.112)</h3>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Neu · Aktuell</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Neu</span>
             </div>
             <p class="text-sm text-gray-300 leading-relaxed">
               Die echten offiziellen „Your Top Songs“-Playlists direkt aus Gamingpigs Spotify-Account für 2026, 2025, 2024, 2023 sowie All-Time sind jetzt mit echten Top-Tracks, Albumcovern und Direktlinks integriert – statt ungenauer Stats.fm-Schätzungen.
@@ -364,13 +382,26 @@
     <!-- Detaillierte Ansicht -->
     <div id="release-detailed-view" class="hidden space-y-6">
       <div class="glass-panel rounded-2xl p-4 border-indigo-500/30 bg-indigo-950/20 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="font-semibold text-indigo-200">🚀 Gesamter Live-Sprung: <code class="text-pink-300">v24.215.0</code> (12. Okt 2026) ➔ <code class="text-emerald-300">v24.245.112</code> (07. Dez 2026)</span>
-        <span class="text-gray-400 font-mono">38+ Versionen • Kontinuierliche Weiterentwicklung</span>
+        <span class="font-semibold text-indigo-200">🚀 Gesamter Live-Sprung: <code class="text-pink-300">v24.215.0</code> (12. Okt 2026) ➔ <code class="text-emerald-300">v24.245.113</code> (08. Dez 2026)</span>
+        <span class="text-gray-400 font-mono">39+ Versionen • Kontinuierliche Weiterentwicklung</span>
       </div>
 
       <article class="glass-panel rounded-2xl p-6 border-emerald-500/35">
         <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
-          <h3 class="text-lg font-bold text-emerald-300">🎧 v24.245.112 · 07. Dezember 2026 (Aktuell)</h3>
+          <h3 class="text-lg font-bold text-emerald-300">⚡ v24.245.113 · 08. Dezember 2026 (Aktuell)</h3>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-500/30">Update-Fix, Canvas Glass &amp; Performance</span>
+        </div>
+        <ul class="space-y-2 text-sm text-gray-300 list-disc pl-5 leading-relaxed">
+          <li><strong>System-Info Update-Prüfung repariert:</strong> In <code>js/core/update-manager.js</code> war ein Fetch auskommentiert (<code>ReferenceError</code>). <code>checkManualUpdates()</code> prüft nun zuverlässig mit <code>AbortController</code> gegen <code>./version.json</code> und Service Worker; alte <code>v24.245.104</code>-Labels in System-Info wurden auf <code>v24.245.113</code> aktualisiert.</li>
+          <li><strong>Liquid Glass Ladeanimation für Spotify Canvas:</strong> Neues Glass-Shimmer-Overlay im Cover-Quadrat (<code>#canvas-loading-glass</code>) und Cinema-Modal (<code>#canvas-cinema-loading</code>) während <code>resolveSpotifyCanvas()</code> und Video-Buffering.</li>
+          <li><strong>Desktop CPU/GPU-Entlastung &amp; moderner Status-Button:</strong> Schweren Multi-Pass-Blur auf Desktop auf <code>12px</code> gedeckelt, <code>background-attachment: fixed</code> auf <code>status.html</code> entfernt, Animationen bei verstecktem Tab (<code>gp-tab-hidden</code>) pausiert und den drehenden Pfeil am Status-Prüfen-Button durch ein modernes Live-Signal mit Glass-Shimmer ersetzt.</li>
+          <li><strong>Web Push Fix:</strong> Fehlende Hilfsfunktion <code>urlB64ToUint8Array()</code> ergänzt und Guard für leeren <code>VAPID_PUBLIC_KEY</code> in <code>checkAndRestorePushSubscription()</code> eingebaut.</li>
+        </ul>
+      </article>
+
+      <article class="glass-panel rounded-2xl p-6 border-emerald-500/20">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <h3 class="text-lg font-bold text-emerald-300">🎧 v24.245.112 · 07. Dezember 2026</h3>
           <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-500/30">Echtes Spotify Wrapped 2026 &amp; Archiv</span>
         </div>
         <ul class="space-y-2 text-sm text-gray-300 list-disc pl-5 leading-relaxed">
@@ -553,12 +584,12 @@
     const I18N = {
       de: {
         tag: "Offizielles Update • Jetzt Live",
-        subtitle: "Alle Neuerungen von v24.245.105 bis v24.245.112: Echtes Spotify Wrapped 2026, 2025, 2024, 2023 & All-Time Top Songs direkt aus Spotify, Status-Fix, Künstler-Galerie-Skeleton & Glass-Look als Standard.",
+        subtitle: "Alle Neuerungen von v24.245.105 bis v24.245.113: System-Info Update-Prüfung gefixt, Liquid Glass Loading für Spotify Canvas, Desktop CPU/GPU-Entlastung & moderner Status-Prüfen-Button.",
         metric_fade: "Aktuelles Live-Release",
         metric_tts: "Kompakt & Detailliert",
         metric_freeze: "Stimme & Stopp",
         metric_reset: "Android Widget",
-        section: "⚡ Was ist neu in v24.245.105 – v24.245.112",
+        section: "⚡ Was ist neu in v24.245.105 – v24.245.113",
         card1_title: "Detaillierte Release Notes & Kombi-Updater (v24.245.105)",
         card1_desc: "Du kannst jetzt direkt oben zwischen der kompakten Übersicht und der detaillierten Ansicht wechseln. Außerdem erkennt der Update-Installer automatisch, ob dir v24.245.104 noch fehlt, und installiert dann beide Updates (v24.245.104 + v24.245.105) in einem Durchgang.",
         card2_title: "Lyrics-Vorlesen, Stimmenwahl & Sofort-Stopp",
@@ -569,16 +600,16 @@
         card4_desc: "Isoliertes Gamingpig-Logo oben rechts im Widget, Vinyl-Cover-Form, Akzentfarben, Eckenradius & In-App-Updater sowie Erstbesuchs-Gerätescan (CPU/RAM/Netz) mit automatischem Performance-Profil.",
         tts_read: "30s Briefing vorlesen",
         tts_stop: "Vorlesen stoppen",
-        speech_text: "Willkommen zum Gamingpig Update v24.245.112! Ab sofort sind die echten offiziellen Spotify Wrapped Playlists für 2026, 2025, 2024, 2023 und All-Time direkt aus Spotify integriert. Außerdem bleiben Status-Seite, Galerie-Skeleton, Update-Prüfung und das Standard-Glass-Loading an Bord. Viel Spaß!"
+        speech_text: "Willkommen zum Gamingpig Update v24.245.113! Die System-Info Update-Prüfung wurde repariert, Spotify Canvas hat jetzt eine Liquid Glass Ladeanimation, Haupt- und Status-Seite verbrauchen auf dem Desktop deutlich weniger CPU und GPU, und der Prüfen-Button strahlt in modernem Design. Viel Spaß!"
       },
       en: {
         tag: "Official Update • Live Now",
-        subtitle: "All updates from v24.245.105 through v24.245.112: Official Spotify Wrapped 2026, 2025, 2024, 2023 & All-Time Top Songs directly from Spotify, Status fix, Artist Gallery skeleton & Glass loading by default.",
+        subtitle: "All updates from v24.245.105 through v24.245.113: System Info update check fixed, Liquid Glass loading for Spotify Canvas, desktop CPU/GPU optimization & modernized status check button.",
         metric_fade: "Current Live Release",
         metric_tts: "Compact & Detailed",
         metric_freeze: "Voice & Instant Stop",
         metric_reset: "Android Widget",
-        section: "⚡ What is New in v24.245.105 – v24.245.112",
+        section: "⚡ What is New in v24.245.105 – v24.245.113",
         card1_title: "Detailed Release Notes & Combined Updater (v24.245.105)",
         card1_desc: "Switch directly at the top between the compact summary and the detailed breakdown. The update installer also detects if v24.245.104 is still missing and installs both updates (v24.245.104 + v24.245.105) in one pass.",
         card2_title: "Lyrics Read-Aloud, Voice Selection & Instant Stop",
@@ -589,7 +620,7 @@
         card4_desc: "Isolated Gamingpig logo in top-right widget corner, vinyl cover shape, accent colors, corner radius & in-app updater plus device scan (CPU/RAM/network) with automatic performance profile.",
         tts_read: "Read 30s Briefing",
         tts_stop: "Stop Reading",
-        speech_text: "Welcome to Gamingpig update v24.245.112! Official Spotify Wrapped playlists for 2026, 2025, 2024, 2023, and All-Time are now integrated directly from Spotify, alongside the fixed status page, artist gallery skeleton, settings update check, and default Liquid Glass loading. Enjoy!"
+        speech_text: "Welcome to Gamingpig update v24.245.113! System Info update checks are fixed, Spotify Canvas now features Liquid Glass loading, desktop CPU and GPU usage has been optimized on both the main and status pages, and the status check button has a clean modern design. Enjoy!"
       },
       fr: {
         tag: "Mise à jour officielle • En direct",

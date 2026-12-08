@@ -6843,6 +6843,26 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
             .gp-load-shimmer::before { animation: none !important; }
             .gp-load-bar { animation: none; }
         }
+        /* Desktop GPU/CPU Performance Saver: Cap heavy backdrop blurs & pause idle animations in background tabs */
+        @media (pointer: fine) and (min-width: 768px) {
+            body.liquid-glass-active .glass-card,
+            body.liquid-glass-active .liquid-glass-card,
+            .backdrop-blur-2xl,
+            .backdrop-blur-xl {
+                -webkit-backdrop-filter: blur(12px) saturate(155%) !important;
+                backdrop-filter: blur(12px) saturate(155%) !important;
+            }
+            #canvas-glow-video,
+            #lyrics-canvas-video,
+            #canvas-media-video {
+                will-change: auto !important;
+            }
+        }
+        body.gp-tab-hidden *,
+        body.gp-tab-hidden *::before,
+        body.gp-tab-hidden *::after {
+            animation-play-state: paused !important;
+        }
         /* --- INSTRUMENTAL BREAK BEAT DOTS (Clean Apple Music Style) --- */
         .lyric-line.lyric-instrumental {
             display: flex;
@@ -10157,7 +10177,7 @@ html.gp-android:not(.dark) #ui-controls {
     <div id="footer-expandable-menu" class="hidden fixed z-[95] p-3.5 rounded-2xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-xl w-[315px] xxs:w-[340px] sm:w-[370px] max-w-[calc(100vw-1.5rem)] text-xs space-y-2.5" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between px-1 pb-1.5 border-b border-white/10 gap-2">
             <span id="footer-menu-title" data-i18n="footer_menu_title" class="font-bold text-slate-400 text-[10px] uppercase tracking-wider truncate">Navigation &amp; Rechtliches</span>
-            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.104</span>
+            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.113</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-left">
             <button onclick="openEpicWhatsNewTour(false); toggleFooterMenu(false)" id="footer-whats-new-btn" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 text-slate-200 hover:text-white font-medium flex items-center gap-2 transition-all active:scale-[0.98]">
@@ -10877,6 +10897,13 @@ html.gp-android:not(.dark) #ui-controls {
                             <img id="artwork" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E" alt="" aria-label="Album Artwork" class="w-full h-full object-cover relative z-0 transition-opacity duration-500" decoding="async" fetchpriority="high">
                             <!-- Echte Spotify Canvas Video-Fläche direkt auf dem Cover (wie in Spotify Mobile/Desktop) -->
                             <video id="canvas-media-video" class="absolute inset-0 w-full h-full object-cover z-10 opacity-0 transition-opacity duration-700 pointer-events-none" style="contain: strict; will-change: opacity, transform; transform: translate3d(0,0,0);" loop muted playsinline disablepictureinpicture></video>
+                            <!-- Glass Loading Indicator für Spotify Canvas -->
+                            <div id="canvas-loading-glass" class="hidden absolute inset-0 z-[15] pointer-events-none flex items-end justify-center p-2.5">
+                                <div class="gp-load-shimmer w-full h-6 rounded-xl flex items-center gap-2 px-2.5 bg-slate-950/60 border border-white/20 shadow-lg">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                                    <span class="h-1.5 flex-1 rounded-full bg-white/15"></span>
+                                </div>
+                            </div>
                             <!-- FIX v24.225.28: Musikvideo Cover-Ebene direkt auf dem Cover-Fenster -->
                             <iframe id="media-video-iframe" class="absolute inset-0 w-full h-full border-0 z-10 opacity-0 pointer-events-none transition-opacity duration-700 scale-150" allow="autoplay; encrypted-media"></iframe>
                             <div id="offline-icon" class="absolute text-2xl xxs:text-4xl sm:text-6xl z-20" aria-hidden="true">🌙</div>
@@ -12036,7 +12063,7 @@ html.gp-android:not(.dark) #ui-controls {
                         <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-lg shrink-0">📱</div>
                         <div class="min-w-0">
                             <div class="text-xs sm:text-sm font-bold text-slate-100">System-Update</div>
-                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.104</div>
+                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.113</div>
                         </div>
                     </div>
                     <span id="settings-update-status-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold whitespace-nowrap shrink-0">Aktuell ✓</span>
@@ -12512,7 +12539,7 @@ html.gp-android:not(.dark) #ui-controls {
             <div class="settings-item p-3.5 rounded-2xl bg-slate-800/60 border border-white/10 space-y-3">
                 <div class="flex items-center justify-between py-1 border-b border-white/5">
                     <span class="text-xs text-slate-400">Website-Version</span>
-                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.104</span>
+                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.113</span>
                 </div>
                 <!-- 7-Tap Target Build-Nummer! -->
                 <div id="settings-build-number-row" onclick="handleBuildNumberTap()" class="flex items-center justify-between py-2 px-2.5 -mx-1 rounded-xl hover:bg-slate-700/50 cursor-pointer transition-colors active:scale-98 select-none border border-transparent hover:border-white/5" title="7x schnell tippen für Entwickleroptionen">
@@ -12521,9 +12548,9 @@ html.gp-android:not(.dark) #ui-controls {
                             <span>Build-Nummer</span>
                             <span class="text-[10px] text-slate-400">(Tippen)</span>
                         </div>
-                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.10.12-215 (Produktion)</div>
+                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.08-113 (QA)</div>
                     </div>
-                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.104</span>
+                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.113</span>
                 </div>
                 <div class="flex items-center justify-between py-1 border-t border-white/5">
                     <span class="text-xs text-slate-400">PWA &amp; Offline-Cache</span>
@@ -12592,7 +12619,7 @@ html.gp-android:not(.dark) #ui-controls {
         </div>
     </div>
     <!-- Version Label -->
-    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.104</p>
+    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.113</p>
 </div>
 <!-- ========================================================= -->
 <!-- 🕹️ CYBER ARCADE & EASTER EGG VAULT (16 GAMES & SECRETS)     -->
@@ -19624,9 +19651,9 @@ html.gp-android:not(.dark) #ui-controls {
                         updateSettingsSystemUpdateUI(null);
                         if (userInitiated) {
                             if (typeof showSystemToast === 'function') {
-                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.112') + ')');
+                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.113') + ')');
                             } else if (typeof toast === 'function') {
-                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.112') + ')');
+                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.113') + ')');
                             }
                         }
                     }
@@ -21643,6 +21670,16 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.113", date: "08. Dezember 2026", type: "fix", items: {
+                de: [
+                    "🛠️ System-Info Update-Prüfung (update-manager.js) & Versionsanzeige repariert",
+                    "⚡ Liquid Glass Ladeanimation für Spotify Canvas, Desktop CPU/GPU-Entlastung & moderner Status-Prüfen-Button"
+                ],
+                en: [
+                    "🛠️ Fixed System Info update check (update-manager.js) & version labels",
+                    "⚡ Liquid Glass loading for Spotify Canvas, desktop CPU/GPU optimization & modern status check button"
+                ]
+        }},
         { version: "v24.245.112", date: "07. Dezember 2026", type: "feature", items: {
                 de: [
                     "🎧 Echtes Spotify Wrapped integriert: Offizielle „Your Top Songs“-Playlists 2026, 2025, 2024, 2023 & All-Time direkt aus Spotify mit echten Top-Tracks & Covern",
@@ -30190,6 +30227,27 @@ window.setLyricsStyle = function(style) {
             }
         }
 
+        let _canvasLoadSafetyTimer = null;
+        window.setCanvasLoadingState = function(active) {
+            const glassCover = document.getElementById('canvas-loading-glass');
+            const cinemaLoad = document.getElementById('canvas-cinema-loading');
+            if (_canvasLoadSafetyTimer) { clearTimeout(_canvasLoadSafetyTimer); _canvasLoadSafetyTimer = null; }
+            if (glassCover) glassCover.classList.toggle('hidden', !active);
+            if (cinemaLoad) cinemaLoad.classList.toggle('hidden', !active);
+            if (active) {
+                _canvasLoadSafetyTimer = setTimeout(() => {
+                    if (glassCover) glassCover.classList.add('hidden');
+                    if (cinemaLoad) cinemaLoad.classList.add('hidden');
+                }, 5000);
+            }
+        };
+        if (!window._gpTabVisHooked) {
+            window._gpTabVisHooked = true;
+            document.addEventListener('visibilitychange', () => {
+                if (document.body) document.body.classList.toggle('gp-tab-hidden', document.hidden);
+            });
+        }
+
         function applyResolvedCanvas(url, forSpotifyId) {
             if (!url || typeof url !== 'string' || !url.startsWith('http')) return;
             currentCanvasUrl = url;
@@ -30227,6 +30285,16 @@ window.setLyricsStyle = function(style) {
                     canvasMediaVideo.classList.remove('opacity-0');
                     canvasMediaVideo.classList.add('opacity-100');
                     canvasMediaVideo.play().catch(()=>{});
+                    const hideCanvasGlass = () => {
+                        if (typeof window.setCanvasLoadingState === 'function') window.setCanvasLoadingState(false);
+                    };
+                    if (canvasMediaVideo.readyState >= 2) {
+                        hideCanvasGlass();
+                    } else {
+                        canvasMediaVideo.addEventListener('canplay', hideCanvasGlass, { once: true });
+                        canvasMediaVideo.addEventListener('loadeddata', hideCanvasGlass, { once: true });
+                        canvasMediaVideo.addEventListener('error', hideCanvasGlass, { once: true });
+                    }
                     const retryMediaVideo = () => {
                         if (canvasEnabled && isCurrentlyPlaying && canvasMediaVideo.paused) {
                             canvasMediaVideo.play().catch(()=>{});
@@ -30240,6 +30308,7 @@ window.setLyricsStyle = function(style) {
                     canvasMediaVideo.classList.add('opacity-0');
                     canvasMediaVideo.classList.remove('opacity-100');
                     canvasMediaVideo.pause();
+                    if (typeof window.setCanvasLoadingState === 'function') window.setCanvasLoadingState(false);
                 }
             }
 
@@ -30439,11 +30508,14 @@ window.setLyricsStyle = function(style) {
             }
             if (hasNegativeCanvas(cleanId) || inFlightCanvasKey === cleanId) return null;
             inFlightCanvasKey = cleanId;
+            if (typeof window.setCanvasLoadingState === 'function') window.setCanvasLoadingState(true);
             let resolvedUrl = null;
             // v24.225.36: Unterscheiden, ob die API überhaupt geantwortet hat.
             // Nur dann ist "kein Canvas vorhanden" eine verlässliche Aussage.
             let gotApiResponse = false;
             try {
+                const devCanvasSimMs = (typeof window.getDevSimulatedLoadingMs === 'function') ? window.getDevSimulatedLoadingMs() : 0;
+                if (devCanvasSimMs > 0) await new Promise(r => setTimeout(r, devCanvasSimMs));
                 // Custom Canvas Proxy Support (aus AppStorage oder localStorage)
                 let customProxy = '';
                 try {
@@ -30580,6 +30652,7 @@ window.setLyricsStyle = function(style) {
                 applyResolvedCanvas(resolvedUrl, cleanId);
                 return resolvedUrl;
             } else {
+                if (typeof window.setCanvasLoadingState === 'function') window.setCanvasLoadingState(false);
                 // gotApiResponse === true  -> API kennt für diesen Track kein Canvas (lange merken)
                 // gotApiResponse === false -> Netzwerk/Proxy gestört (kurz merken, bald erneut versuchen)
                 setBoundedMap(trackCanvasNegativeCache, cleanId, { at: Date.now(), definitive: gotApiResponse }, 50);
@@ -37709,6 +37782,16 @@ window.setLyricsStyle = function(style) {
         <img id="canvas-cinema-artwork" class="absolute inset-0 w-full h-full object-cover z-0 filter blur-sm scale-105 opacity-60 transition-opacity duration-500" alt="" aria-hidden="true">
         <!-- FIX v24.225.28: Canvas Video mit transition-opacity und z-10 -->
         <video id="canvas-cinema-video" class="relative z-10 w-full h-full object-cover opacity-0 transition-opacity duration-500" loop muted playsinline disablepictureinpicture></video>
+        <!-- Glass Loading Overlay für Cinema Canvas -->
+        <div id="canvas-cinema-loading" class="hidden absolute inset-0 z-20 pointer-events-none flex items-center justify-center p-6">
+            <div class="gp-load-shimmer w-full max-w-[210px] rounded-2xl p-3 bg-black/60 border border-white/20 shadow-2xl flex flex-col gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                    <div class="h-2.5 w-24 rounded-lg bg-white/15"></div>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-white/10"></div>
+            </div>
+        </div>
         <!-- Floating Close Button -->
         <button onclick="closeCanvasCinema()" class="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white/90 hover:text-white border border-white/20 flex items-center justify-center transition-all shadow-lg active:scale-95" title="Schließen (Esc)">
             ✕
