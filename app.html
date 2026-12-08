@@ -6863,6 +6863,19 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
         body.gp-tab-hidden *::after {
             animation-play-state: paused !important;
         }
+        /* Adaptive Rendering Tiers (ultra | balanced | eco) */
+        html[data-gp-render-tier="balanced"] :is(.glass-card, .liquid-glass-card, .backdrop-blur-2xl, .backdrop-blur-xl) {
+            -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
+            backdrop-filter: blur(8px) saturate(140%) !important;
+        }
+        html[data-gp-render-tier="eco"] :is(.glass-card, .liquid-glass-card, .backdrop-blur-2xl, .backdrop-blur-xl, .backdrop-blur-md) {
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+            background-color: rgba(12, 18, 34, 0.90) !important;
+        }
+        html[data-gp-render-tier="eco"] .gp-load-shimmer {
+            animation-duration: 3.6s !important;
+        }
         /* --- INSTRUMENTAL BREAK BEAT DOTS (Clean Apple Music Style) --- */
         .lyric-line.lyric-instrumental {
             display: flex;
@@ -10177,7 +10190,7 @@ html.gp-android:not(.dark) #ui-controls {
     <div id="footer-expandable-menu" class="hidden fixed z-[95] p-3.5 rounded-2xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-xl w-[315px] xxs:w-[340px] sm:w-[370px] max-w-[calc(100vw-1.5rem)] text-xs space-y-2.5" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between px-1 pb-1.5 border-b border-white/10 gap-2">
             <span id="footer-menu-title" data-i18n="footer_menu_title" class="font-bold text-slate-400 text-[10px] uppercase tracking-wider truncate">Navigation &amp; Rechtliches</span>
-            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.113</span>
+            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.114</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-left">
             <button onclick="openEpicWhatsNewTour(false); toggleFooterMenu(false)" id="footer-whats-new-btn" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 text-slate-200 hover:text-white font-medium flex items-center gap-2 transition-all active:scale-[0.98]">
@@ -12063,7 +12076,7 @@ html.gp-android:not(.dark) #ui-controls {
                         <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-lg shrink-0">📱</div>
                         <div class="min-w-0">
                             <div class="text-xs sm:text-sm font-bold text-slate-100">System-Update</div>
-                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.113</div>
+                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.114</div>
                         </div>
                     </div>
                     <span id="settings-update-status-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold whitespace-nowrap shrink-0">Aktuell ✓</span>
@@ -12539,7 +12552,7 @@ html.gp-android:not(.dark) #ui-controls {
             <div class="settings-item p-3.5 rounded-2xl bg-slate-800/60 border border-white/10 space-y-3">
                 <div class="flex items-center justify-between py-1 border-b border-white/5">
                     <span class="text-xs text-slate-400">Website-Version</span>
-                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.113</span>
+                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.114</span>
                 </div>
                 <!-- 7-Tap Target Build-Nummer! -->
                 <div id="settings-build-number-row" onclick="handleBuildNumberTap()" class="flex items-center justify-between py-2 px-2.5 -mx-1 rounded-xl hover:bg-slate-700/50 cursor-pointer transition-colors active:scale-98 select-none border border-transparent hover:border-white/5" title="7x schnell tippen für Entwickleroptionen">
@@ -12548,13 +12561,24 @@ html.gp-android:not(.dark) #ui-controls {
                             <span>Build-Nummer</span>
                             <span class="text-[10px] text-slate-400">(Tippen)</span>
                         </div>
-                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.08-113 (QA)</div>
+                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.08-114 (QA)</div>
                     </div>
-                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.113</span>
+                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.114</span>
                 </div>
                 <div class="flex items-center justify-between py-1 border-t border-white/5">
                     <span class="text-xs text-slate-400">PWA &amp; Offline-Cache</span>
                     <span id="settings-info-pwa-val" class="text-xs font-bold text-emerald-400">Aktiv ✓</span>
+                </div>
+                <!-- Adaptives Geräte- & Rendering-Profil -->
+                <div class="pt-2 border-t border-white/5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs text-slate-400">Geräte-Rendering</span>
+                        <span id="settings-device-tier-badge" class="text-[11px] font-bold text-cyan-300 text-right">Ultra Liquid Glass</span>
+                    </div>
+                    <div id="settings-device-hw-summary" class="text-[10px] text-slate-400 font-mono truncate">Hardware wird erkannt…</div>
+                    <button type="button" onclick="if(typeof runAdaptiveDeviceCalibration==='function')runAdaptiveDeviceCalibration(true);" class="w-full py-2 rounded-xl bg-cyan-600/15 hover:bg-cyan-600/25 text-cyan-300 text-xs font-bold transition-all border border-cyan-500/30 cursor-pointer">
+                        Gerät neu kalibrieren &amp; optimieren
+                    </button>
                 </div>
                 <!-- Software-Updates -->
                 <div class="pt-2 border-t border-white/5">
@@ -12619,7 +12643,7 @@ html.gp-android:not(.dark) #ui-controls {
         </div>
     </div>
     <!-- Version Label -->
-    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.113</p>
+    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.114</p>
 </div>
 <!-- ========================================================= -->
 <!-- 🕹️ CYBER ARCADE & EASTER EGG VAULT (16 GAMES & SECRETS)     -->
@@ -19651,9 +19675,9 @@ html.gp-android:not(.dark) #ui-controls {
                         updateSettingsSystemUpdateUI(null);
                         if (userInitiated) {
                             if (typeof showSystemToast === 'function') {
-                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.113') + ')');
+                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.114') + ')');
                             } else if (typeof toast === 'function') {
-                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.113') + ')');
+                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.114') + ')');
                             }
                         }
                     }
@@ -21670,6 +21694,16 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.114", date: "08. Dezember 2026", type: "feature", items: {
+                de: [
+                    "✨ Neuer Pure Apple Liquid Glass Update- & Boot-Screen für alle Updates (ohne drehende Zahnräder)",
+                    "⚡ Echte adaptive Geräte-Kalibrierung (GPU, CPU, RAM, Netzwerk & Akku) mit 3 Rendering-Varianten (Ultra / Balanced / Eco)"
+                ],
+                en: [
+                    "✨ New Pure Apple Liquid Glass update & boot screen for every update",
+                    "⚡ Real adaptive device calibration (GPU, CPU, RAM, network & battery) with 3 rendering tiers"
+                ]
+        }},
         { version: "v24.245.113", date: "08. Dezember 2026", type: "fix", items: {
                 de: [
                     "🛠️ System-Info Update-Prüfung (update-manager.js) & Versionsanzeige repariert",

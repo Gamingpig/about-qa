@@ -6863,6 +6863,19 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
         body.gp-tab-hidden *::after {
             animation-play-state: paused !important;
         }
+        /* Adaptive Rendering Tiers (ultra | balanced | eco) */
+        html[data-gp-render-tier="balanced"] :is(.glass-card, .liquid-glass-card, .backdrop-blur-2xl, .backdrop-blur-xl) {
+            -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
+            backdrop-filter: blur(8px) saturate(140%) !important;
+        }
+        html[data-gp-render-tier="eco"] :is(.glass-card, .liquid-glass-card, .backdrop-blur-2xl, .backdrop-blur-xl, .backdrop-blur-md) {
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+            background-color: rgba(12, 18, 34, 0.90) !important;
+        }
+        html[data-gp-render-tier="eco"] .gp-load-shimmer {
+            animation-duration: 3.6s !important;
+        }
         /* --- INSTRUMENTAL BREAK BEAT DOTS (Clean Apple Music Style) --- */
         .lyric-line.lyric-instrumental {
             display: flex;
@@ -9917,57 +9930,55 @@ html.gp-android:not(.dark) #ui-controls {
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen selection:bg-blue-500/30 overflow-x-hidden">
     <!-- ========================================================= -->
-    <!-- 🚀 FIRST-VISIT UPDATE INSTALLER & DEVICE CALIBRATION (QA) -->
+    <!-- 🚀 LIQUID GLASS UPDATE INSTALLER & ADAPTIVE CALIBRATION (QA) -->
     <!-- ========================================================= -->
     <style>
-      #gp-upd-overlay { position: fixed; inset: 0; z-index: 999998; background: radial-gradient(circle at top center, #0f172a 0%, #030712 72%); color: #f8fafc; display: none; align-items: center; justify-content: center; padding: 20px; font-family: system-ui, -apple-system, sans-serif; }
+      #gp-upd-overlay { position: fixed; inset: 0; z-index: 999998; background: radial-gradient(ellipse at 50% 0%, rgba(56,189,248,0.16) 0%, rgba(15,23,42,0.92) 48%, #02040a 100%); color: #f8fafc; display: none; align-items: center; justify-content: center; padding: 20px; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
       #gp-upd-overlay.active { display: flex; }
-      .gp-upd-card { width: 100%; max-width: 450px; background: rgba(15,23,42,0.85); backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px); border: 1px solid rgba(255,255,255,0.14); border-radius: 28px; padding: 30px 24px; text-align: center; box-shadow: 0 28px 80px rgba(0,0,0,0.7); }
-      .gp-upd-stage { width: 110px; height: 90px; margin: 0 auto 16px; position: relative; display: flex; align-items: center; justify-content: center; }
-      .gp-upd-logo { width: 72px; height: 72px; border-radius: 20px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.4); display: flex; align-items: center; justify-content: center; }
-      .gp-upd-logo img { width: 48px; height: 48px; border-radius: 12px; }
-      .gp-upd-gear { position: absolute; border-radius: 50%; background: #0f172a; border: 1px solid rgba(251,191,36,0.55); display: flex; align-items: center; justify-content: center; }
-      .gp-upd-g1 { width: 30px; height: 30px; bottom: 2px; right: 10px; font-size: 16px; animation: gpSpinCW 4.5s linear infinite; }
-      .gp-upd-g2 { width: 24px; height: 24px; top: 2px; left: 10px; font-size: 12px; border-color: rgba(56,189,248,0.55); animation: gpSpinCCW 3.5s linear infinite; }
-      @keyframes gpSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-      @keyframes gpSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-      .gp-upd-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: #7dd3fc; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
-      .gp-upd-btn { width: 100%; padding: 13px 18px; border-radius: 14px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; color: #fff; background: linear-gradient(135deg, #0284c7, #4f46e5); margin-top: 14px; }
-      .gp-upd-bar-bg { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin: 14px 0 8px; }
-      .gp-upd-bar-fill { width: 0%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399); transition: width 0.5s ease; }
-      .gp-upd-scan { text-align: left; background: rgba(2,6,23,0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 11px; font-size: 11.5px; color: #94a3b8; font-family: monospace; line-height: 1.55; margin-top: 10px; }
-      #gp-boot-screen { position: fixed; inset: 0; z-index: 1000000; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+      .gp-upd-card { width: 100%; max-width: 440px; background: linear-gradient(165deg, rgba(255,255,255,0.09) 0%, rgba(15,23,42,0.78) 38%, rgba(7,11,22,0.88) 100%); backdrop-filter: blur(18px) saturate(165%); -webkit-backdrop-filter: blur(18px) saturate(165%); border: 1px solid rgba(255,255,255,0.14); border-top-color: rgba(255,255,255,0.32); border-radius: 30px; padding: 30px 24px; text-align: center; box-shadow: 0 28px 80px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.22); position: relative; overflow: hidden; }
+      .gp-upd-stage { width: 96px; height: 96px; margin: 0 auto 18px; position: relative; display: flex; align-items: center; justify-content: center; }
+      .gp-upd-halo { position: absolute; inset: 4px; border-radius: 28px; background: radial-gradient(circle, rgba(56,189,248,0.38), rgba(129,140,248,0.16), transparent 72%); filter: blur(10px); animation: gpHaloBreathe 3s ease-in-out infinite; pointer-events: none; }
+      .gp-upd-logo { position: relative; width: 74px; height: 74px; border-radius: 22px; background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(56,189,248,0.10)); border: 1px solid rgba(255,255,255,0.24); border-top-color: rgba(255,255,255,0.45); display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35); }
+      .gp-upd-logo img { width: 48px; height: 48px; border-radius: 13px; }
+      @keyframes gpHaloBreathe { 0%, 100% { transform: scale(0.95); opacity: 0.65; } 50% { transform: scale(1.06); opacity: 1; } }
+      .gp-upd-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-top-color: rgba(255,255,255,0.32); color: #bae6fd; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px; }
+      .gp-upd-pill::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+      .gp-upd-btn { width: 100%; padding: 13px 18px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.22); border-top-color: rgba(255,255,255,0.42); font-size: 14px; font-weight: 700; cursor: pointer; color: #fff; background: linear-gradient(135deg, rgba(14,165,233,0.92), rgba(79,70,229,0.92)); box-shadow: 0 10px 28px rgba(14,165,233,0.28), inset 0 1px 0 rgba(255,255,255,0.35); margin-top: 16px; transition: transform 0.16s ease, filter 0.16s ease; }
+      .gp-upd-btn:hover { filter: brightness(1.08); }
+      .gp-upd-btn:active { transform: scale(0.98); }
+      .gp-upd-bar-bg { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.10); overflow: hidden; margin: 16px 0 8px; position: relative; }
+      .gp-upd-bar-fill { width: 0%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399); background-size: 200% 100%; transition: width 0.5s cubic-bezier(0.22,1,0.36,1); box-shadow: 0 0 14px rgba(56,189,248,0.45); }
+      .gp-upd-scan { text-align: left; background: rgba(2,6,23,0.52); border: 1px solid rgba(255,255,255,0.10); border-top-color: rgba(255,255,255,0.18); border-radius: 16px; padding: 12px 13px; font-size: 11px; color: #cbd5e1; font-family: 'JetBrains Mono', ui-monospace, monospace; line-height: 1.6; margin-top: 12px; }
+      #gp-boot-screen { position: fixed; inset: 0; z-index: 1000000; background: radial-gradient(circle at center, #070d1c 0%, #000 72%); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
       #gp-boot-screen.active { display: flex; }
-      .gp-boot-logo { width: 90px; height: 90px; border-radius: 26px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.45); display: flex; align-items: center; justify-content: center; margin-bottom: 24px; box-shadow: 0 0 42px rgba(56,189,248,0.35); }
-      .gp-boot-logo img { width: 58px; height: 58px; border-radius: 16px; }
-      .gp-boot-track { width: min(220px, 70vw); height: 5px; border-radius: 999px; background: rgba(255,255,255,0.15); overflow: hidden; margin-bottom: 12px; }
-      .gp-boot-fill { width: 0%; height: 100%; border-radius: 999px; background: #fff; transition: width 2s cubic-bezier(0.22,1,0.36,1); }
+      .gp-boot-logo { width: 88px; height: 88px; border-radius: 26px; background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(56,189,248,0.12)); border: 1px solid rgba(255,255,255,0.24); border-top-color: rgba(255,255,255,0.45); display: flex; align-items: center; justify-content: center; margin-bottom: 24px; box-shadow: 0 0 42px rgba(56,189,248,0.32), inset 0 1px 0 rgba(255,255,255,0.35); }
+      .gp-boot-logo img { width: 56px; height: 56px; border-radius: 15px; }
+      .gp-boot-track { width: min(220px, 70vw); height: 5px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; margin-bottom: 12px; }
+      .gp-boot-fill { width: 0%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #e0f2fe, #fff); transition: width 2s cubic-bezier(0.22,1,0.36,1); }
     </style>
     <div id="gp-upd-overlay">
       <div class="gp-upd-card" id="gp-upd-step1">
         <div class="gp-upd-stage">
-          <div class="gp-upd-gear gp-upd-g2">⚙️</div>
+          <div class="gp-upd-halo"></div>
           <div class="gp-upd-logo"><img src="icon-192.png" alt="Gamingpig"></div>
-          <div class="gp-upd-gear gp-upd-g1">⚙️</div>
         </div>
-        <div class="gp-upd-pill" id="gp-upd-top-pill">Update verfügbar · v24.245.105</div>
-        <h2 id="gp-upd-top-title" style="font-size:22px;font-weight:800;margin-bottom:8px;">Neues Update bereit</h2>
-        <p id="gp-upd-top-msg" style="font-size:14px;color:#cbd5e1;line-height:1.55;">Die Wartungsarbeiten sind abgeschlossen. Tippe auf den Button, um dein Gerät zu prüfen und das Update anzuwenden.</p>
-        <button type="button" class="gp-upd-btn" id="gp-upd-start-btn">⬇️ Update jetzt installieren &amp; optimieren</button>
+        <div class="gp-upd-pill" id="gp-upd-top-pill">Update verfügbar · v24.245.114</div>
+        <h2 id="gp-upd-top-title" style="font-size:22px;font-weight:800;margin-bottom:8px;letter-spacing:-0.02em;">Neues Update bereit</h2>
+        <p id="gp-upd-top-msg" style="font-size:13.5px;color:#cbd5e1;line-height:1.6;">Die neue Version steht bereit. Dein Gerät, Grafik &amp; Verbindung werden automatisch erkannt und optimal eingestellt.</p>
+        <button type="button" class="gp-upd-btn" id="gp-upd-start-btn">Update installieren &amp; Gerät optimieren</button>
       </div>
       <div class="gp-upd-card" id="gp-upd-step2" style="display:none;">
         <div class="gp-upd-stage">
-          <div class="gp-upd-gear gp-upd-g2">⚙️</div>
+          <div class="gp-upd-halo"></div>
           <div class="gp-upd-logo"><img src="icon-192.png" alt="Gamingpig"></div>
-          <div class="gp-upd-gear gp-upd-g1">⚙️</div>
         </div>
-        <div class="gp-upd-pill" id="gp-upd-badge">Vorbereitung</div>
-        <h2 id="gp-upd-title" style="font-size:21px;font-weight:800;margin-bottom:8px;">Update wird vorbereitet</h2>
-        <p id="gp-upd-msg" style="font-size:13.5px;color:#cbd5e1;line-height:1.55;min-height:42px;">Wir bereiten gerade alles für dich vor. Bitte hab noch einen Augenblick Geduld…</p>
-        <div id="gp-upd-delay" style="display:none;font-size:12px;color:#fcd34d;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.32);border-radius:10px;padding:8px 10px;margin-top:8px;">⏳ Es dauert etwas länger als erwartet. Bitte hab weiterhin Geduld.</div>
+        <div class="gp-upd-pill" id="gp-upd-badge">Kalibrierung</div>
+        <h2 id="gp-upd-title" style="font-size:21px;font-weight:800;margin-bottom:8px;letter-spacing:-0.02em;">Update wird vorbereitet</h2>
+        <p id="gp-upd-msg" style="font-size:13.5px;color:#cbd5e1;line-height:1.55;min-height:42px;">Hardware, GPU und Rendering-Modus werden abgestimmt…</p>
+        <div id="gp-upd-delay" style="display:none;font-size:12px;color:#fcd34d;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.32);border-radius:12px;padding:8px 10px;margin-top:8px;">Es dauert etwas länger als erwartet. Bitte hab weiterhin Geduld.</div>
         <div class="gp-upd-bar-bg"><div class="gp-upd-bar-fill" id="gp-upd-fill"></div></div>
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;font-family:monospace;"><span id="gp-upd-step">Initialisiere…</span><span id="gp-upd-pct">0%</span></div>
-        <div class="gp-upd-scan" id="gp-upd-scan">Starte System- &amp; Hardware-Analyse…</div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;font-family:'JetBrains Mono', ui-monospace, monospace;"><span id="gp-upd-step">Initialisiere…</span><span id="gp-upd-pct">0%</span></div>
+        <div class="gp-upd-scan" id="gp-upd-scan">Starte System-, GPU- &amp; Hardware-Analyse…</div>
       </div>
     </div>
     <div id="gp-boot-screen">
@@ -10067,33 +10078,103 @@ html.gp-android:not(.dark) #ui-controls {
             desc: 'System-Info Update-Check gefixt, Canvas Glass-Loading, Desktop CPU/GPU-Entlastung & moderner Status-Button',
             durationMs: 34000,
             slowDurationMs: 46000
+          },
+          {
+            id: '24_245_114',
+            version: 'v24.245.114',
+            key: 'gp_live_update_seen_24_245_114',
+            title: 'Liquid Glass Update-Screen & Adaptive Engine',
+            desc: 'Moderner Liquid Glass Update-/Boot-Screen für alle Updates & automatische GPU-/CPU-/Akku-Optimierung',
+            durationMs: 36000,
+            slowDurationMs: 48000
           }
         ];
 
-        function scanDevice() {
+        function detectGpuRenderer() {
+          try {
+            var c = document.createElement('canvas');
+            var gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+            if (!gl) return 'Canvas2D (Kein WebGL)';
+            var ext = gl.getExtension('WEBGL_debug_renderer_info');
+            var raw = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+            return String(raw || 'Standard GPU').replace(/ANGLE \(([^)]+)\)/i, '$1').slice(0, 42);
+          } catch (e) { return 'Standard GPU'; }
+        }
+
+        function scanDevice(forceApply) {
           var cores = navigator.hardwareConcurrency || 4;
           var ram = navigator.deviceMemory || null;
           var net = (navigator.connection && navigator.connection.effectiveType) ? navigator.connection.effectiveType : '4g/WLAN';
-          var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var saveData = !!(navigator.connection && navigator.connection.saveData);
+          var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          var gpu = detectGpuRenderer();
+          var dpr = Math.round((window.devicePixelRatio || 1) * 10) / 10;
+          var isSoftwareGpu = /swiftshader|llvmpipe|software|microsoft basic/i.test(gpu);
+          var isHighEndGpu = /rtx|gtx|radeon rx|apple m\d|apple gpu|adreno.*7\d\d/i.test(gpu);
           var t0 = performance.now(), acc = 0;
-          for (var i = 0; i < 600000; i++) acc += Math.sqrt(i);
+          for (var i = 0; i < 250000; i++) acc += Math.sqrt(i);
           var benchMs = Math.round(performance.now() - t0);
-          var profile = 'high', anim = 'smooth', lg = 'true', canvas = 'true', label = 'High-Performance (Liquid Glass + Canvas)';
-          if (reduced || cores <= 2 || (ram !== null && ram <= 2) || net === '2g' || net === 'slow-2g') {
-            profile = 'eco'; anim = 'minimal'; lg = 'false'; canvas = 'false'; label = 'Eco-Optimiert (Ressourcenschonend)';
-          } else if (cores <= 4 || net === '3g' || benchMs > 28) {
-            profile = 'balanced'; anim = 'smooth'; lg = 'true'; canvas = 'false'; label = 'Balanced Mobile (Flüssig + Datensparend)';
+
+          var tier = 'ultra', anim = 'smooth', lg = 'true', canvas = 'true', label = 'Ultra Liquid Glass (Full GPU)';
+          if (reduced || isSoftwareGpu || saveData || cores <= 2 || (ram !== null && ram <= 2) || net === '2g' || net === 'slow-2g') {
+            tier = 'eco'; anim = 'minimal'; lg = 'false'; canvas = 'false'; label = 'Eco Solid Glass (Max. Akku & CPU-Schonung)';
+          } else if (!isHighEndGpu && (cores <= 4 || (ram !== null && ram <= 4) || net === '3g' || benchMs > 18)) {
+            tier = 'balanced'; anim = 'smooth'; lg = 'true'; canvas = 'true'; label = 'Balanced Frosted Glass (Flüssig & Sparsam)';
           }
+
+          var autoOpt = true;
+          try { autoOpt = localStorage.getItem('gp_auto_device_opt') !== 'false'; } catch (e) {}
+          if (autoOpt || forceApply) {
+            try {
+              localStorage.setItem('gp_perf_profile', tier === 'ultra' ? 'high' : tier);
+              localStorage.setItem('gp_render_tier', tier);
+              localStorage.setItem('app_animation_style', anim);
+              localStorage.setItem('gp_liquid_glass_enabled', lg);
+              localStorage.setItem('gp_canvas_auto_play', canvas);
+              localStorage.setItem('gp_device_scan_ts', String(Date.now()));
+              document.documentElement.setAttribute('data-gp-render-tier', tier);
+              document.documentElement.setAttribute('data-animation-style', anim);
+            } catch (e) {}
+          }
+          var result = { cores: cores, ram: ram ? ram + ' GB' : 'k.A.', net: net, gpu: gpu, dpr: dpr + 'x', benchMs: benchMs, tier: tier, label: label, isSlow: tier !== 'ultra' };
+          window.GP_DEVICE_PROFILE = result;
           try {
-            localStorage.setItem('gp_perf_profile', profile);
-            localStorage.setItem('app_animation_style', anim);
-            localStorage.setItem('gp_liquid_glass_enabled', lg);
-            localStorage.setItem('gp_canvas_auto_play', canvas);
-            localStorage.setItem('gp_device_scan_ts', String(Date.now()));
-            document.documentElement.setAttribute('data-animation-style', anim);
+            var tierEl = document.getElementById('settings-device-tier-badge');
+            var hwEl = document.getElementById('settings-device-hw-summary');
+            if (tierEl) tierEl.textContent = label;
+            if (hwEl) hwEl.textContent = cores + ' Kerne · ' + (ram ? ram + ' GB' : 'RAM k.A.') + ' · ' + gpu;
           } catch (e) {}
-          return { cores: cores, ram: ram ? ram + ' GB' : 'k.A.', net: net, benchMs: benchMs, label: label, isSlow: profile !== 'high' };
+          return result;
         }
+        window.runAdaptiveDeviceCalibration = function(showToastFeedback) {
+          var res = scanDevice(true);
+          if (showToastFeedback && typeof window.showSystemToast === 'function') {
+            window.showSystemToast('⚡ Gerät kalibriert: ' + res.label);
+          }
+          return res;
+        };
+        try {
+          if (localStorage.getItem('gp_auto_device_opt') !== 'false') {
+            scanDevice(false);
+          } else {
+            var savedTier = localStorage.getItem('gp_render_tier') || 'ultra';
+            document.documentElement.setAttribute('data-gp-render-tier', savedTier);
+          }
+          if (navigator.getBattery) {
+            navigator.getBattery().then(function(bat) {
+              var checkBat = function() {
+                if (localStorage.getItem('gp_auto_device_opt') !== 'false' && !bat.charging && bat.level <= 0.20) {
+                  document.documentElement.setAttribute('data-gp-render-tier', 'eco');
+                  var tEl = document.getElementById('settings-device-tier-badge');
+                  if (tEl) tEl.textContent = 'Eco Solid Glass (Akku <= 20%)';
+                }
+              };
+              checkBat();
+              bat.addEventListener('levelchange', checkBat);
+              bat.addEventListener('chargingchange', checkBat);
+            }).catch(function(){});
+          }
+        } catch (e) {}
 
         function startInstallerForPackages(pending, persistSeen) {
           if (!pending || !pending.length) return;
@@ -10147,9 +10228,10 @@ html.gp-android:not(.dark) #ui-controls {
               document.getElementById('gp-upd-title').textContent = 'Gerät wird gescannt';
               document.getElementById('gp-upd-msg').textContent = 'Hardware, Display und Verbindung werden geprüft, um die App perfekt anzupassen…';
               document.getElementById('gp-upd-scan').innerHTML =
-                'CPU-Kerne: ' + dev.cores + ' | RAM: ' + dev.ram +
+                'GPU: ' + dev.gpu +
+                '<br>CPU: ' + dev.cores + ' Kerne | RAM: ' + dev.ram + ' | DPR: ' + dev.dpr +
                 '<br>Netz: ' + dev.net + ' | Benchmark: ' + dev.benchMs + ' ms' +
-                '<br>Profil: ' + dev.label +
+                '<br>Rendering: ' + dev.label +
                 '<br>Pakete (' + pending.length + '): ' + pending.map(function (p) { return p.version; }).join(' → ');
               setP(14, 'Hardware gescannt');
             }, Math.round(scanPhaseMs * 0.45));
@@ -10515,7 +10597,7 @@ html.gp-android:not(.dark) #ui-controls {
     <div id="footer-expandable-menu" class="hidden fixed z-[95] p-3.5 rounded-2xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-xl w-[315px] xxs:w-[340px] sm:w-[370px] max-w-[calc(100vw-1.5rem)] text-xs space-y-2.5" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between px-1 pb-1.5 border-b border-white/10 gap-2">
             <span id="footer-menu-title" data-i18n="footer_menu_title" class="font-bold text-slate-400 text-[10px] uppercase tracking-wider truncate">Navigation &amp; Rechtliches</span>
-            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.113</span>
+            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.114</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-left">
             <button onclick="openEpicWhatsNewTour(false); toggleFooterMenu(false)" id="footer-whats-new-btn" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 text-slate-200 hover:text-white font-medium flex items-center gap-2 transition-all active:scale-[0.98]">
@@ -12401,7 +12483,7 @@ html.gp-android:not(.dark) #ui-controls {
                         <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-lg shrink-0">📱</div>
                         <div class="min-w-0">
                             <div class="text-xs sm:text-sm font-bold text-slate-100">System-Update</div>
-                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.113</div>
+                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.114</div>
                         </div>
                     </div>
                     <span id="settings-update-status-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold whitespace-nowrap shrink-0">Aktuell ✓</span>
@@ -12877,7 +12959,7 @@ html.gp-android:not(.dark) #ui-controls {
             <div class="settings-item p-3.5 rounded-2xl bg-slate-800/60 border border-white/10 space-y-3">
                 <div class="flex items-center justify-between py-1 border-b border-white/5">
                     <span class="text-xs text-slate-400">Website-Version</span>
-                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.113</span>
+                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.114</span>
                 </div>
                 <!-- 7-Tap Target Build-Nummer! -->
                 <div id="settings-build-number-row" onclick="handleBuildNumberTap()" class="flex items-center justify-between py-2 px-2.5 -mx-1 rounded-xl hover:bg-slate-700/50 cursor-pointer transition-colors active:scale-98 select-none border border-transparent hover:border-white/5" title="7x schnell tippen für Entwickleroptionen">
@@ -12886,13 +12968,24 @@ html.gp-android:not(.dark) #ui-controls {
                             <span>Build-Nummer</span>
                             <span class="text-[10px] text-slate-400">(Tippen)</span>
                         </div>
-                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.08-113 (QA)</div>
+                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.08-114 (QA)</div>
                     </div>
-                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.113</span>
+                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.114</span>
                 </div>
                 <div class="flex items-center justify-between py-1 border-t border-white/5">
                     <span class="text-xs text-slate-400">PWA &amp; Offline-Cache</span>
                     <span id="settings-info-pwa-val" class="text-xs font-bold text-emerald-400">Aktiv ✓</span>
+                </div>
+                <!-- Adaptives Geräte- & Rendering-Profil -->
+                <div class="pt-2 border-t border-white/5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs text-slate-400">Geräte-Rendering</span>
+                        <span id="settings-device-tier-badge" class="text-[11px] font-bold text-cyan-300 text-right">Ultra Liquid Glass</span>
+                    </div>
+                    <div id="settings-device-hw-summary" class="text-[10px] text-slate-400 font-mono truncate">Hardware wird erkannt…</div>
+                    <button type="button" onclick="runAdaptiveDeviceCalibration(true)" class="w-full py-2 rounded-xl bg-cyan-600/15 hover:bg-cyan-600/25 text-cyan-300 text-xs font-bold transition-all border border-cyan-500/30 cursor-pointer">
+                        Gerät neu kalibrieren &amp; optimieren
+                    </button>
                 </div>
                 <!-- Software-Updates -->
                 <div class="pt-2 border-t border-white/5">
@@ -12957,7 +13050,7 @@ html.gp-android:not(.dark) #ui-controls {
         </div>
     </div>
     <!-- Version Label -->
-    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.113</p>
+    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.114</p>
 </div>
 <!-- ========================================================= -->
 <!-- 🕹️ CYBER ARCADE & EASTER EGG VAULT (16 GAMES & SECRETS)     -->
@@ -19989,9 +20082,9 @@ html.gp-android:not(.dark) #ui-controls {
                         updateSettingsSystemUpdateUI(null);
                         if (userInitiated) {
                             if (typeof showSystemToast === 'function') {
-                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.113') + ')');
+                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.114') + ')');
                             } else if (typeof toast === 'function') {
-                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.113') + ')');
+                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.114') + ')');
                             }
                         }
                     }
@@ -22008,6 +22101,16 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.114", date: "08. Dezember 2026", type: "feature", items: {
+                de: [
+                    "✨ Neuer Pure Apple Liquid Glass Update- & Boot-Screen für alle Updates (ohne drehende Zahnräder)",
+                    "⚡ Echte adaptive Geräte-Kalibrierung (GPU, CPU, RAM, Netzwerk & Akku) mit 3 Rendering-Varianten (Ultra / Balanced / Eco)"
+                ],
+                en: [
+                    "✨ New Pure Apple Liquid Glass update & boot screen for every update",
+                    "⚡ Real adaptive device calibration (GPU, CPU, RAM, network & battery) with 3 rendering tiers"
+                ]
+        }},
         { version: "v24.245.113", date: "08. Dezember 2026", type: "fix", items: {
                 de: [
                     "🛠️ System-Info Update-Prüfung (update-manager.js) & Versionsanzeige repariert",

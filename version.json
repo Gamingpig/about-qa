@@ -1,9 +1,9 @@
 {
-  "version": "24.245.113",
-  "buildTime": "2026-12-08T10:17:00.000Z",
+  "version": "24.245.114",
+  "buildTime": "2026-12-08T10:30:00.000Z",
   "shortNotes": [
-    "System-Info Update-Prüfung (update-manager.js) & Versionsanzeige repariert",
-    "Liquid Glass Ladeanimation für Spotify Canvas (Cover & Cinema) + moderner Status-Prüfen-Button",
-    "Desktop CPU/GPU-Entlastung auf Haupt- & Status-Seite (Blur-Cap & Hintergrund-Tab-Pause)"
+    "Neuer Pure Apple Liquid Glass Update- & Boot-Screen für alle Updates",
+    "Echte adaptive Geräte-Kalibrierung (GPU-, CPU-, RAM-, Netzwerk- & Akku-Erkennung)",
+    "Automatische Rendering-Varianten (Ultra Liquid Glass / Balanced Frosted / Eco Solid)"
   ]
 }
