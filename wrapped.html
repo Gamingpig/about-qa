@@ -585,7 +585,8 @@
         'nekozilla': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8b/a2/5f/8ba25fc1-1b25-e9e1-8527-1e7a3ace387e/mzaf_3050614237313727951.plus.aac.p.m4a', label: 'Nekozilla · Different Heaven' },
         'wellerman': { url: 'https://p.scdn.co/mp3-preview/529de9e0de9ed37703f702994b161d8df1400567', label: "Wellerman · Vienna Boys' Choir" },
         'znikam': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/95/ae/1b/95ae1b1e-592c-cc45-e0aa-67bfe953eb34/mzaf_383878062838942633.plus.aac.p.m4a', label: 'Znikam · Gibbs, DOPEHOUSE' },
-        'pijemy': { url: 'https://p.scdn.co/mp3-preview/1dc0802cbcb3247a4c42ad1bbdba0262796d064a', label: 'Pijemy Za Lepszy Czas · Smolasty' }
+        'pijemy': { url: 'https://p.scdn.co/mp3-preview/1dc0802cbcb3247a4c42ad1bbdba0262796d064a', label: 'Pijemy Za Lepszy Czas · Smolasty' },
+        'closetoyou': { url: 'https://p.scdn.co/mp3-preview/3f10ab34889c9cb2d27cd964c08ce55a13a7f23d', label: 'Close To You · Elektronomia' }
       };
 
       function resolveKeyForArtist(name, yr) {
@@ -597,7 +598,7 @@
         if (n.indexOf('gus') !== -1) return 'overrated';
         if (n.indexOf('finlay') !== -1) return 'wirsein';
         if (n.indexOf('catiso') !== -1) return 'shiatsu';
-        if (n.indexOf('elektronomia') !== -1) return 'skyhigh';
+        if (n.indexOf('elektronomia') !== -1) return yr === 'sp_2023' ? 'closetoyou' : 'skyhigh';
         if (n.indexOf('josef') !== -1) return 'laufrad';
         if (n.indexOf('bjarne') !== -1) return 'vivalavida';
         if (n.indexOf('kush') !== -1) return 'imblue';
@@ -1022,11 +1023,16 @@
         brandEl.style.color = '#f26b7a';
         var archSlideKeys = {
           sp_2025: ['skyhigh', 'skyhigh', 'skyhigh', 'holdonme', 'holdonme'],
-          sp_2024: ['wirsein', 'skyhigh', 'wirsein', 'wirsein', 'skyhigh'],
+          sp_2024: ['wirsein', 'skyhigh', 'wirsein', 'wirsein', 'wirsein'],
           sp_2023: ['shiatsu', 'shiatsu', 'shiatsu', 'shiatsu', 'shiatsu']
         };
-        var archAudioKey = (archSlideKeys[curYear] && archSlideKeys[curYear][curSlide]) || 'skyhigh';
-        updateAudioDock(isFull2026 ? null : archAudioKey);
+        if (isFull2026) {
+          if (curSlide !== 10) updateAudioDock(null);
+        } else {
+          if (curSlide !== 3 && curSlide !== 4) {
+            updateAudioDock((archSlideKeys[curYear] && archSlideKeys[curYear][curSlide]) || 'skyhigh');
+          }
+        }
 
         // ARCHIVE YEARS (2025, 2024, 2023) — exakt selbe Logik wie 2026!
         if (!isFull2026) {
