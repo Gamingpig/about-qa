@@ -285,15 +285,21 @@
     .m-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .top-song-cover {
-      width: 204px; height: 204px; border-radius: 0px; overflow: hidden;
-      box-shadow: 0 26px 68px rgba(0,0,0,0.86);
+      width: 204px; height: 204px; border-radius: 6px; overflow: hidden;
+      box-shadow: 0 26px 68px rgba(0,0,0,0.86), 0 0 44px rgba(242,107,122,0.26);
+      border: 1px solid rgba(255,255,255,0.12);
       margin: 0 auto 18px; position: relative; z-index: 18;
-      transform: scale(0.22); opacity: 0;
-      transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease;
+      transform: scale(0.92); opacity: 0;
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
       will-change: transform, opacity;
     }
     .top-song-cover.zoomed { transform: scale(1); opacity: 1; }
-    .top-song-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .top-song-cover.settled { animation: heroCoverBreath 5.2s ease-in-out infinite; }
+    @keyframes heroCoverBreath {
+      0%, 100% { transform: scale(1); box-shadow: 0 26px 68px rgba(0,0,0,0.86), 0 0 40px rgba(242,107,122,0.24); }
+      50% { transform: scale(1.018); box-shadow: 0 30px 76px rgba(0,0,0,0.9), 0 0 58px rgba(242,107,122,0.38); }
+    }
+    .top-song-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .vid-text-item {
       opacity: 0; transform: translate3d(0, 14px, 0);
@@ -876,10 +882,10 @@
         var lastW = 0, lastH = 0;
         var t0 = performance.now();
         var pts = [
-          { x: 0.3, y: 0.3 },
-          { x: 2.3, y: 1.3 },
-          { x: 3.6, y: 3.8 },
-          { x: 1.9, y: 6.2 },
+          { x: 0.2, y: 0.4 },
+          { x: 2.5, y: 1.1 },
+          { x: 3.8, y: 3.6 },
+          { x: 1.4, y: 6.4 },
           { x: 2.0, y: 4.0 }
         ];
 
@@ -889,10 +895,23 @@
           var idx = Math.floor(s);
           var f = s - idx;
           var e = f * f * (3 - 2 * f);
+          var p0 = pts[Math.max(0, idx - 1)], p1 = pts[idx], p2 = pts[idx + 1], p3 = pts[Math.min(pts.length - 1, idx + 2)];
+          var t = e, t2 = t * t, t3 = t2 * t;
           return {
-            x: pts[idx].x + (pts[idx + 1].x - pts[idx].x) * e,
-            y: pts[idx].y + (pts[idx + 1].y - pts[idx].y) * e
+            x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+            y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3)
           };
+        }
+
+        function drawRoundedImg(im, x, y, sz, rad) {
+          ctx.save();
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x, y, sz, sz, rad);
+          else ctx.rect(x, y, sz, sz);
+          ctx.clip();
+          if (im && im.complete && im.naturalWidth > 0) ctx.drawImage(im, x, y, sz, sz);
+          else { ctx.fillStyle = '#2a2833'; ctx.fillRect(x, y, sz, sz); }
+          ctx.restore();
         }
 
         function ensureVignette(w, h) {
@@ -901,8 +920,8 @@
           vgCanvas = document.createElement('canvas');
           vgCanvas.width = w; vgCanvas.height = h;
           var vctx = vgCanvas.getContext('2d');
-          var vg = vctx.createRadialGradient(w * 0.15, h * 0.25, 20, w * 0.5, h * 0.5, w * 0.9);
-          vg.addColorStop(0, 'rgba(242,107,122,0.25)');
+          var vg = vctx.createRadialGradient(w * 0.2, h * 0.28, 20, w * 0.5, h * 0.5, w * 0.92);
+          vg.addColorStop(0, 'rgba(242,107,122,0.28)');
           vg.addColorStop(1, 'rgba(21,20,24,0)');
           vctx.fillStyle = vg;
           vctx.fillRect(0, 0, w, h);
@@ -918,10 +937,16 @@
           ctx.clearRect(0, 0, w, h);
 
           var elapsed = now - t0;
-          var zp = Math.max(0, Math.min(1, (elapsed - 1800) / 620));
+          var zp = Math.max(0, Math.min(1, (elapsed - 1850) / 620));
           var easeZ = 1 - Math.pow(1 - zp, 3);
-          var gridScale = 1 + easeZ * 2.15;
-          var gridFade = Math.max(0, 1 - easeZ * 1.15);
+          var gridScale = 1 + easeZ * 2.25;
+          var gridFade = Math.max(0, 1 - easeZ * 1.18);
+
+          var padX = 24, padTop = 30, padBot = 30;
+          var cols = 5, rows = 9;
+          var cellW = (w - padX * 2) / cols;
+          var cellH = (h - padTop - padBot) / rows;
+          var tileSz = Math.min(cellW * 0.58, cellH * 0.62);
 
           if (gridFade > 0.005) {
             ctx.globalAlpha = gridFade;
@@ -932,25 +957,30 @@
             ctx.scale(gridScale, gridScale);
             ctx.translate(-w / 2, -h / 2);
 
-            var padX = 24, padTop = 30, padBot = 30;
-            var cols = 5, rows = 9;
-            var cellW = (w - padX * 2) / cols;
-            var cellH = (h - padTop - padBot) / rows;
-            var tileSz = Math.min(cellW * 0.58, cellH * 0.62);
-
-            var spotActive = elapsed >= 220;
-            var u = Math.max(0, Math.min(1, (elapsed - 220) / 1580));
+            var spotActive = elapsed >= 180;
+            var u = Math.max(0, Math.min(1, (elapsed - 180) / 1650));
             var spot = samplePath(u);
-            var spotStrength = spotActive ? Math.min(1, (elapsed - 220) / 160) : 0;
+            var spotStrength = spotActive ? Math.min(1, (elapsed - 180) / 180) : 0;
+
+            if (spotActive) {
+              var sx = padX + (spot.x + 0.5) * cellW;
+              var sy = padTop + (spot.y + 0.5) * cellH;
+              var halo = ctx.createRadialGradient(sx, sy, 4, sx, sy, cellW * 2.1);
+              halo.addColorStop(0, 'rgba(242,107,122,' + (0.34 * spotStrength * gridFade).toFixed(3) + ')');
+              halo.addColorStop(1, 'rgba(242,107,122,0)');
+              ctx.globalAlpha = 1;
+              ctx.fillStyle = halo;
+              ctx.fillRect(0, 0, w, h);
+            }
 
             var litTiles = [];
-            ctx.globalAlpha = 0.12 * gridFade;
             for (var i = 0; i < 45; i++) {
+              if (i === 22 && zp > 0) continue; // Center tile morphs independently into hero cover
               var r = (i / cols) | 0, c = i % cols;
               var dx = c - spot.x, dy = r - spot.y;
               var dist = Math.sqrt(dx * dx + dy * dy);
-              if (spotActive && dist < 1.55) {
-                var rg = (1 - dist / 1.55) * spotStrength;
+              if (spotActive && dist < 1.65) {
+                var rg = (1 - dist / 1.65) * spotStrength;
                 var glow = rg * rg * (3 - 2 * rg);
                 if (glow > 0.04) {
                   litTiles.push({ i: i, r: r, c: c, glow: glow });
@@ -959,43 +989,75 @@
               }
               var cx = padX + c * cellW + cellW * 0.5;
               var cy = padTop + r * cellH + cellH * 0.5;
-              var im = imgs[i];
-              if (im && im.complete && im.naturalWidth > 0) ctx.drawImage(im, cx - tileSz * 0.48, cy - tileSz * 0.48, tileSz * 0.96, tileSz * 0.96);
-              else { ctx.fillStyle = '#2a2833'; ctx.fillRect(cx - tileSz * 0.48, cy - tileSz * 0.48, tileSz * 0.96, tileSz * 0.96); }
+              ctx.globalAlpha = 0.14 * gridFade;
+              drawRoundedImg(imgs[i], cx - tileSz * 0.48, cy - tileSz * 0.48, tileSz * 0.96, 3);
             }
 
             if (litTiles.length > 1) litTiles.sort(function (a, b) { return a.glow - b.glow; });
             for (var k = 0; k < litTiles.length; k++) {
               var it = litTiles[k];
+              if (it.i === 22 && zp > 0) continue;
               var lcx = padX + it.c * cellW + cellW * 0.5;
               var lcy = padTop + it.r * cellH + cellH * 0.5;
-              var drawSz = tileSz * (0.96 + 0.54 * it.glow);
-              ctx.globalAlpha = (0.12 + 0.88 * it.glow) * gridFade;
-              var lim = imgs[it.i];
-              if (lim && lim.complete && lim.naturalWidth > 0) ctx.drawImage(lim, lcx - drawSz * 0.5, lcy - drawSz * 0.5, drawSz, drawSz);
-              else { ctx.fillStyle = '#2a2833'; ctx.fillRect(lcx - drawSz * 0.5, lcy - drawSz * 0.5, drawSz, drawSz); }
+              var drawSz = tileSz * (0.96 + 0.58 * it.glow);
+              ctx.globalAlpha = (0.14 + 0.86 * it.glow) * gridFade;
+              drawRoundedImg(imgs[it.i], lcx - drawSz * 0.5, lcy - drawSz * 0.5, drawSz, 4);
+              ctx.strokeStyle = 'rgba(255,255,255,' + (0.28 * it.glow * gridFade).toFixed(3) + ')';
+              ctx.lineWidth = 1.2;
+              ctx.strokeRect(lcx - drawSz * 0.5, lcy - drawSz * 0.5, drawSz, drawSz);
             }
             ctx.restore();
           }
 
-          if (elapsed < 2450) window._vidRafId = requestAnimationFrame(drawFrame);
+          // Seamless morph of the #1 center tile into the hero cover position
+          if (zp > 0 && elapsed < 2520) {
+            var covEl = document.getElementById('hero-cov-btn');
+            var cRect = covEl ? covEl.getBoundingClientRect() : null;
+            var cvsRect = cvs.getBoundingClientRect();
+            var startX = padX + 2.5 * cellW;
+            var startY = padTop + 4.5 * cellH;
+            var targetX = cRect && cRect.width ? (cRect.left - cvsRect.left + cRect.width * 0.5) : (w * 0.5);
+            var targetY = cRect && cRect.height ? (cRect.top - cvsRect.top + cRect.height * 0.5) : (h * 0.36);
+            var targetSz = (cRect && cRect.width) ? cRect.width : 204;
+            var curX = startX + (targetX - startX) * easeZ;
+            var curY = startY + (targetY - startY) * easeZ;
+            var curSz = tileSz * 1.48 + (targetSz - tileSz * 1.48) * easeZ;
+            var morphAlpha = zp < 0.82 ? 1 : Math.max(0, 1 - (zp - 0.82) / 0.18);
+
+            var aura = ctx.createRadialGradient(curX, curY, curSz * 0.2, curX, curY, curSz * 1.1);
+            aura.addColorStop(0, 'rgba(242,107,122,' + (0.35 * easeZ * morphAlpha).toFixed(3) + ')');
+            aura.addColorStop(1, 'rgba(242,107,122,0)');
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = aura;
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.globalAlpha = morphAlpha;
+            drawRoundedImg(imgs[22], curX - curSz * 0.5, curY - curSz * 0.5, curSz, 6);
+          }
+
+          if (elapsed < 2520) window._vidRafId = requestAnimationFrame(drawFrame);
           else ctx.clearRect(0, 0, w, h);
         }
         window._vidRafId = requestAnimationFrame(drawFrame);
 
         setTimeoutSafe(function () {
           var c = document.getElementById('hero-cov-btn');
-          if (c) c.classList.add('zoomed');
-        }, 1800);
+          if (c) { c.classList.add('zoomed'); setTimeoutSafe(function () { c.classList.add('settled'); }, 480); }
+        }, 2280);
         setTimeoutSafe(function () {
           swirlEl.classList.add('visible');
-          ['t-lbl', 't-title', 't-art'].forEach(function (id) { var e = document.getElementById(id); if (e) e.classList.add('show'); });
-        }, 2220);
+          ['t-lbl', 't-title', 't-art'].forEach(function (id, idx) {
+            setTimeoutSafe(function () {
+              var e = document.getElementById(id);
+              if (e) e.classList.add('show');
+            }, idx * 95);
+          });
+        }, 2380);
         setTimeoutSafe(function () {
           var pl = document.getElementById('t-plays-lbl'), pc = document.getElementById('wrap-plays-counter');
           if (pl) pl.classList.add('show');
           if (pc) { pc.classList.add('show'); triggerOdometer(pc); }
-        }, 2680);
+        }, 2780);
 
         document.getElementById('hero-cov-btn').onclick = function (e) {
           e.stopPropagation();

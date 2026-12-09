@@ -3421,7 +3421,7 @@
     <link rel="preconnect" href="https://r.jina.ai" crossorigin>
     <link rel="preconnect" href="https://api.allorigins.win" crossorigin>
     <link rel="dns-prefetch" href="https://i.scdn.co">
-    <title>🧪 [TESTUMGEBUNG] Gamingpig Portfolio v24.245.127</title>
+    <title>Gamingpig | Portfolio</title>
     <script src="js/read-aloud-service.1fc24873f319082e.js"></script>
     <script src="js/i18n-manager.56dbdc7cc518ed8b.js"></script>
     <script src="js/core/update-manager.js"></script>
@@ -3448,7 +3448,7 @@
             _visitCount++;
             AppStorage.setItem('app_visit_count', String(_visitCount));
             // 🛡️ INSTANT ONBOARDING SHIELD
-            const _currVer = window.ONBOARDING_VERSION = 'v24.245.127 · 2026-12-09';
+            const _currVer = window.ONBOARDING_VERSION = 'v24.245.131 · 2026-12-09';
             const _installedVer = AppStorage.getItem('site_version_installed');
             if (_installedVer !== _currVer) {
                 AppStorage.setItem('site_version_installed', _currVer);
@@ -9928,13 +9928,14 @@ html.gp-android:not(.dark) #ui-controls {
 }
 </style>
     <script src="./js/services/kartingService.js"></script>
+    <script src="./js/core/rollout-gate.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen selection:bg-blue-500/30 overflow-x-hidden">
     <!-- ========================================================= -->
-    <!-- 🚀 LIQUID GLASS UPDATE INSTALLER & ADAPTIVE CALIBRATION (QA) -->
+    <!-- 🚀 LIQUID GLASS UPDATE INSTALLER & ADAPTIVE CALIBRATION   -->
     <!-- ========================================================= -->
     <style>
-      #gp-upd-overlay { position: fixed; inset: 0; z-index: 999998; background: radial-gradient(circle at 50% 0%, #0f1c38 0%, #060b19 45%, #02040a 100%); color: #f8fafc; display: none; align-items: center; justify-content: center; padding: 20px; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+      #gp-upd-overlay { position: fixed; inset: 0; z-index: 999999; background: radial-gradient(circle at 50% 0%, #0f1c38 0%, #060b19 45%, #02040a 100%); color: #f8fafc; display: none; align-items: center; justify-content: center; padding: 20px; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
       #gp-upd-overlay.active { display: flex; }
       .gp-upd-card { width: 100%; max-width: 440px; background: linear-gradient(165deg, rgba(255,255,255,0.08) 0%, rgba(15,23,42,0.96) 42%, rgba(7,11,22,0.99) 100%); border: 1px solid rgba(255,255,255,0.14); border-top-color: rgba(255,255,255,0.30); border-radius: 30px; padding: 30px 24px; text-align: center; box-shadow: 0 24px 64px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.22); position: relative; overflow: hidden; animation: gpUpdCardIn 0.36s cubic-bezier(0.22,1,0.36,1) both; }
       @keyframes gpUpdCardIn { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.975); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
@@ -9956,10 +9957,6 @@ html.gp-android:not(.dark) #ui-controls {
       .gp-upd-bar-fill { width: 100%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399); transform: scaleX(0); transform-origin: left center; transition: transform 0.52s linear; }
       .gp-upd-power-note { font-size: 11.5px; color: #bae6fd; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.22); border-radius: 12px; padding: 8px 11px; margin-top: 12px; line-height: 1.45; text-align: left; }
       body.gp-upd-hibernated *:not(#gp-upd-overlay):not(#gp-upd-overlay *):not(#gp-boot-screen):not(#gp-boot-screen *) { animation-play-state: paused !important; transition: none !important; }
-      @keyframes gpWrappedSlideIn { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.975); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
-      @keyframes gpWrappedCoverReveal { from { opacity: 0.4; transform: scale(0.84); } to { opacity: 1; transform: scale(1); } }
-      .gp-wrapped-anim-in { animation: gpWrappedSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
-      .gp-wrapped-cover-in { animation: gpWrappedCoverReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both; }
       .gp-wrapped-hero-btn { background: linear-gradient(125deg, #10b981 0%, #0ea5e9 34%, #8b5cf6 68%, #f43f5e 100%); border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 8px 24px rgba(16,185,129,0.25), 0 4px 16px rgba(139,92,246,0.22); }
       .gp-wrapped-hero-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.42) 50%, transparent 75%); transform: translate3d(-130%, 0, 0); animation: gpWrappedSweep 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; pointer-events: none; }
       @keyframes gpWrappedSweep { 0%, 45% { transform: translate3d(-130%, 0, 0); } 100% { transform: translate3d(130%, 0, 0); } }
@@ -9982,7 +9979,7 @@ html.gp-android:not(.dark) #ui-controls {
           <div class="gp-upd-halo"></div>
           <div class="gp-upd-logo"><img src="icon-192.png" alt="Gamingpig"></div>
         </div>
-        <div class="gp-upd-pill" id="gp-upd-top-pill">Update verfügbar · v24.245.127</div>
+        <div class="gp-upd-pill" id="gp-upd-top-pill">Update verfügbar · v24.245.131</div>
         <h2 id="gp-upd-top-title" style="font-size:22px;font-weight:800;margin-bottom:8px;letter-spacing:-0.02em;">Neues Update bereit</h2>
         <p id="gp-upd-top-msg" style="font-size:13.5px;color:#cbd5e1;line-height:1.6;">Die neue Version steht bereit. Dein Gerät, Grafik &amp; Verbindung werden automatisch erkannt und optimal eingestellt.</p>
         <div id="gp-upd-notes-preview" class="gp-upd-notes" style="display:none;"></div>
@@ -10197,10 +10194,10 @@ html.gp-android:not(.dark) #ui-controls {
             id: '24_245_124',
             version: 'v24.245.124',
             key: 'gp_live_update_seen_24_245_124',
-            title: 'QA Wrapped 26 Fullscreen-App & 8 veredelte Sharecards',
-            desc: 'Eigene Fullscreen Wrapped-Erlebnisumgebung (wrapped.html) mit Video-Choreografie & 8 Wrapped-26-Sharecard-Decks inkl. Top Albums',
-            durationMs: 36000,
-            slowDurationMs: 48000
+            title: 'Live-Stabilisierung & QA-Trennung',
+            desc: 'Experimentelle Wrapped-26-Tests sauber in die QA-Testumgebung ausgelagert; Live bleibt schlank und stabil',
+            durationMs: 34000,
+            slowDurationMs: 46000
           },
           {
             id: '24_245_125',
@@ -10212,17 +10209,8 @@ html.gp-android:not(.dark) #ui-controls {
             slowDurationMs: 46000
           },
           {
-            id: '24_245_126',
-            version: 'v24.245.126',
-            key: 'gp_live_update_seen_24_245_126',
-            title: 'QA Update-Banner Versionssync-Fix',
-            desc: 'ONBOARDING_VERSION & QA-Banner auf v24.245.126 synchronisiert — verhindert Endlos-Update-Banner nach Installation',
-            durationMs: 28000,
-            slowDurationMs: 38000
-          },
-          {
             id: '24_245_127',
-            version: 'v24.245.127',
+            version: 'v24.245.131',
             key: 'gp_live_update_seen_24_245_127',
             title: 'Chrome Saved-Tab & Cache-Trap Fix',
             desc: 'Aktualisieren-Button & Updater leeren alte SW-Caches vollständig und erzwingen per Cache-Buster immer den frischen Build',
@@ -10605,11 +10593,39 @@ html.gp-android:not(.dark) #ui-controls {
             startInstallerForPackages(pList, true, mode === 'live_reload' || Boolean(repairedFromVer), repairedFromVer);
           }
         };
-        window.resetLiveUpdateFlags = function () {
-          try {
-            UPDATE_PACKAGES.forEach(function (p) { localStorage.removeItem(p.key); });
-          } catch (e) {}
-        };
+
+        var LOADED_SITE_VERSION = '24.245.131';
+        function cmpVer(a, b) {
+          var pa = String(a || '').replace(/^v/, '').split('.').map(Number);
+          var pb = String(b || '').replace(/^v/, '').split('.').map(Number);
+          for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+            var da = pa[i] || 0, db = pb[i] || 0;
+            if (da !== db) return da - db;
+          }
+          return 0;
+        }
+        function checkLiveVersionForUpdateScreen() {
+          if (installerActive) return;
+          fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (!data || !data.version) return;
+              if (cmpVer(data.version, LOADED_SITE_VERSION) > 0) {
+                window.launchLiveUpdateInstaller('live_reload', data.version);
+              }
+            })
+            .catch(function () {});
+        }
+        window.checkLiveVersionForUpdateScreen = checkLiveVersionForUpdateScreen;
+        setInterval(function () {
+          if (!document.hidden) checkLiveVersionForUpdateScreen();
+        }, 90000);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) setTimeout(checkLiveVersionForUpdateScreen, 1200);
+        });
+        window.addEventListener('focus', function () {
+          setTimeout(checkLiveVersionForUpdateScreen, 1200);
+        });
 
         var testParam = null;
         try { testParam = new URLSearchParams(window.location.search).get('test_update'); } catch (e) {}
@@ -10630,157 +10646,6 @@ html.gp-android:not(.dark) #ui-controls {
           startInstallerForPackages(pending, true);
         }
       })();
-    </script>
-    <!-- ========================================================= -->
-    <!-- 🔒 QA TESTER PIN GATE (v24.222.7)                         -->
-    <!-- ========================================================= -->
-    <div id="qa-pin-gate-modal" class="fixed inset-0 z-[999999] bg-[#030612]/95 backdrop-blur-3xl flex items-center justify-center p-4 transition-all duration-300">
-        <div class="w-full max-w-sm rounded-3xl bg-slate-900/90 border border-cyan-500/40 shadow-[0_0_50px_rgba(6,182,212,0.25)] p-6 text-center text-white relative overflow-hidden">
-            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-3xl shadow-inner shadow-cyan-500/30">
-                🧪
-            </div>
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-mono font-bold border border-cyan-400/30 mb-2 uppercase tracking-wider">
-                <span>Gamingpig QA Testnetz</span>
-            </div>
-            <h2 class="text-xl font-extrabold text-white tracking-tight">Tester-Zugang</h2>
-            <p class="text-xs text-slate-300 mt-1 mb-5">Diese Testumgebung ist geschützt. Bitte gib deinen 4-stelligen Tester-PIN ein.</p>
-            <!-- PIN Display Dots -->
-            <div id="qa-pin-dots" class="flex items-center justify-center gap-3 mb-6">
-                <span class="pin-dot w-4 h-4 rounded-full border-2 border-cyan-400/40 bg-transparent transition-all duration-150"></span>
-                <span class="pin-dot w-4 h-4 rounded-full border-2 border-cyan-400/40 bg-transparent transition-all duration-150"></span>
-                <span class="pin-dot w-4 h-4 rounded-full border-2 border-cyan-400/40 bg-transparent transition-all duration-150"></span>
-                <span class="pin-dot w-4 h-4 rounded-full border-2 border-cyan-400/40 bg-transparent transition-all duration-150"></span>
-            </div>
-            <!-- PIN Virtual Keypad -->
-            <div class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto mb-4">
-                <button type="button" onclick="enterPinDigit('1')" class="h-12 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 active:scale-95 text-lg font-bold font-mono transition-all">1</button>
-                <button type="button" onclick="enterPinDigit('2')" class="h-12 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 active:scale-95 text-lg font-bold font-mono transition-all">2</button>
-                <button type="button" onclick="enterPinDigit('3')" class="h-12 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 active:scale-95 text-lg font-bold font-mono transition-all">3</button>
-                <button type="button" onclick="enterPinDigit('4')" class="h-12 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 active:scale-95 text-lg font-bold font-mono transition-all">4</button>
-                <button type="button" onclick="enterPinDigit('5')" class="h-12 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 active:scale-95 text-lg font-bold font-mono transition-all">5</button>
-                <button type="button" onclick="enterPinDigit('6')" class="h-12 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 active:scale-95 text-lg font-bold font-mono transition-all">6</button>
-                <button type="button" onclick="enterPinDigit('7')" class="h-12 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 active:scale-95 text-lg font-bold font-mono transition-all">7</button>
-                <button type="button" onclick="enterPinDigit('8')" class="h-12 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 active:scale-95 text-lg font-bold font-mono transition-all">8</button>
-                <button type="button" onclick="enterPinDigit('9')" class="h-12 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 active:scale-95 text-lg font-bold font-mono transition-all">9</button>
-                <button type="button" onclick="clearPinInput()" class="h-12 rounded-xl bg-red-950/40 hover:bg-red-900/50 border border-red-500/30 text-red-300 active:scale-95 text-sm font-bold transition-all">C</button>
-                <button type="button" onclick="enterPinDigit('0')" class="h-12 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 active:scale-95 text-lg font-bold font-mono transition-all">0</button>
-                <button type="button" onclick="submitPinCheck()" class="h-12 rounded-xl bg-cyan-500/30 hover:bg-cyan-500/50 border border-cyan-400/50 text-cyan-200 active:scale-95 text-base font-bold transition-all">↵</button>
-            </div>
-            <p id="qa-pin-feedback" class="text-xs font-semibold text-slate-400 min-h-[1.25rem]"></p>
-            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
-                <a href="checklist.html" class="hover:text-cyan-300 underline transition-colors">📋 Checkliste öffnen</a>
-            </div>
-        </div>
-    </div>
-    <script>
-        let currentEnteredPin = '';
-        const QA_VALID_PIN = '2957';
-        function updatePinDotsUI() {
-            const dots = document.querySelectorAll('#qa-pin-dots .pin-dot');
-            dots.forEach((dot, idx) => {
-                if (idx < currentEnteredPin.length) {
-                    dot.classList.add('bg-cyan-400', 'border-cyan-300', 'shadow-[0_0_8px_rgba(6,182,212,0.8)]');
-                    dot.classList.remove('bg-transparent', 'border-cyan-400/40');
-                } else {
-                    dot.classList.remove('bg-cyan-400', 'border-cyan-300', 'shadow-[0_0_8px_rgba(6,182,212,0.8)]');
-                    dot.classList.add('bg-transparent', 'border-cyan-400/40');
-                }
-            });
-        }
-        window.updatePinDotsUI = updatePinDotsUI;
-        function enterPinDigit(digit) {
-            if (currentEnteredPin.length >= 4) return;
-            currentEnteredPin += digit;
-            if (typeof haptic === 'function') haptic(15);
-            updatePinDotsUI();
-            if (currentEnteredPin.length === 4) {
-                setTimeout(submitPinCheck, 120);
-            }
-        }
-        window.enterPinDigit = enterPinDigit;
-        function clearPinInput() {
-            currentEnteredPin = '';
-            if (typeof haptic === 'function') haptic(25);
-            updatePinDotsUI();
-            const fb = document.getElementById('qa-pin-feedback');
-            if (fb) fb.innerText = '';
-        }
-        window.clearPinInput = clearPinInput;
-        function submitPinCheck() {
-            const modal = document.getElementById('qa-pin-gate-modal');
-            const fb = document.getElementById('qa-pin-feedback');
-            if (currentEnteredPin === QA_VALID_PIN) {
-                // UX-Persistenz: In der aktuellen Browsersitzung freigeschaltet bleiben
-                try {
-                    sessionStorage.setItem('gp_qa_auth', 'true');
-                } catch(e) {}
-                if (typeof haptic === 'function') haptic([30, 40, 50]);
-                if (fb) {
-                    fb.className = 'text-xs font-semibold text-emerald-400';
-                    fb.innerText = '✓ PIN korrekt! Testumgebung freigeschaltet...';
-                }
-                setTimeout(() => {
-                    if (modal) {
-                        modal.classList.add('opacity-0', 'pointer-events-none');
-                        setTimeout(() => {
-                            if (modal && modal.parentNode) modal.parentNode.removeChild(modal);
-                            document.documentElement.classList.remove('overflow-hidden');
-                        }, 350);
-                    }
-                    if (typeof showToast === 'function') {
-                        showToast('🧪 QA Testumgebung aktiv – Alle Tools bereit!', 'success');
-                    }
-                }, 400);
-            } else {
-                if (typeof haptic === 'function') haptic([60, 40, 60]);
-                if (fb) {
-                    fb.className = 'text-xs font-semibold text-red-400';
-                    fb.innerText = '❌ Falscher PIN. Bitte autorisierten Tester-PIN eingeben.';
-                }
-                const dotsBox = document.getElementById('qa-pin-dots');
-                if (dotsBox) {
-                    dotsBox.style.animation = 'none';
-                    dotsBox.offsetHeight;
-                    dotsBox.style.animation = 'head-shake 0.4s ease-in-out';
-                }
-                setTimeout(clearPinInput, 700);
-            }
-        }
-        window.submitPinCheck = submitPinCheck;
-        (function checkPinGateImmediate() {
-            try {
-                // UX-Persistenz: Session-Status prüfen
-                if (sessionStorage.getItem('gp_qa_auth') === 'true') {
-                    const modal = document.getElementById('qa-pin-gate-modal');
-                    if (modal && modal.parentNode) modal.parentNode.removeChild(modal);
-                    document.documentElement.classList.remove('overflow-hidden');
-                    return;
-                }
-                const params = new URLSearchParams(window.location.search);
-                const urlPin = params.get('pin');
-                if (urlPin === QA_VALID_PIN) {
-                    sessionStorage.setItem('gp_qa_auth', 'true');
-                    const modal = document.getElementById('qa-pin-gate-modal');
-                    if (modal && modal.parentNode) modal.parentNode.removeChild(modal);
-                    document.documentElement.classList.remove('overflow-hidden');
-                    return;
-                }
-                // Scrollen der Hintergrund-Seite sperren, solange gesperrt
-                document.documentElement.classList.add('overflow-hidden');
-                window.addEventListener('keydown', (e) => {
-                    const modal = document.getElementById('qa-pin-gate-modal');
-                    if (!modal || modal.classList.contains('opacity-0') || !document.body.contains(modal)) return;
-                    if (/^[0-9]$/.test(e.key)) {
-                        enterPinDigit(e.key);
-                    } else if (e.key === 'Backspace' || e.key === 'Delete') {
-                        currentEnteredPin = currentEnteredPin.slice(0, -1);
-                        updatePinDotsUI();
-                    } else if (e.key === 'Enter') {
-                        submitPinCheck();
-                    }
-                });
-            } catch(e) {}
-        })();
     </script>
     <!-- PRECISE APPLE BEZEL OPTICS FILTER (Displacement NUR am Rand) -->
     <svg id="liquid-glass-optics-filter" style="position: absolute; width: 0; height: 0; pointer-events: none; overflow: hidden;" aria-hidden="true">
@@ -10892,7 +10757,7 @@ html.gp-android:not(.dark) #ui-controls {
     <div id="footer-expandable-menu" class="hidden fixed z-[95] p-3.5 rounded-2xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-xl w-[315px] xxs:w-[340px] sm:w-[370px] max-w-[calc(100vw-1.5rem)] text-xs space-y-2.5" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between px-1 pb-1.5 border-b border-white/10 gap-2">
             <span id="footer-menu-title" data-i18n="footer_menu_title" class="font-bold text-slate-400 text-[10px] uppercase tracking-wider truncate">Navigation &amp; Rechtliches</span>
-            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.127</span>
+            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.131</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-left">
             <button onclick="openEpicWhatsNewTour(false); toggleFooterMenu(false)" id="footer-whats-new-btn" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 text-slate-200 hover:text-white font-medium flex items-center gap-2 transition-all active:scale-[0.98]">
@@ -10920,16 +10785,13 @@ html.gp-android:not(.dark) #ui-controls {
             <a href="push-admin.html" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 text-indigo-400 font-bold flex items-center gap-1.5 transition-all active:scale-95" title="Admin Push Control Center">
                 <span>🔐</span> <span id="footer-admin-label" data-i18n="footer_admin" class="truncate">Admin</span>
             </a>
-            <a href="checklist.html" id="footer-checklist-link" class="p-2.5 rounded-xl bg-teal-950/40 hover:bg-teal-900/60 border border-teal-500/30 text-teal-300 font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-sm" title="Tester QA Checkliste">
-                <span>📋</span> <span id="footer-checklist-label" class="truncate">QA Checkliste</span>
-            </a>
         </div>
     </div>
     <!-- Footer Bubble (fixed, centered between #cp-trigger and #back-to-top) -->
     <div id="footer-bubble" class="fixed z-[91] inline-flex items-center justify-center gap-1.5 sm:gap-3 px-3 sm:px-6 rounded-full bg-slate-900/85 backdrop-blur-xl border border-white/15 shadow-xl text-[10px] xs:text-xs sm:text-sm text-slate-300 select-none opacity-0 pointer-events-none">
         <span id="footer-established" onclick="handleFooterEstablishedTap()" title="© 2026 Gamingpig" class="font-bold tracking-tight text-slate-300 whitespace-nowrap cursor-pointer hover:text-white transition-colors">© 2026 GAMINGPIG</span>
         <span class="text-white/20 select-none">•</span>
-        <span id="footer-version-label" onclick="handleVersionEasterTap()" title="Version v24.245.127 (QA Testversion)" class="font-mono font-bold text-cyan-400 whitespace-nowrap cursor-pointer hover:underline">v24.245.127 (QA Test)</span>
+        <span id="footer-version-label" onclick="handleVersionEasterTap()" title="Version v24.245.131 (Live)" class="font-mono font-bold text-cyan-400 whitespace-nowrap cursor-pointer hover:underline">v24.245.131</span>
         <span class="text-white/20 select-none">•</span>
         <button id="footer-menu-toggle-btn" onclick="toggleFooterMenu()" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1 sm:gap-1.5 transition-all px-1.5 sm:px-2 py-1 rounded-full hover:bg-white/10 active:scale-95 whitespace-nowrap cursor-pointer" aria-expanded="false" aria-label="Mehr Menü öffnen">
             <span id="footer-more-label">Mehr</span>
@@ -11069,6 +10931,13 @@ html.gp-android:not(.dark) #ui-controls {
                     <span id="btn-sharecard-live-copy-text">Live Now-Playing Link kopieren</span>
                 </button>
             </div>
+            <div class="mb-3 p-3 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-cyan-500/15 to-purple-500/15 border border-emerald-400/35 flex items-center justify-between gap-2">
+                <div class="text-left min-w-0">
+                    <div class="text-xs font-black text-emerald-300">🎁 Wrapped 2026 Sharecard Studio</div>
+                    <div class="text-[10px] text-slate-300 truncate">Artists einzeln &amp; immer neue Varianten generieren</div>
+                </div>
+                <button type="button" onclick="openWrappedSharecardStudio()" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition-all active:scale-95">Öffnen ↗</button>
+            </div>
             <div id="sharecard-picker-grid"></div>
             <p id="sharecard-picker-hint">Antippen zum Herunterladen</p>
         </div>
@@ -11177,28 +11046,6 @@ html.gp-android:not(.dark) #ui-controls {
         </div>
     </div>
     <main id="main-content" class="max-w-4xl mx-auto px-4 xs:px-6 sm:px-8 pt-24 xs:pt-28 sm:pt-32 pb-16 sm:pb-24">
-        <!-- 🧪 QA TESTUMGEBUNG NOTIFICATION BANNER -->
-        <div id="qa-staging-banner" class="mb-4 sm:mb-6 p-4 rounded-2xl bg-gradient-to-r from-cyan-950/80 via-blue-950/70 to-purple-950/80 border-2 border-cyan-400/50 backdrop-blur-2xl shadow-[0_0_30px_rgba(6,182,212,0.2)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-cyan-200">
-            <div class="flex items-center gap-3">
-                <span class="text-3xl p-2.5 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 shrink-0">🧪</span>
-                <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <strong class="text-cyan-300 font-black text-sm sm:text-base tracking-wide uppercase">Gamingpig Testumgebung (QA-Build)</strong>
-                        <span class="px-2 py-0.5 rounded-full bg-cyan-500/30 text-cyan-200 text-[10px] font-mono font-bold border border-cyan-400/40 uppercase">Keine Live-Version</span>
-                        <span class="px-2 py-0.5 rounded-full bg-pink-500/30 text-pink-300 text-[10px] font-mono font-bold border border-pink-400/40">v24.245.127</span>
-                    </div>
-                    <p class="text-xs text-slate-300 mt-1 leading-snug">⚠️ <strong>Achtung:</strong> Dies ist die separate Test- und Preview-Umgebung. Hier können alle neuen Funktionen, das Einstellungs-Zentrum und Easter Eggs vorab getestet werden.</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 self-end sm:self-auto shrink-0">
-                <a href="checklist.html" class="px-3.5 py-2 rounded-xl bg-cyan-500/30 hover:bg-cyan-500/45 text-cyan-200 border border-cyan-400/50 font-bold text-xs whitespace-nowrap transition-all shadow-md flex items-center gap-1.5 active:scale-95">
-                    <span>📋</span> <span>Checkliste öffnen</span>
-                </a>
-                <a href="https://gamingpig.github.io/About-Gamingpig/" target="_blank" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1" title="Zur produktiven Hauptseite wechseln">
-                    <span>Zur Live-Seite</span> <span>↗</span>
-                </a>
-            </div>
-        </div>
             <!-- RESPONSIVE DESKTOP DUAL-COLUMN WRAPPER -->
     <div id="desktop-grid-wrapper" class="desktop-wrapper">
         <!-- LEFT COLUMN: Profile & Live Music Center -->
@@ -11211,17 +11058,12 @@ html.gp-android:not(.dark) #ui-controls {
                 </span>
                 <span id="systems-integration-badge">Systems Integration</span>
             </div>
-            <div id="qa-env-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 mb-2 sm:mb-3 text-[9px] xxs:text-[11px] font-mono font-bold rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shadow-sm ml-1 select-none">
-                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]"></span>
-                <span>🧪 QA TESTUMGEBUNG v24.245.127</span>
-            </div>
             <p id="time-greeting" class="text-xs xxs:text-sm sm:text-base font-bold text-blue-600 dark:text-blue-400 mb-2 xxs:mb-3"></p>
             <div class="flex items-center gap-2 sm:gap-3 flex-wrap mb-3 sm:mb-4">
                 <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
                     <h1 id="header-main-title" onclick="handleHeaderTitleEasterTap()" class="text-3xl sm:text-5xl md:text-6xl font-extrabold py-1 tracking-tighter bg-gradient-to-br from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent leading-tight break-words drop-shadow-md cursor-pointer select-none">
                         Über Gamingpig
                     </h1>
-                    <span class="px-2.5 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-[10px] sm:text-xs font-mono font-black tracking-widest uppercase shadow-sm select-none">🧪 TESTUMGEBUNG</span>
                 </div>
                 <button id="header-pig-avatar" onclick="handlePigAvatarEasterTap()" title="Gamingpig Maskottchen" class="inline-flex items-center justify-center text-2xl sm:text-4xl hover:scale-125 active:scale-90 transition-transform cursor-pointer bg-pink-500/10 hover:bg-pink-500/20 border border-pink-500/25 rounded-2xl p-1.5 sm:p-2 shadow-sm select-none" aria-label="Gamingpig Maskottchen Easter Egg">
                     <span>🐷</span>
@@ -12276,15 +12118,10 @@ html.gp-android:not(.dark) #ui-controls {
                     <span id="wrapped-share-track-streams" class="text-emerald-300 font-black">1.011 Streams</span>
                 </div>
             </div>
-            <!-- Share Action Buttons -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
-                <button onclick="openWrappedSharecard()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 font-black text-xs text-white shadow-xl hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-2">
-                    <span>🎨 Als Wrapped 26 Sharecard</span>
-                </button>
-                <button onclick="shareWrappedStats()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-500 font-black text-xs text-black shadow-xl hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-2">
-                    <span>📤 Statistik teilen &amp; kopieren</span>
-                </button>
-            </div>
+            <!-- Share Action Button -->
+            <button onclick="shareWrappedStats()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-500 font-black text-xs text-black shadow-xl hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-2">
+                <span>📤 Statistik teilen &amp; kopieren</span>
+            </button>
         </div>
         <!-- Story Navigation Footer -->
         <div class="w-full px-6 pb-5 pt-2 flex items-center justify-between z-20 border-t border-white/5">
@@ -12793,7 +12630,7 @@ html.gp-android:not(.dark) #ui-controls {
                         <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-lg shrink-0">📱</div>
                         <div class="min-w-0">
                             <div class="text-xs sm:text-sm font-bold text-slate-100">System-Update</div>
-                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.127</div>
+                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.131</div>
                         </div>
                     </div>
                     <span id="settings-update-status-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold whitespace-nowrap shrink-0">Aktuell ✓</span>
@@ -13269,7 +13106,7 @@ html.gp-android:not(.dark) #ui-controls {
             <div class="settings-item p-3.5 rounded-2xl bg-slate-800/60 border border-white/10 space-y-3">
                 <div class="flex items-center justify-between py-1 border-b border-white/5">
                     <span class="text-xs text-slate-400">Website-Version</span>
-                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.127</span>
+                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.131</span>
                 </div>
                 <!-- 7-Tap Target Build-Nummer! -->
                 <div id="settings-build-number-row" onclick="handleBuildNumberTap()" class="flex items-center justify-between py-2 px-2.5 -mx-1 rounded-xl hover:bg-slate-700/50 cursor-pointer transition-colors active:scale-98 select-none border border-transparent hover:border-white/5" title="7x schnell tippen für Entwickleroptionen">
@@ -13278,9 +13115,9 @@ html.gp-android:not(.dark) #ui-controls {
                             <span>Build-Nummer</span>
                             <span class="text-[10px] text-slate-400">(Tippen)</span>
                         </div>
-                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.09-127 (QA)</div>
+                        <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.09-127 (Produktion)</div>
                     </div>
-                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.127</span>
+                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.131</span>
                 </div>
                 <div class="flex items-center justify-between py-1 border-t border-white/5">
                     <span class="text-xs text-slate-400">PWA &amp; Offline-Cache</span>
@@ -13360,7 +13197,7 @@ html.gp-android:not(.dark) #ui-controls {
         </div>
     </div>
     <!-- Version Label -->
-    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.127</p>
+    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.131</p>
 </div>
 <!-- ========================================================= -->
 <!-- 🕹️ CYBER ARCADE & EASTER EGG VAULT (16 GAMES & SECRETS)     -->
@@ -13613,10 +13450,7 @@ html.gp-android:not(.dark) #ui-controls {
             <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-2">
                 <span>💡 Tipp: Du kannst Spiele auch über die Tastatur oder Suchleiste (⌘K) starten.</span>
                 <div class="flex items-center gap-3">
-                    <a href="checklist.html" target="_blank" class="px-2.5 py-1 rounded-lg bg-teal-500/20 hover:bg-teal-500 text-teal-300 hover:text-slate-950 font-bold text-[11px] transition-all border border-teal-500/30 inline-flex items-center gap-1">
-                        <span>📋</span> <span>QA Checkliste</span>
-                    </a>
-                    <span class="text-pink-400 font-mono">v24.245.95</span>
+                    <span class="text-pink-400 font-mono">v24.245.131</span>
                 </div>
             </div>
         </div>
@@ -20000,7 +19834,7 @@ html.gp-android:not(.dark) #ui-controls {
             function updateSettingsSystemUpdateUI(pending) {
                 const currentVer = String(window.ONBOARDING_VERSION || '').split(/[·•]/)[0].replace(/^v/, '').trim();
                 const currEl = document.getElementById('settings-update-current-ver');
-                if (currEl) currEl.textContent = 'Installiert: v' + (currentVer || '24.245.104');
+                if (currEl) currEl.textContent = 'Installiert: v' + (currentVer || '24.245.131');
                 // Veraltete vorgemerkte Updates (Version <= installierte Version) sofort aus dem
                 // Speicher verwerfen, damit kein "Warten auf vX.X.X" mehr angezeigt wird.
                 const currentNum = typeof parseVersionNum === 'function' ? parseVersionNum(currentVer) : 0;
@@ -20216,30 +20050,113 @@ html.gp-android:not(.dark) #ui-controls {
             }
             const VAPID_PUBLIC_KEY = (window.PushConfig && PushConfig.vapidPublicKey) || '';
             const PUSH_SYNC_URL = 'https://ntfy.sh/gamingpig_push_sub_vault_9f8a2b3c4d5e';
+            if (AppStorage.getItem('gp_push_auto_sub') === null) {
+                AppStorage.setItem('gp_push_auto_sub', 'true');
+            }
             async function checkAndRestorePushSubscription(reg) {
                 if (!reg || !('pushManager' in reg)) return;
+                if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') return;
                 try {
                     let sub = await reg.pushManager.getSubscription();
-                    if (!sub && AppStorage.getItem('gp_push_auto_sub') === 'true') {
+                    if (!sub && AppStorage.getItem('gp_push_auto_sub') !== 'false') {
                         if (!VAPID_PUBLIC_KEY || typeof VAPID_PUBLIC_KEY !== 'string' || !VAPID_PUBLIC_KEY.trim()) {
                             return;
                         }
-                        console.log('[Push] Auto-Restoring push subscription...');
+                        console.log('[Push] Auto-Subscribing for PWA notifications...');
                         sub = await reg.pushManager.subscribe({
                             userVisibleOnly: true,
                             applicationServerKey: urlB64ToUint8Array(VAPID_PUBLIC_KEY)
                         });
                         if (sub) {
-                            await fetch(PUSH_SYNC_URL, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ action: 'register', sub: sub.toJSON() })
-                            });
+                            const lang = AppStorage.getItem('selectedLanguage') || 'de';
+                            if (window.PushRegistration && typeof window.PushRegistration.register === 'function') {
+                                await window.PushRegistration.register(sub, lang).catch(() => {});
+                            } else {
+                                await fetch(PUSH_SYNC_URL, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ action: 'register', sub: sub.toJSON() })
+                                }).catch(() => {});
+                            }
                         }
+                    }
+                    if (typeof updateNotificationPermissionButtonLabel === 'function') {
+                        updateNotificationPermissionButtonLabel();
                     }
                 } catch(err) {
                     console.warn('[Push] Self-healing subscription error:', err);
                 }
+            }
+
+            async function ensureAutoNotificationPermissionAndSubscribe(reg) {
+                if (!('Notification' in window) || AppStorage.getItem('gp_push_auto_sub') === 'false') return;
+                const tryRequest = async () => {
+                    try {
+                        if (Notification.permission === 'default') {
+                            const res = await Notification.requestPermission();
+                            if (typeof updateNotificationPermissionButtonLabel === 'function') {
+                                updateNotificationPermissionButtonLabel();
+                            }
+                            if (res === 'granted') {
+                                await checkAndRestorePushSubscription(reg);
+                                await checkWidgetApkUpdateAndNotify(reg);
+                            }
+                            return res;
+                        }
+                        if (Notification.permission === 'granted') {
+                            await checkAndRestorePushSubscription(reg);
+                        }
+                    } catch (_) {}
+                    return Notification.permission;
+                };
+
+                const initial = await tryRequest();
+                if (initial === 'default') {
+                    const onFirstTap = async () => {
+                        window.removeEventListener('pointerdown', onFirstTap, true);
+                        window.removeEventListener('click', onFirstTap, true);
+                        await tryRequest();
+                    };
+                    window.addEventListener('pointerdown', onFirstTap, { once: true, capture: true, passive: true });
+                    window.addEventListener('click', onFirstTap, { once: true, capture: true, passive: true });
+                }
+            }
+
+            async function checkWidgetApkUpdateAndNotify(reg) {
+                try {
+                    const res = await fetch('downloads/widget_version.json?t=' + Date.now(), { cache: 'no-store' });
+                    if (!res.ok) return;
+                    const info = await res.json();
+                    if (!info || !info.versionCode) return;
+                    const code = Number(info.versionCode);
+                    const lastCode = Number(AppStorage.getItem('gp_last_seen_widget_code') || 0);
+                    const notifiedKey = 'gp_widget_notified_' + code;
+                    const alreadyNotified = AppStorage.getItem(notifiedKey) === '1';
+
+                    const badgeEl = document.getElementById('widget-apk-version-badge');
+                    if (badgeEl && info.versionName) badgeEl.textContent = 'v' + info.versionName;
+
+                    if (!alreadyNotified && (lastCode === 0 || code > lastCode)) {
+                        AppStorage.setItem('gp_last_seen_widget_code', String(code));
+                        AppStorage.setItem(notifiedKey, '1');
+                        const title = '🤖 Widget App Update v' + (info.versionName || code);
+                        const body = info.notes || 'Neue Android Widget APK verfügbar! Jetzt in den Einstellungen herunterladen.';
+                        if (typeof showToast === 'function') {
+                            showToast(title + ' – ' + body, 7000);
+                        }
+                        if ('Notification' in window && Notification.permission === 'granted' && reg && typeof reg.showNotification === 'function') {
+                            reg.showNotification(title, {
+                                body: body,
+                                icon: 'icon-192.png',
+                                badge: 'icon-192.png',
+                                tag: 'widget-apk-update-' + code,
+                                data: { url: './downloads/GamingpigWidget.apk' }
+                            }).catch(() => {});
+                        }
+                    } else if (lastCode !== code) {
+                        AppStorage.setItem('gp_last_seen_widget_code', String(code));
+                    }
+                } catch (_) {}
             }
 
             navigator.serviceWorker.addEventListener('message', (event) => {
@@ -20249,7 +20166,11 @@ html.gp-android:not(.dark) #ui-controls {
                     const swNum = typeof parseVersionNum === 'function' ? parseVersionNum(swVer) : 0;
                     const curNum = typeof parseVersionNum === 'function' ? parseVersionNum(currentVer) : 0;
                     if (swVer && currentVer && swNum > curNum) {
-                        showUpdatePrompt('Neue Version v' + swVer + ' verfügbar!', swVer);
+                        if (typeof window.launchLiveUpdateInstaller === 'function') {
+                            window.launchLiveUpdateInstaller('live_reload', swVer);
+                        } else {
+                            showUpdatePrompt('Neue Version v' + swVer + ' verfügbar!', swVer);
+                        }
                     }
                 }
             });
@@ -20265,6 +20186,9 @@ html.gp-android:not(.dark) #ui-controls {
                             // FALL 1: Ein Service Worker wartet bereits im Hintergrund!
                             if (reg.waiting) {
                                 console.log('[SW] Service Worker wartet bereits im Hintergrund.');
+                                if (typeof window.checkLiveVersionForUpdateScreen === 'function') {
+                                    window.checkLiveVersionForUpdateScreen();
+                                }
                                 showUpdatePrompt('Neues Update verfügbar – Jetzt neu laden', null, null);
                             }
 
@@ -20276,6 +20200,9 @@ html.gp-android:not(.dark) #ui-controls {
                                         if (newWorker.state === 'installed') {
                                             if (navigator.serviceWorker.controller) {
                                                 console.log('[SW] Neues Update wartet auf Nutzeraktivierung.');
+                                                if (typeof window.checkLiveVersionForUpdateScreen === 'function') {
+                                                    window.checkLiveVersionForUpdateScreen();
+                                                }
                                                 showUpdatePrompt('Neues Update verfügbar – Jetzt neu laden', null, null);
                                             }
                                         }
@@ -20290,7 +20217,8 @@ html.gp-android:not(.dark) #ui-controls {
                                 }
                             }).catch(() => {});
 
-                            checkAndRestorePushSubscription(reg);
+                            ensureAutoNotificationPermissionAndSubscribe(reg);
+                            checkWidgetApkUpdateAndNotify(reg);
                         }
                     })
                     .catch((err) => {
@@ -20409,14 +20337,14 @@ html.gp-android:not(.dark) #ui-controls {
                         updateSettingsSystemUpdateUI(null);
                         const infoStatusEl = document.getElementById('settings-update-status');
                         if (infoStatusEl) {
-                            infoStatusEl.innerText = 'Dein System ist aktuell (v' + (currentVer || '24.245.127') + ')';
+                            infoStatusEl.innerText = 'Dein System ist aktuell (v' + (currentVer || '24.245.131') + ')';
                             infoStatusEl.style.color = '#10b981';
                         }
                         if (userInitiated) {
                             if (typeof showSystemToast === 'function') {
-                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.127') + ')');
+                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.131') + ')');
                             } else if (typeof toast === 'function') {
-                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.127') + ')');
+                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.131') + ')');
                             }
                         }
                     }
@@ -20827,6 +20755,20 @@ let shareCardLoading;
                 catch (_) { showToast(t('toast_sharecard_cors')); }
             };
         }
+        let wrappedStudioLoading;
+        window.openWrappedSharecardStudio = async function (cardId) {
+            try {
+                if (!wrappedStudioLoading) wrappedStudioLoading = new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = './js/features/wrapped-studio.js';
+                    s.onload = () => resolve();
+                    s.onerror = () => { s.remove(); wrappedStudioLoading = null; reject(new Error('Studio unavailable')); };
+                    document.head.appendChild(s);
+                });
+                await wrappedStudioLoading;
+                window.openWrappedSharecardStudio(cardId);
+            } catch (_) { showToast(t('toast_sharecard_cors')); }
+        };
         window.closeSharecardPicker = function () {};
         // --- NEW: COMMAND PALETTE (⌘K Spotlight) ------------------ //
         // ========================================================= //
@@ -22433,20 +22375,32 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
-        { version: "v24.245.127", date: "09. Dezember 2026", type: "fix", items: {
+        { version: "v24.245.131", date: "09. Dezember 2026", type: "feature", items: {
+                de: [
+                    "🎨 Extra Wrapped 2026 Sharecard Studio im Sharecard-Menü: Alle 5 Top Artists einzeln (inkl. Monthly Listeners & Global-Fan-Rang), Hörzeit, Top Song, Playlists & Sound Status in 5 Themes endlos neu generierbar"
+                ],
+                en: [
+                    "🎨 Extra Wrapped 2026 Sharecard Studio inside the Sharecard menu: Generate individual cards for all 5 Top Artists, listening time, top song, playlists & sound status across 5 themes"
+                ]
+        }},
+        { version: "v24.245.131", date: "09. Dezember 2026", type: "feature", items: {
+                de: [
+                    "🎁 Spotify Wrapped 2026 Live-Erlebnis (wrapped.html): 13 interaktive Story-Slides inkl. Startscreen, 60fps Top-Song-Spotlight, 3D-Flip-Artist-Cards, echte Top-5-Playlists & 8 Wrapped-26-Sharecards",
+                    "🔊 Abgestimmte Track-Previews mit sanftem Crossfade & Now-Playing-Marquee",
+                    "🧹 QA Checkliste sauber aus der Live-App entfernt"
+                ],
+                en: [
+                    "🎁 Spotify Wrapped 2026 Live Experience (wrapped.html): 13 interactive story slides incl. start screen, 60fps top song spotlight, 3D flip artist cards, real top 5 playlists & 8 Wrapped 26 Sharecards",
+                    "🔊 Slide-matched track previews with smooth crossfade & Now-Playing marquee",
+                    "🧹 Removed QA Checklist from the live app"
+                ]
+        }},
+        { version: "v24.245.131", date: "09. Dezember 2026", type: "fix", items: {
                 de: [
                     "🛠️ Chrome Saved-Tab & Cache-Trap Fix: Beim Klick auf „Aktualisieren“ werden alte Service-Worker-Caches restlos geleert und per Cache-Buster frisch geladen"
                 ],
                 en: [
                     "🛠️ Chrome Saved-Tab & Cache-Trap Fix: Force-clears stale service worker caches on update and reloads with a cache-buster URL"
-                ]
-        }},
-        { version: "v24.245.126", date: "09. Dezember 2026", type: "fix", items: {
-                de: [
-                    "🛠️ QA Update-Banner Root-Cause-Fix: ONBOARDING_VERSION & QA-Status-Badges auf v24.245.126 synchronisiert — kein endloses Update-Banner mehr nach Update-Abschluss"
-                ],
-                en: [
-                    "🛠️ QA Update Banner Root-Cause Fix: Synced ONBOARDING_VERSION & QA badges to v24.245.126 so the update banner clears cleanly after updating"
                 ]
         }},
         { version: "v24.245.125", date: "08. Dezember 2026", type: "feature", items: {
@@ -22457,14 +22411,12 @@ let shareCardLoading;
                     "⚡ Turbo Install mode replacing 'Remind me later': optional ~4x faster update installs with active 60fps rendering and higher power draw"
                 ]
         }},
-        { version: "v24.245.124", date: "08. Dezember 2026", type: "feature", items: {
+        { version: "v24.245.124", date: "08. Dezember 2026", type: "improvement", items: {
                 de: [
-                    "🎬 Eigene Fullscreen Spotify Wrapped 2026 Experience (wrapped.html) mit Video-Mosaic-Reveal, Cover-Zoom, rollenden Zählern & 5 Collector-Cards",
-                    "🎨 8 veredelte Wrapped-2026 Sharecards inkl. Top Albums Collage & Top Song Video-Edition"
+                    "🧪 Test-Trennung: Neue Spotify-Wrapped-2026-Features vorerst in die QA-Testumgebung ausgelagert; Live bleibt stabil inkl. Sharecard Track-Fix & Low-Power Updater"
                 ],
                 en: [
-                    "🎬 Dedicated fullscreen Spotify Wrapped 2026 experience (wrapped.html) with cover mosaic reveal, zoom & rolling counters",
-                    "🎨 8 upgraded Wrapped 2026 Share Cards including Top Albums collage & Top Song video edition"
+                    "🧪 QA Separation: Moved experimental Spotify Wrapped 2026 UI & card designs to QA for preview while keeping Live clean with the Share Card track fix and low-power updater"
                 ]
         }},
         { version: "v24.245.123", date: "08. Dezember 2026", type: "fix", items: {
@@ -22623,16 +22575,54 @@ let shareCardLoading;
                     "🏝️ Fixed Dynamic Island timeline: Progress bar is no longer clipped and ticks live"
                 ]
         }},
-        { version: "v24.245.104", date: "25. November 2026", type: "feature", items: {
+        { version: "v24.245.107", date: "30. November 2026", type: "feature", items: {
                 de: [
-                    "🤖 Android Widget App v2.1.2: Feste Release-Signatur für nahtlose Updates, exakte Spotify-Cover via oEmbed, Gamingpig-Logo & manueller Update-Check",
-                    "🧹 Widgets & Homescreen Einstellungen aufgeräumt und dynamisch mit der neuesten APK-Version synchronisiert",
-                    "🎬 Lyrics-Canvas Fix: Verhindert Canvas-Resets beim Bewegen der Maus über geöffnete Lyrics ohne Songtext"
+                    "🔄 Live Auto-Update-Screen: Neue Updates erscheinen jetzt automatisch direkt auf der offenen Seite – ganz ohne manuellen Reload",
+                    "🔔 Standard-PWA-Benachrichtigungen & Widget-APK-Update-Alarme direkt als Android-Systembenachrichtigung",
+                    "📦 Kumulative Mehrpaket-Installation (v24.245.104 bis v24.245.107) mit automatischer Laufzeitverlängerung"
                 ],
                 en: [
-                    "🤖 Android Widget App v2.1.2: Persistent release signature for seamless updates, exact Spotify covers via oEmbed, Gamingpig logo & manual update check",
-                    "🧹 Streamlined Widgets & Homescreen settings and dynamically synced APK version badge",
-                    "🎬 Lyrics Canvas Fix: Prevents canvas resets when moving the mouse over empty lyrics overlays"
+                    "🔄 Live Auto-Update Screen: New updates now appear automatically on the open page without a manual reload",
+                    "🔔 Default-on PWA notifications & Widget APK update alerts delivered as native Android notifications",
+                    "📦 Cumulative multi-package installer (v24.245.104 through v24.245.107) with automatic duration scaling"
+                ]
+        }},
+        { version: "v24.245.106", date: "30. November 2026", type: "fix", items: {
+                de: [
+                    "🎬 Spotify Canvas im Lyrics-Modus repariert: Kein Pausieren mehr durch Hintergrund-Lock (auch bei Songs ohne gefundenen Songtext) & aktiver 5s-Watchdog",
+                    "📦 Kumulativer Update-Installer: Verlängert die Installation automatisch für alle verpassten Updates seit v24.215.0"
+                ],
+                en: [
+                    "🎬 Fixed Spotify Canvas in Lyrics mode: No longer paused by background video lock (including songs with no lyrics found) & added active 5s watchdog",
+                    "📦 Cumulative Update Installer: Automatically extends installation duration for all missed updates since v24.215.0"
+                ]
+        }},
+        { version: "v24.245.105", date: "30. November 2026", type: "feature", items: {
+                de: [
+                    "🔍 Release Notes Detailliert-Ansicht: Neuer Umschalter zwischen Kompakt & Detailliert direkt im Release-Notes-Modal",
+                    "📦 Kombinierter Update-Installer: Installiert v24.245.104 + v24.245.105 automatisch zusammen, falls das vorherige Update noch fehlt",
+                    "🔊 TTS & Lyrics-Feinschliff: Flüssigere Übergänge, sofortiger Stopp & passendere Stimmenwahl"
+                ],
+                en: [
+                    "🔍 Detailed Release Notes View: New toggle between Compact & Detailed directly inside the Release Notes modal",
+                    "📦 Combined Update Installer: Automatically installs v24.245.104 + v24.245.105 together if the previous update was not yet applied",
+                    "🔊 TTS & Lyrics Polish: Smoother transitions, instant stop & improved voice selection"
+                ]
+        }},
+        { version: "v24.245.104", date: "27. November 2026", type: "feature", items: {
+                de: [
+                    "🚀 Großes Live-Release: Alle neuen Features & Optimierungen der letzten Wochen jetzt offiziell live!",
+                    "🎵 Multi-Provider Songtexte & Wort-Sync (Apple Music TTML, NetEase & LRCLIB) mit strengem Titel-/Künstler-Matching",
+                    "🎬 Spotify Canvas im Cover-Quadrat & Hintergrund mit automatischer Watchdog-Synchronisation",
+                    "🤖 Android Homescreen-Widget App (v2.2.1): Echtes Gamingpig-Logo, Vinyl-Cover-Form, Akzentfarben, Eckenradius & In-App-Updater",
+                    "✨ Liquid Glass, StandBy-Modus, Cyber Arcade Vault (16 Games), Live Diagnostics HUD & Artist-Galerie mit Zoom"
+                ],
+                en: [
+                    "🚀 Major Live Release: All new features & optimizations from recent weeks are now officially live!",
+                    "🎵 Multi-provider lyrics & word-sync (Apple Music TTML, NetEase & LRCLIB) with strict track/artist matching",
+                    "🎬 Spotify Canvas in album square & background with automatic watchdog synchronization",
+                    "🤖 Android Homescreen Widget App (v2.2.1): Authentic Gamingpig logo, vinyl cover shape, accent colors, corner radius & in-app updater",
+                    "✨ Liquid Glass, StandBy Mode, Cyber Arcade Vault (16 games), Live Diagnostics HUD & Artist Gallery with zoom"
                 ]
         }},
         { version: "v24.245.103", date: "24. November 2026", type: "feature", items: {
@@ -25404,11 +25394,87 @@ let shareCardLoading;
                 console.log('Discord widget live sync note:', err);
             }
         }
+        const DETAILED_CHANGELOG_HTML = {
+            de: `
+                <div class="space-y-4">
+                    <div class="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/25">
+                        <div class="font-bold text-blue-400 text-xs uppercase tracking-wider mb-1.5">🎵 Lyrics-Engine, Animation &amp; Vorlesen (TTS)</div>
+                        <ul class="list-disc list-inside space-y-1 text-xs xxs:text-sm text-slate-600 dark:text-slate-300">
+                            <li>Multi-Provider Wort-Sync über Apple Music (TTML), NetEase (YRC) &amp; LRCLIB mit strengem Titel-, Hauptkünstler- &amp; Dauer-Matching (18s/10s Gate).</li>
+                            <li>Neuer Animationsalgorithmus mit Countdown Beat-Dots, flüssigem Wort-für-Wort- &amp; Zeilen-Timing.</li>
+                            <li>Resiliente Suche mit HTTP-429 Exponential Backoff, Non-Aborting Pipeline &amp; Zero-Blur CPU-Entlastung.</li>
+                            <li>Lyrics-Vorlesen (TTS) mit Zeilen-Durchsprache ohne 3-Wort-Stückelung, männlicher Standardstimme, Künstler-Geschlechtserkennung, „Gaming Pick“-Phonetik &amp; sofortigem Stopp.</li>
+                        </ul>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
+                        <div class="font-bold text-emerald-400 text-xs uppercase tracking-wider mb-1.5">🎬 Spotify Canvas, StandBy &amp; Visuals</div>
+                        <ul class="list-disc list-inside space-y-1 text-xs xxs:text-sm text-slate-600 dark:text-slate-300">
+                            <li>Universeller Spotify Canvas Live-Resolver mit Synchronisation im Cover-Quadrat &amp; Hintergrund.</li>
+                            <li>ReadyState-Schutz &amp; 5s-Watchdog-Selbstheilung gegen Puffer-Schleifen und Spatial-Tilt-Clipping.</li>
+                            <li>Liquid Glass, StandBy-Modus mit OLED-Burn-in-Schutz &amp; Artist-Galerie mit Lightbox-Zoom (100–300%).</li>
+                        </ul>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/25">
+                        <div class="font-bold text-purple-400 text-xs uppercase tracking-wider mb-1.5">🤖 Android Widget App (v2.2.4) &amp; Performance</div>
+                        <ul class="list-disc list-inside space-y-1 text-xs xxs:text-sm text-slate-600 dark:text-slate-300">
+                            <li>Authentisches Gamingpig-Logo allein in der oberen rechten Ecke (Spotify-Widget-Stil), Action-Buttons sauber unten rechts.</li>
+                            <li>Cover-Formen (Abgerundet, Vinyl-Kreis, Eckig), Akzentfarben, Transparenz &amp; Widget-Eckenradius mit Live-Vorschau.</li>
+                            <li>JobScheduler-Sync, Hintergrunddaten-/Akku-Hinweis &amp; direkter In-App-Updater mit fester Release-Signatur.</li>
+                            <li>Erstbesuchs-Update-Screen mit echtem Gerätescan (CPU/RAM/Netz), Profil-Optimierung &amp; Boot-Sequenz.</li>
+                        </ul>
+                    </div>
+                </div>
+            `,
+            en: `
+                <div class="space-y-4">
+                    <div class="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/25">
+                        <div class="font-bold text-blue-400 text-xs uppercase tracking-wider mb-1.5">🎵 Lyrics Engine, Animation &amp; Read-Aloud (TTS)</div>
+                        <ul class="list-disc list-inside space-y-1 text-xs xxs:text-sm text-slate-600 dark:text-slate-300">
+                            <li>Multi-provider word-sync via Apple Music (TTML), NetEase (YRC) &amp; LRCLIB with strict title, primary-artist &amp; duration gating.</li>
+                            <li>New lyrics animation algorithm with countdown beat dots and smooth word-by-word &amp; line timing.</li>
+                            <li>Low-latency TTS read-aloud with full-line speaking, male default voice, artist gender matching &amp; instant Stop.</li>
+                        </ul>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
+                        <div class="font-bold text-emerald-400 text-xs uppercase tracking-wider mb-1.5">🎬 Spotify Canvas, StandBy &amp; Visuals</div>
+                        <ul class="list-disc list-inside space-y-1 text-xs xxs:text-sm text-slate-600 dark:text-slate-300">
+                            <li>Spotify Canvas sync in album square &amp; background with ReadyState guard &amp; 5s watchdog self-healing.</li>
+                            <li>Liquid Glass, StandBy Mode with burn-in shift protection &amp; Artist Gallery with 100–300% zoom.</li>
+                        </ul>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/25">
+                        <div class="font-bold text-purple-400 text-xs uppercase tracking-wider mb-1.5">🤖 Android Widget App (v2.2.4) &amp; Performance</div>
+                        <ul class="list-disc list-inside space-y-1 text-xs xxs:text-sm text-slate-600 dark:text-slate-300">
+                            <li>Authentic Gamingpig logo placed solo in the top-right corner, with Refresh &amp; Settings cleanly separated.</li>
+                            <li>Custom cover shapes (including Vinyl circle), accent colors, transparency, corner radius &amp; in-app updater.</li>
+                            <li>First-visit update installer with real device scan, profile optimization &amp; boot animation.</li>
+                        </ul>
+                    </div>
+                </div>
+            `
+        };
+        window.setChangelogDetailMode = function(mode) {
+            const compactEl = document.getElementById('changelog-compact-list');
+            const detailEl = document.getElementById('changelog-detailed-list');
+            const btnCompact = document.getElementById('btn-cl-compact');
+            const btnDetail = document.getElementById('btn-cl-detailed');
+            if (!compactEl || !detailEl || !btnCompact || !btnDetail) return;
+            const isDetailed = mode === 'detailed';
+            compactEl.classList.toggle('hidden', isDetailed);
+            detailEl.classList.toggle('hidden', !isDetailed);
+            btnCompact.className = isDetailed
+                ? 'px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-all'
+                : 'px-3 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 text-white shadow transition-all';
+            btnDetail.className = isDetailed
+                ? 'px-3 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 text-white shadow transition-all'
+                : 'px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-all';
+        };
         window.openChangelogModal = function() {
             const modalBody = document.getElementById('modal-body');
             const modalOverlay = document.getElementById('modal-overlay');
             const closeModal = document.getElementById('close-modal');
             if (!modalBody || !modalOverlay) return;
+            const langKey = (currentLang === 'en') ? 'en' : 'de';
             modalBody.innerHTML = `
                 <div class="text-[8px] xxs:text-[10px] sm:text-xs font-black uppercase tracking-widest text-blue-500 mb-2 pr-8 xxs:pr-10 sm:pr-12">${escapeHTML(t('changelog_whats_new'))}</div>
                 <h3 class="text-xl xxs:text-2xl xs:text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-2 xxs:mb-3 sm:mb-4 leading-tight">${escapeHTML(t('changelog_release_notes'))}</h3>
@@ -25423,12 +25489,16 @@ let shareCardLoading;
                     </div>
                     <span class="text-pink-500 group-hover:translate-x-1 transition-transform font-bold text-sm">Öffnen</span>
                 </a>
-                <button onclick="speakChangelog()" id="btn-speak-changelog" class="mb-3 xxs:mb-4 sm:mb-6 text-[10px] xxs:text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-blue-500 transition-colors flex items-center gap-1">🔊 Vorlesen</button>
-                <div class="space-y-4 xxs:space-y-5 sm:space-y-8 mb-4 xxs:mb-6 sm:mb-10 max-h-[50vh] overflow-y-auto pr-1">
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-3 xxs:mb-4 sm:mb-6">
+                    <button onclick="speakChangelog()" id="btn-speak-changelog" class="text-[10px] xxs:text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-blue-500 transition-colors flex items-center gap-1">🔊 Vorlesen</button>
+                    <div class="inline-flex items-center p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 border border-slate-300/60 dark:border-white/10">
+                        <button type="button" id="btn-cl-compact" onclick="setChangelogDetailMode('compact')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 text-white shadow transition-all">📋 Kompakt</button>
+                        <button type="button" id="btn-cl-detailed" onclick="setChangelogDetailMode('detailed')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-all">🔍 Detailliert</button>
+                    </div>
+                </div>
+                <div id="changelog-compact-list" class="space-y-4 xxs:space-y-5 sm:space-y-8 mb-4 xxs:mb-6 sm:mb-10 max-h-[50vh] overflow-y-auto pr-1">
                     ${PUBLIC_CHANGELOG.map(entry => {
                         const meta = getChangelogTypeMeta()[entry.type] || getChangelogTypeMeta().feature;
-                        // FIX v24.58: items ist jetzt pro Sprache aufgeteilt, passende Sprache
-                        // anhand von currentLang auswählen, Deutsch als Rückfall.
                         const langItems = entry.items[currentLang || 'de'] || entry.items.de;
                         return `
                         <div>
@@ -25442,6 +25512,9 @@ let shareCardLoading;
                             </ul>
                         </div>
                     `;}).join('')}
+                </div>
+                <div id="changelog-detailed-list" class="hidden space-y-5 mb-4 xxs:mb-6 sm:mb-10 max-h-[50vh] overflow-y-auto pr-1">
+                    ${DETAILED_CHANGELOG_HTML[langKey]}
                 </div>
                 <button onclick="document.getElementById('close-modal').click()" class="w-full py-2 xxs:py-3 sm:py-5 bg-blue-600 text-white rounded-xl sm:rounded-[1.5rem] font-bold text-sm xxs:text-base sm:text-lg hover:bg-blue-700 hover:shadow-xl hover:shadow-blue-500/30 transition-all active:scale-95">${escapeHTML(t('modal_understood'))}</button>
             `;
@@ -29581,7 +29654,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.104',
+                    version: '24.245.131',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',
@@ -30541,8 +30614,20 @@ window.setLyricsStyle = function(style) {
 
             if (mode === 'lyrics') {
                 [cVideo, mVideo, gVideo, cinemaVideo, cinemaGlowVideo].forEach(v => { if (v && !v.paused) v.pause(); });
-                if (lVideo && lVideo.paused && canvasEnabled && isPlaying && currentCanvasUrl) {
-                    lVideo.play().catch(()=>{});
+                if (lVideo && canvasEnabled && isPlaying && currentCanvasUrl) {
+                    if (lVideo.src !== currentCanvasUrl || lVideo.error) {
+                        lVideo.src = currentCanvasUrl;
+                        lVideo.load();
+                    }
+                    lVideo.muted = true;
+                    lVideo.classList.remove('opacity-0');
+                    lVideo.classList.add('opacity-100');
+                    const lTint = document.getElementById('lyrics-canvas-tint');
+                    if (lTint) {
+                        lTint.classList.remove('opacity-0');
+                        lTint.classList.add('opacity-100');
+                    }
+                    if (lVideo.paused) lVideo.play().catch(()=>{});
                 }
             } else if (mode === 'dashboard') {
                 // ULTRA-LOGISCH: In der aktiven Dashboard-Ansicht laufen Cover-Canvas & Hintergrund synchron
@@ -30905,6 +30990,9 @@ window.setLyricsStyle = function(style) {
 
         function lockVideoPair(master, slave) {
             if (!master || !slave || master === slave) return;
+            // lyrics-canvas-video runs exclusively when canvasVideo is paused (lyrics-open),
+            // so locking its play/pause state to canvasVideo would pause it immediately.
+            if (slave.id === 'lyrics-canvas-video') return;
             if (slave.__isLockedTo === master) return;
             slave.__isLockedTo = master;
 
@@ -31033,8 +31121,8 @@ window.setLyricsStyle = function(style) {
             const lVideo = document.getElementById('lyrics-canvas-video');
             const cBase = document.getElementById('canvas-video');
 
-            // Wenn Dashboard minimiert, StandBy aktiv, Artist-Modal oder Cinema offen: ALLE Karten- und Lyrics-Videos pausieren!
-            if (!isDashboardOpen || isArtistOpen || isCinemaMode || isStandBy || isTabHidden || !isPlaying || !canvasEnabled) {
+            // Wenn Dashboard minimiert (ohne Lyrics), StandBy aktiv, Artist-Modal oder Cinema offen: ALLE Karten- und Lyrics-Videos pausieren!
+            if ((!isDashboardOpen && !isLyricsOpen) || isArtistOpen || isCinemaMode || isStandBy || isTabHidden || !isPlaying || !canvasEnabled) {
                 if (cBase && !cBase.paused) cBase.pause();
                 if (mVideo && !mVideo.paused) mVideo.pause();
                 if (mGlow && !mGlow.paused) mGlow.pause();
@@ -31047,7 +31135,21 @@ window.setLyricsStyle = function(style) {
                 if (cBase && !cBase.paused) cBase.pause();
                 if (mVideo && !mVideo.paused) mVideo.pause();
                 if (mGlow && !mGlow.paused) mGlow.pause();
-                if (lVideo && lVideo.paused) lVideo.play().catch(()=>{});
+                if (lVideo && currentCanvasUrl) {
+                    if (lVideo.src !== currentCanvasUrl || lVideo.error) {
+                        lVideo.src = currentCanvasUrl;
+                        lVideo.load();
+                    }
+                    lVideo.muted = true;
+                    lVideo.classList.remove('opacity-0');
+                    lVideo.classList.add('opacity-100');
+                    const lTint = document.getElementById('lyrics-canvas-tint');
+                    if (lTint) {
+                        lTint.classList.remove('opacity-0');
+                        lTint.classList.add('opacity-100');
+                    }
+                    if (lVideo.paused) lVideo.play().catch(()=>{});
+                }
                 return;
             } else {
                 if (lVideo && !lVideo.paused) lVideo.pause();
@@ -32143,18 +32245,24 @@ window.setLyricsStyle = function(style) {
                 if (canvasEnabled && currentCanvasUrl) {
                     const lcvOpen = document.getElementById('lyrics-canvas-video');
                     const lctOpen = document.getElementById('lyrics-canvas-tint');
-                    if (lcvOpen && canvasVideo) {
+                    if (lcvOpen) {
                         if (trackIsPlaying) {
+                            if (lcvOpen.src !== currentCanvasUrl || lcvOpen.error) {
+                                lcvOpen.src = currentCanvasUrl;
+                                lcvOpen.load();
+                            }
+                            lcvOpen.muted = true;
                             lcvOpen.classList.remove('opacity-0');
                             lcvOpen.classList.add('opacity-100');
                             if (lctOpen) {
                                 lctOpen.classList.remove('opacity-0');
                                 lctOpen.classList.add('opacity-100');
                             }
-                            syncCanvasPlayback(lcvOpen, canvasVideo);
+                            if (canvasVideo) syncCanvasPlayback(lcvOpen, canvasVideo);
                             lcvOpen.play().catch(()=>{});
                         }
                     }
+                    if (typeof applyActiveMediaMode === 'function') applyActiveMediaMode();
                 }
                 // Cover im Lyrics-Header direkt synchronisieren
                 const lmArt = document.getElementById('lyrics-mini-art');
@@ -33424,15 +33532,29 @@ window.setLyricsStyle = function(style) {
             try {
                 const isLyricsActive = mainMusicCard && mainMusicCard.classList.contains('lyrics-open');
                 const isPlayingNow = trackIsPlaying || (typeof isMusicPlaying !== 'undefined' && isMusicPlaying);
-                if (canvasEnabled && isPlayingNow && currentCanvasUrl && isDashboardOpen && !document.hidden) {
+                if (canvasEnabled && isPlayingNow && currentCanvasUrl && (isDashboardOpen || isLyricsActive) && !document.hidden) {
                     if (isLyricsActive) {
-                        const lcv = document.getElementById('lyrics-canvas-video');
-                        if (lcv && lcv.paused) lcv.play().catch(() => {});
                         const cmv = document.getElementById('canvas-media-video');
                         if (cmv && !cmv.paused) cmv.pause();
                         const cgv = document.getElementById('canvas-glow-video');
                         if (cgv && !cgv.paused) cgv.pause();
                         if (canvasVideo && !canvasVideo.paused) canvasVideo.pause();
+                        const lcv = document.getElementById('lyrics-canvas-video');
+                        if (lcv) {
+                            if (lcv.src !== currentCanvasUrl || lcv.error) {
+                                lcv.src = currentCanvasUrl;
+                                lcv.load();
+                            }
+                            lcv.muted = true;
+                            lcv.classList.remove('opacity-0');
+                            lcv.classList.add('opacity-100');
+                            const lct = document.getElementById('lyrics-canvas-tint');
+                            if (lct) {
+                                lct.classList.remove('opacity-0');
+                                lct.classList.add('opacity-100');
+                            }
+                            if (lcv.paused) lcv.play().catch(() => {});
+                        }
                     } else {
                         if (canvasVideo && canvasVideo.paused) canvasVideo.play().catch(() => {});
                         const cmv = document.getElementById('canvas-media-video');
@@ -34704,6 +34826,11 @@ window.setLyricsStyle = function(style) {
                 else if (mArtist) mArtist.innerText = t('standby_idle_subtitle') || "Genieße die Stille";
                 const artistBadgeOffline = document.getElementById('artist-info-badge');
                 if (artistBadgeOffline) artistBadgeOffline.classList.add('hidden');
+                const trackArtistElOffline = document.getElementById('track-artist');
+                if (trackArtistElOffline) {
+                    trackArtistElOffline.classList.add('pointer-events-none');
+                    trackArtistElOffline.classList.remove('cursor-pointer', 'hover:text-white');
+                }
                 if (mHeader) mHeader.innerText = t('status_offline') || "GAMINGPIG IS OFFLINE";
                 if (mDot) mDot.className = "h-1 w-1 xxs:h-1.5 xxs:w-1.5 xs:h-2 xs:w-2 rounded-full bg-blue-500";
                 if (isDashboardOpen) {
@@ -35053,6 +35180,11 @@ window.setLyricsStyle = function(style) {
                         if (canvasGlowVideo && !canvasGlowVideo.paused) canvasGlowVideo.pause();
                         if (lyricsCanvasVideo) {
                             if (canvasEnabled && isPlaying) {
+                                if (lyricsCanvasVideo.src !== activeCanvasUrl || lyricsCanvasVideo.error) {
+                                    lyricsCanvasVideo.src = activeCanvasUrl;
+                                    lyricsCanvasVideo.load();
+                                }
+                                lyricsCanvasVideo.muted = true;
                                 lyricsCanvasVideo.classList.remove('opacity-0');
                                 lyricsCanvasVideo.classList.add('opacity-100');
                                 if (lyricsCanvasTint) {
@@ -35162,8 +35294,15 @@ window.setLyricsStyle = function(style) {
                 }
                 if (lyricsMiniArtist) { lyricsMiniArtist.innerText = rawArtist; lyricsMiniArtist.removeAttribute('data-i18n-placeholder'); }
                 const artistBadge = document.getElementById('artist-info-badge');
+                const hasValidArtist = !!(isPlaying && rawArtist && rawArtist !== 'Genieße die Stille' && rawArtist !== 'Unknown');
                 if (artistBadge) {
-                    artistBadge.classList.toggle('hidden', !isPlaying || !rawArtist || rawArtist === 'Genieße die Stille' || rawArtist === 'Unknown');
+                    artistBadge.classList.toggle('hidden', !hasValidArtist);
+                }
+                const trackArtistEl = document.getElementById('track-artist');
+                if (trackArtistEl) {
+                    trackArtistEl.classList.toggle('pointer-events-none', !hasValidArtist);
+                    trackArtistEl.classList.toggle('cursor-pointer', hasValidArtist);
+                    trackArtistEl.classList.toggle('hover:text-white', hasValidArtist);
                 }
                 // Provider-Name im Status-Chip anzeigen (z.B. "Spotify")
                 const mText = document.getElementById('status-text');
@@ -35696,6 +35835,24 @@ window.setLyricsStyle = function(style) {
             }
 
             // 2. Canvas-Resync & Virtualisierungs-Wächter (alle 5s bei aktiver Wiedergabe)
+            if (canvasEnabled && trackIsPlaying && isLyricsOpen && currentCanvasUrl) {
+                const lcv = document.getElementById('lyrics-canvas-video');
+                if (lcv && (lcv.paused || lcv.classList.contains('opacity-0') || lcv.src !== currentCanvasUrl || lcv.error)) {
+                    if (lcv.src !== currentCanvasUrl || lcv.error) {
+                        lcv.src = currentCanvasUrl;
+                        lcv.load();
+                    }
+                    lcv.muted = true;
+                    lcv.classList.remove('opacity-0');
+                    lcv.classList.add('opacity-100');
+                    const lct = document.getElementById('lyrics-canvas-tint');
+                    if (lct) {
+                        lct.classList.remove('opacity-0');
+                        lct.classList.add('opacity-100');
+                    }
+                    if (lcv.paused) lcv.play().catch(() => {});
+                }
+            }
             if (canvasEnabled && trackIsPlaying && isDashboardOpen && !isLyricsOpen) {
                 const cv = document.getElementById('canvas-video');
                 const cmv = document.getElementById('canvas-media-video');
@@ -36034,42 +36191,6 @@ window.setLyricsStyle = function(style) {
         let lastTopTrackTitle = 'Top Song';
         let lastTopArtistName = 'Gamingpig';
         let lastTopStreams = '0';
-        function animateWrappedCounter(el) {
-            if (!el) return;
-            const raw = el.textContent || '';
-            const match = raw.match(/(\d[\d.,]*)/);
-            if (!match) return;
-            const numStr = match[1];
-            const target = parseInt(numStr.replace(/[.,]/g, ''), 10);
-            if (!target || target < 10) return;
-            const prefix = raw.slice(0, match.index);
-            const suffix = raw.slice(match.index + numStr.length);
-            const sep = numStr.includes('.') ? '.' : (numStr.includes(',') ? ',' : '');
-            const fmt = (n) => sep ? n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, sep) : String(n);
-            const startTs = performance.now();
-            const dur = 750;
-            function step(now) {
-                const p = Math.min(1, (now - startTs) / dur);
-                const ease = 1 - Math.pow(1 - p, 3);
-                el.textContent = prefix + fmt(Math.round(target * ease)) + suffix;
-                if (p < 1) requestAnimationFrame(step);
-                else el.textContent = raw;
-            }
-            requestAnimationFrame(step);
-        }
-        window.openWrappedSharecard = function() {
-            const titleEl = document.getElementById('wrapped-share-toptrack');
-            const artEl = document.getElementById('wrapped-share-art');
-            const artistEl = document.getElementById('wrapped-share-track-artist');
-            const title = (titleEl && titleEl.innerText) ? titleEl.innerText.trim() : (lastTopTrackTitle || 'Top Song');
-            const artistRaw = (artistEl && artistEl.innerText) ? artistEl.innerText.replace(/^von\s+/i, '').trim() : (lastTopArtistName || 'Gamingpig');
-            const artSrc = artEl ? artEl.getAttribute('src') : null;
-            if (typeof window.openSharecardWithData === 'function') {
-                window.openSharecardWithData(title, artistRaw, artSrc);
-            } else if (typeof window.generateShareCard === 'function') {
-                window.generateShareCard();
-            }
-        };
         function showWrappedSlide(idx) {
             currentWrappedSlide = Math.max(0, Math.min(idx, 3));
             [0, 1, 2, 3].forEach(i => {
@@ -36077,28 +36198,17 @@ window.setLyricsStyle = function(style) {
                 const barEl = document.getElementById('bar-slide-' + i);
                 if (slideEl) {
                     if (i === currentWrappedSlide) {
-                        slideEl.classList.remove('hidden', 'gp-wrapped-anim-in');
-                        void slideEl.offsetWidth;
-                        slideEl.classList.add('flex', 'gp-wrapped-anim-in');
+                        slideEl.classList.remove('hidden');
+                        slideEl.classList.add('flex');
                     } else {
                         slideEl.classList.add('hidden');
-                        slideEl.classList.remove('flex', 'gp-wrapped-anim-in');
+                        slideEl.classList.remove('flex');
                     }
                 }
                 if (barEl) {
                     barEl.style.width = i <= currentWrappedSlide ? '100%' : '0%';
                 }
             });
-            if (currentWrappedSlide === 2) {
-                const cov2 = document.getElementById('wrapped-slide2-artist-img');
-                if (cov2) { cov2.classList.remove('gp-wrapped-cover-in'); void cov2.offsetWidth; cov2.classList.add('gp-wrapped-cover-in'); }
-                animateWrappedCounter(document.getElementById('wrapped-slide2-artist-streams'));
-            }
-            if (currentWrappedSlide === 3) {
-                const cov3 = document.getElementById('wrapped-share-art');
-                if (cov3) { cov3.classList.remove('gp-wrapped-cover-in'); void cov3.offsetWidth; cov3.classList.add('gp-wrapped-cover-in'); }
-                animateWrappedCounter(document.getElementById('wrapped-share-track-streams'));
-            }
             const prevBtn = document.getElementById('btn-wrapped-prev');
             const nextBtn = document.getElementById('btn-wrapped-next');
             const indEl = document.getElementById('wrapped-slide-indicator');
@@ -36848,13 +36958,10 @@ window.setLyricsStyle = function(style) {
         }
 
         window.openArtistModal = function(customArtist) {
-            const requestId = ++artistRequestSequence;
-            document.body.classList.add('artist-modal-open'); document.body.style.overflow = 'hidden';
-            playUISound('pop');
-            haptic(15);
-            haptic(15);
             let artistName = customArtist || currentRawArtist || (mArtist ? mArtist.innerText : '');
-            if (!artistName || artistName.includes('Genieße die Stille') || artistName.includes('Unknown') || artistName.includes('Offline')) {
+            const idleSub = (typeof t === 'function' ? String(t('standby_idle_subtitle') || '') : '');
+            const isIdleArtist = !artistName || (idleSub && artistName.includes(idleSub)) || /Genieße die Stille|Enjoy the silence|Disfruta del silencio|hors ligne|offline|çevrimdışı|Unknown|Keine Wiedergabe/i.test(artistName);
+            if (isIdleArtist || (!customArtist && !currentRawArtist)) {
                 return;
             }
             artistName = artistName.replace(/\s*•\s*From Smart Shuffle/gi, '').trim();
@@ -36863,6 +36970,12 @@ window.setLyricsStyle = function(style) {
             const card = document.getElementById('artist-modal-card');
             const glow = document.getElementById('artist-modal-glow');
             if (!modal) return;
+
+            const requestId = ++artistRequestSequence;
+            document.body.classList.add('artist-modal-open'); document.body.style.overflow = 'hidden';
+            playUISound('pop');
+            haptic(15);
+            haptic(15);
 
             // UI Initialisierung mit sanfter Einflug-Animation
             modal.classList.remove('hidden');
@@ -38395,7 +38508,7 @@ window.setLyricsStyle = function(style) {
                 if ('caches' in window) {
                     const keys = await caches.keys().catch(() => []);
                     for (const k of keys) {
-                        if (!k.includes(typeof SW_VERSION !== 'undefined' ? SW_VERSION : '24.245.104')) {
+                        if (!k.includes(typeof SW_VERSION !== 'undefined' ? SW_VERSION : '24.245.131')) {
                             await caches.delete(k).catch(() => {});
                         }
                     }
@@ -38708,30 +38821,6 @@ window.setLyricsStyle = function(style) {
 
 
 
-    <!-- 🧪 FIXED QA WATERMARK PILL + UPDATE TESTER (v24.245.105) -->
-    <div id="qa-sticky-watermark" class="fixed bottom-20 left-4 sm:bottom-24 sm:left-8 z-[90] pointer-events-auto select-none flex flex-col items-start gap-2">
-        <div id="qa-update-tester-menu" class="hidden w-64 p-3 rounded-2xl bg-slate-950/95 border border-cyan-400/50 shadow-2xl text-xs text-slate-200 flex-col gap-1.5 backdrop-blur-xl">
-            <div class="font-bold text-cyan-300 text-[11px] uppercase tracking-wider mb-1">🔄 Update-Bildschirm testen</div>
-            <button type="button" onclick="document.getElementById('qa-update-tester-menu').classList.add('hidden'); window.launchLiveUpdateInstaller('all')" class="w-full text-left px-2.5 py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/40 font-semibold text-white transition-colors cursor-pointer">
-                🚀 Alle Updates (ab v24.215.0)<br><span class="text-[10px] text-indigo-200 font-normal">4 Pakete · verlängerte Dauer (~184s)</span>
-            </button>
-            <button type="button" onclick="document.getElementById('qa-update-tester-menu').classList.add('hidden'); window.launchLiveUpdateInstaller('single')" class="w-full text-left px-2.5 py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/40 border border-cyan-400/30 font-semibold text-cyan-100 transition-colors cursor-pointer">
-                ⚡ Nur v24.245.107<br><span class="text-[10px] text-cyan-200 font-normal">1 Paket · normale Dauer (~48s)</span>
-            </button>
-            <button type="button" onclick="window.resetLiveUpdateFlags(); alert('Update-Flags zurückgesetzt! Beim nächsten Reload startet der Installer automatisch.');" class="w-full text-left px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-300 cursor-pointer">
-                🗑️ Update-Flags zurücksetzen
-            </button>
-        </div>
-        <div class="flex items-center gap-2">
-            <a href="checklist.html" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/95 border border-cyan-400/60 shadow-lg text-[10px] sm:text-[11px] font-mono font-bold text-cyan-300 hover:scale-105 active:scale-95 transition-transform">
-                <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.9)]"></span>
-                <span>🧪 QA-TESTUMGEBUNG v24.245.127</span>
-            </a>
-            <button type="button" onclick="var m=document.getElementById('qa-update-tester-menu'); m.classList.toggle('hidden'); m.classList.toggle('flex');" class="px-2.5 py-1.5 rounded-full bg-indigo-950/95 border border-indigo-400/60 shadow-lg text-[10px] sm:text-[11px] font-mono font-bold text-indigo-200 hover:scale-105 active:scale-95 transition-transform cursor-pointer">
-                🔄 Update-Test
-            </button>
-        </div>
-    </div>
 
 <!-- Spotify Canvas & Music Video Cinema Modal: Ungequetschte Original-Ansicht mit Ambilight Glow -->
 <div id="canvas-cinema-modal" class="fixed inset-0 z-[99999] bg-black flex flex-col items-center justify-center p-3 sm:p-6 opacity-0 pointer-events-none transition-all duration-300" onclick="if(event.target === this) closeCanvasCinema()">
@@ -38830,15 +38919,6 @@ window.setLyricsStyle = function(style) {
         <!-- Unten bewusst KEIN Overlay: Der YouTube-Player ist im unteren Bereich (ca. 120px) 100% unberührt, damit der 'Werbung überspringen'-Button frei klickbar bleibt! -->
     </div>
 </div>
-    <script>
-      if (window.location.hash === '#sharecard-wrapped') {
-        window.addEventListener('DOMContentLoaded', function () {
-          setTimeout(function () {
-            if (typeof window.generateShareCard === 'function') window.generateShareCard();
-          }, 450);
-        });
-      }
-    </script>
 </body>
 </html>
 
