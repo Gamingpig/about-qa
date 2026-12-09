@@ -549,6 +549,7 @@
       var slideTimer = null;
       var slideElapsed = 0;
       var SLIDE_MS = 9200;
+      function getSlideMs() { return curSlide === 2 ? 15000 : SLIDE_MS; }
       var activeTimeouts = [];
 
       var shellEl = document.getElementById('story-shell');
@@ -872,6 +873,9 @@
                 '<div id="wrap-plays-counter" class="vid-text-item">' + buildOdometerHtml(playsFmt) + '</div>'
               : '<p id="t-plays-lbl" class="vid-text-item" style="color:#cbd5e1;font-size:12px;font-weight:700;margin-top:14px;">' + (isEn() ? '#1 in Gamingpig\'s Top Songs ' + yrShort : 'Platz #1 in Gamingpigs Top Songs ' + yrShort) + '</p>'
             ) +
+            '<div id="t-fact-pill" class="vid-text-item" style="margin-top:16px;display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;background:rgba(242,107,122,0.14);border:1px solid rgba(242,107,122,0.34);color:#fda4af;font-size:11px;font-weight:700;">' +
+              '<span>🔥</span><span>' + (isEn() ? ('#1 Song of ' + yrShort + ' · Tap cover for details') : ('#1 Song ' + yrShort + ' · Cover antippen für Details')) + '</span>' +
+            '</div>' +
           '</div>';
 
         var cvs = document.getElementById('vid-canvas');
@@ -882,10 +886,11 @@
         var lastW = 0, lastH = 0;
         var t0 = performance.now();
         var pts = [
-          { x: 0.2, y: 0.4 },
-          { x: 2.5, y: 1.1 },
-          { x: 3.8, y: 3.6 },
-          { x: 1.4, y: 6.4 },
+          { x: 0.2, y: 0.5 },
+          { x: 3.6, y: 0.8 },
+          { x: 0.6, y: 3.6 },
+          { x: 3.9, y: 6.2 },
+          { x: 1.1, y: 7.3 },
           { x: 2.0, y: 4.0 }
         ];
 
@@ -937,7 +942,7 @@
           ctx.clearRect(0, 0, w, h);
 
           var elapsed = now - t0;
-          var zp = Math.max(0, Math.min(1, (elapsed - 1850) / 620));
+          var zp = Math.max(0, Math.min(1, (elapsed - 2850) / 760));
           var easeZ = 1 - Math.pow(1 - zp, 3);
           var gridScale = 1 + easeZ * 2.25;
           var gridFade = Math.max(0, 1 - easeZ * 1.18);
@@ -957,10 +962,10 @@
             ctx.scale(gridScale, gridScale);
             ctx.translate(-w / 2, -h / 2);
 
-            var spotActive = elapsed >= 180;
-            var u = Math.max(0, Math.min(1, (elapsed - 180) / 1650));
+            var spotActive = elapsed >= 200;
+            var u = Math.max(0, Math.min(1, (elapsed - 200) / 2620));
             var spot = samplePath(u);
-            var spotStrength = spotActive ? Math.min(1, (elapsed - 180) / 180) : 0;
+            var spotStrength = spotActive ? Math.min(1, (elapsed - 200) / 220) : 0;
 
             if (spotActive) {
               var sx = padX + (spot.x + 0.5) * cellW;
@@ -1010,7 +1015,7 @@
           }
 
           // Seamless morph of the #1 center tile into the hero cover position
-          if (zp > 0 && elapsed < 2520) {
+          if (zp > 0 && elapsed < 3680) {
             var covEl = document.getElementById('hero-cov-btn');
             var cRect = covEl ? covEl.getBoundingClientRect() : null;
             var cvsRect = cvs.getBoundingClientRect();
@@ -1035,7 +1040,7 @@
             drawRoundedImg(imgs[22], curX - curSz * 0.5, curY - curSz * 0.5, curSz, 6);
           }
 
-          if (elapsed < 2520) window._vidRafId = requestAnimationFrame(drawFrame);
+          if (elapsed < 3680) window._vidRafId = requestAnimationFrame(drawFrame);
           else ctx.clearRect(0, 0, w, h);
         }
         window._vidRafId = requestAnimationFrame(drawFrame);
@@ -1043,21 +1048,25 @@
         setTimeoutSafe(function () {
           var c = document.getElementById('hero-cov-btn');
           if (c) { c.classList.add('zoomed'); setTimeoutSafe(function () { c.classList.add('settled'); }, 480); }
-        }, 2280);
+        }, 3420);
         setTimeoutSafe(function () {
           swirlEl.classList.add('visible');
           ['t-lbl', 't-title', 't-art'].forEach(function (id, idx) {
             setTimeoutSafe(function () {
               var e = document.getElementById(id);
               if (e) e.classList.add('show');
-            }, idx * 95);
+            }, idx * 105);
           });
-        }, 2380);
+        }, 3540);
         setTimeoutSafe(function () {
           var pl = document.getElementById('t-plays-lbl'), pc = document.getElementById('wrap-plays-counter');
           if (pl) pl.classList.add('show');
           if (pc) { pc.classList.add('show'); triggerOdometer(pc); }
-        }, 2780);
+        }, 4050);
+        setTimeoutSafe(function () {
+          var fp = document.getElementById('t-fact-pill');
+          if (fp) fp.classList.add('show');
+        }, 5350);
 
         document.getElementById('hero-cov-btn').onclick = function (e) {
           e.stopPropagation();
@@ -1683,7 +1692,7 @@
           if (!fill) return;
           if (i < curSlide) fill.style.transform = 'scaleX(1)';
           else if (i > curSlide) fill.style.transform = 'scaleX(0)';
-          else fill.style.transform = 'scaleX(' + Math.min(1, slideElapsed / SLIDE_MS).toFixed(3) + ')';
+          else fill.style.transform = 'scaleX(' + Math.min(1, slideElapsed / getSlideMs()).toFixed(3) + ')';
         });
       }
 
@@ -1692,7 +1701,7 @@
         slideTimer = setInterval(function () {
           if (paused) return;
           slideElapsed += 180;
-          if (slideElapsed >= SLIDE_MS) {
+          if (slideElapsed >= getSlideMs()) {
             if (curSlide < totalSlides - 1) goSlide(curSlide + 1);
             else setPaused(true);
           } else {
