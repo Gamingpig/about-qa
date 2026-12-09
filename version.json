@@ -1,8 +1,8 @@
 {
-  "version": "24.245.125",
-  "buildTime": "2026-12-08T21:20:00.000Z",
+  "version": "24.245.126",
+  "buildTime": "2026-12-09T07:17:00.000Z",
   "shortNotes": [
-    "Turbo-Install-Modus statt „Später erinnern“: Updates können optional 4× schneller installiert werden (aktives 60fps-Rendering)",
-    "QA Preview: wrapped.html + 8 Wrapped-26 Sharecards bleiben in QA aktiv"
+    "QA Update-Banner Root-Cause-Fix: ONBOARDING_VERSION & QA-Status-Badges auf v24.245.126 synchronisiert",
+    "Vollständige 8-Slide Spotify Wrapped 2026 Experience (wrapped.html) & 8 Wrapped-26 Sharecards aktiv"
   ]
 }
