@@ -1051,28 +1051,29 @@
           return;
         }
 
-        // SLIDE 7 (KARTE 8): 43 Playlists insgesamt & Gamingpigs Top Playlists
+        // SLIDE 7 (KARTE 8): 43 Playlists insgesamt & Gamingpigs echte Top 5 Playlists 2026
         if (curSlide === 7) {
           if (sonarEl) sonarEl.classList.add('visible');
           burstEl.classList.add('visible');
           brandEl.style.color = '#facc15';
           var pls = [
-            { name: 'Your Top Songs 2026', sub: '307.149 Min · 4.392 Songs', url: (WRAPPED.sp_2026 && WRAPPED.sp_2026.playlistUrl) || '#', cover: (WRAPPED.sp_2026 && WRAPPED.sp_2026.cover) || pack.cover },
-            { name: 'Spotify All-Time Top Songs', sub: '121 Tracks · Hold On Me #1', url: (WRAPPED.sp_alltime && WRAPPED.sp_alltime.playlistUrl) || '#', cover: (WRAPPED.sp_alltime && WRAPPED.sp_alltime.cover) || pack.cover },
-            { name: 'Your Top Songs 2025', sub: '100 Tracks · Oscar Stembridge & Sky High', url: (WRAPPED.sp_2025 && WRAPPED.sp_2025.playlistUrl) || '#', cover: (WRAPPED.sp_2025 && WRAPPED.sp_2025.cover) || pack.cover },
-            { name: 'Your Top Songs 2024', sub: '100 Tracks · Finlay Hartinger', url: (WRAPPED.sp_2024 && WRAPPED.sp_2024.playlistUrl) || '#', cover: (WRAPPED.sp_2024 && WRAPPED.sp_2024.cover) || pack.cover }
+            { rank: 1, name: 'Schlafmusik', sub: isEn() ? '#1 Most-Played 2026 Playlist' : '#1 Meistgehörte 2026 Playlist', cover: (tracks[4] && tracks[4].cover) || pack.cover },
+            { rank: 2, name: 'Top Favoriten', sub: isEn() ? '#2 Custom Favorites Mix' : '#2 Persönliche Favoriten', cover: (tracks[2] && tracks[2].cover) || pack.cover },
+            { rank: 3, name: 'Luca Casella', sub: isEn() ? '5,290 total plays · Peak Jul 20 (1,573 tracks)' : '5.290 Plays · Peak-Woche 20. Juli (1.573 Tracks)', cover: (tracks[0] && tracks[0].cover) || pack.cover },
+            { rank: 4, name: 'This Is Oscar Stembridge', sub: isEn() ? 'Official Spotify Artist Mix' : 'Offizieller Spotify Artist-Mix', cover: (artists[3] && artists[3].cover) || pack.cover },
+            { rank: 5, name: 'This Is Sunni Holden', sub: isEn() ? 'Official Spotify Artist Mix' : 'Offizieller Spotify Artist-Mix', cover: (tracks[3] && tracks[3].cover) || pack.cover }
           ];
           bodyEl.innerHTML = '' +
-            '<p class="fade-up" style="font-family:var(--font-mono);font-size:10.5px;color:#fde047;letter-spacing:0.12em;">' + (isEn() ? "GAMINGPIG'S PLAYLISTS" : 'GAMINGPIGS PLAYLISTS') + '</p>' +
-            '<div class="fade-up d1" style="font-size:48px;font-weight:900;color:#facc15;line-height:1.05;margin-top:4px;">' + (hl.totalPlaylists || '43') + ' Playlists</div>' +
-            '<p class="fade-up d1" style="font-size:12px;color:#fef08a;margin-bottom:14px;">' + (isEn() ? 'total playlists Gamingpig listened to in 2026' : 'Playlists hat Gamingpig 2026 insgesamt gehört') + '</p>' +
-            '<div style="width:100%;display:grid;gap:8px;">' +
+            '<p class="fade-up" style="font-family:var(--font-mono);font-size:10.5px;color:#fde047;letter-spacing:0.12em;">' + (isEn() ? "GAMINGPIG'S TOP PLAYLISTS 2026" : 'GAMINGPIGS TOP PLAYLISTS 2026') + '</p>' +
+            '<div class="fade-up d1" style="font-size:44px;font-weight:900;color:#facc15;line-height:1.05;margin-top:4px;">' + (hl.totalPlaylists || '43') + ' Playlists</div>' +
+            '<p class="fade-up d1" style="font-size:12px;color:#fef08a;margin-bottom:12px;">' + (isEn() ? 'total playlists Gamingpig listened to in 2026' : 'Playlists hat Gamingpig 2026 insgesamt gehört') + '</p>' +
+            '<div style="width:100%;display:grid;gap:7px;">' +
               pls.map(function (pl, i) {
-                return '<a href="' + pl.url + '" target="_blank" rel="noopener noreferrer" class="track-pill interactive fade-up" style="animation-delay:' + (i * 75) + 'ms;">' +
-                  '<img src="' + pl.cover + '" style="width:40px;height:40px;border-radius:8px;object-fit:cover;">' +
-                  '<div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + pl.name + '</div><div style="font-size:10.5px;color:#cbd5e1;">' + pl.sub + '</div></div>' +
-                  '<span style="color:#1db954;font-size:11px;font-weight:800;">↗</span>' +
-                '</a>';
+                return '<div class="track-pill fade-up" style="animation-delay:' + (i * 75) + 'ms;padding:7px 10px;">' +
+                  '<span style="font-family:var(--font-mono);font-weight:900;font-size:13px;width:18px;color:' + (i === 0 ? '#facc15' : '#94a3b8') + ';">' + pl.rank + '</span>' +
+                  '<img src="' + pl.cover + '" style="width:38px;height:38px;border-radius:7px;object-fit:cover;">' +
+                  '<div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + pl.name + '</div><div style="font-size:10px;color:#cbd5e1;">' + pl.sub + '</div></div>' +
+                '</div>';
               }).join('') +
             '</div>';
           return;
@@ -1108,7 +1109,8 @@
             { name: 'Der Junge mit dem A', by: 'VDSIS', cover: (artists[0] && artists[0].cover) || pack.cover, style: 'left:198px;top:90px;width:82px;height:82px;z-index:3;transform:rotate(6deg);' }
           ];
           bodyEl.innerHTML = '' +
-            '<h2 class="fade-up" style="font-size:21px;font-weight:900;color:#e2e8f0;margin-bottom:12px;">' + (isEn() ? "Gamingpig's Top Albums" : 'Gamingpigs Top Alben') + '</h2>' +
+            '<h2 class="fade-up" style="font-size:21px;font-weight:900;color:#e2e8f0;margin-bottom:2px;">' + (isEn() ? "Gamingpig's Top Albums" : 'Gamingpigs Top Alben') + '</h2>' +
+            '<p class="fade-up" style="font-size:11px;color:#a5b4fc;margin-bottom:10px;">' + (isEn() ? '32 albums played in 2026' : '32 Alben gehört in 2026') + '</p>' +
             '<div class="album-collage">' +
               albs.map(function (al, idx) {
                 return '<div class="alb-tile interactive" data-alb="' + idx + '" style="' + al.style + 'animation-delay:' + (idx * 70) + 'ms;"><img src="' + al.cover + '" alt=""></div>';
@@ -1174,7 +1176,7 @@
                     '<div style="font-size:10px;color:#e0e7ff;margin-bottom:8px;font-weight:700;">' + (isEn() ? ('Outperformed ' + d.outperformed + ' of ' + d.listeners + ' monthly listeners') : (d.outperformed + ' von ' + d.listeners + ' monatl. Hörern outperformt')) + '</div>' +
                     '<div class="c-meta" style="font-size:10px;padding-top:8px;">' +
                       '<div><div style="font-size:7.5px;opacity:0.8;">TOP FAN %</div><div style="font-size:15px;font-weight:900;">' + d.fan + '</div></div>' +
-                      '<div><div style="font-size:7.5px;opacity:0.8;">GLOBAL FAN #</div><div style="font-size:15px;font-weight:900;">' + d.global + '</div></div>' +
+                      '<div><div style="font-size:7.5px;opacity:0.8;">GLOBAL FAN #</div><div style="font-size:15px;font-weight:900;' + ((d.global === '1' || d.global === '4') ? 'color:#fde047;' : '') + '">' + d.global + '</div></div>' +
                     '</div>' +
                   '</div>' +
                   '<div class="flip-face flip-back">' +
