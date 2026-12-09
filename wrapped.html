@@ -416,7 +416,7 @@
       var paused = false;
       var slideTimer = null;
       var slideElapsed = 0;
-      var SLIDE_MS = 8000;
+      var SLIDE_MS = 9200;
       var activeTimeouts = [];
 
       var shellEl = document.getElementById('story-shell');
@@ -606,9 +606,27 @@
         var cvs = document.getElementById('vid-canvas');
         var ctx = cvs ? cvs.getContext('2d') : null;
         var imgs = covers.map(function (u) { return getCachedImg(u); });
+        imgs[22] = getCachedImg(top1.cover); // Center tile = #1 Top Song!
         var t0 = performance.now();
-        var cl1 = [0, 1, 5, 6];
-        var cl2 = [26, 27, 28, 31, 32, 33, 36];
+        var pts = [
+          { x: 0.3, y: 0.3 },
+          { x: 2.3, y: 1.4 },
+          { x: 3.6, y: 3.8 },
+          { x: 1.9, y: 6.2 },
+          { x: 2.0, y: 4.0 }
+        ];
+
+        function samplePath(u) {
+          var segs = pts.length - 1;
+          var s = Math.max(0, Math.min(segs - 0.0001, u * segs));
+          var idx = Math.floor(s);
+          var f = s - idx;
+          var e = f * f * (3 - 2 * f);
+          return {
+            x: pts[idx].x + (pts[idx + 1].x - pts[idx].x) * e,
+            y: pts[idx].y + (pts[idx + 1].y - pts[idx].y) * e
+          };
+        }
 
         function drawFrame(now) {
           if (!cvs || !ctx || !document.body.contains(cvs)) return;
@@ -619,10 +637,9 @@
           ctx.clearRect(0, 0, w, h);
 
           var elapsed = now - t0;
-          // Camera zoom through the 5x9 grid (940ms -> 1780ms) cleanly to 0 opacity
-          var zp = Math.max(0, Math.min(1, (elapsed - 940) / 840));
+          var zp = Math.max(0, Math.min(1, (elapsed - 2350) / 720));
           var easeZ = 1 - Math.pow(1 - zp, 3);
-          var gridScale = 1 + easeZ * 2.2;
+          var gridScale = 1 + easeZ * 2.1;
           var gridFade = Math.max(0, 1 - easeZ * 1.15);
 
           if (gridFade > 0.005) {
@@ -641,27 +658,32 @@
             var cols = 5, rows = 9;
             var cellW = (w - padX * 2) / cols;
             var cellH = (h - padTop - padBot) / rows;
-            var tileSz = Math.min(cellW * 0.60, cellH * 0.64);
+            var tileSz = Math.min(cellW * 0.58, cellH * 0.62);
 
+            var spotActive = elapsed >= 320;
+            var u = Math.max(0, Math.min(1, (elapsed - 320) / 2030));
+            var spot = samplePath(u);
+            var spotStrength = spotActive ? Math.min(1, (elapsed - 320) / 220) : 0;
+
+            var drawList = [];
             for (var i = 0; i < 45; i++) {
               var r = Math.floor(i / cols), c = i % cols;
-              var cx = padX + c * cellW + cellW / 2;
-              var cy = padTop + r * cellH + cellH / 2;
-              var alpha = 0.14;
-              var s = 1;
-              if (cl1.indexOf(i) !== -1 && elapsed > 60) {
-                var p1 = Math.min(1, (elapsed - 60) / 380);
-                alpha = 0.14 + 0.84 * (1 - Math.pow(1 - p1, 2));
-                s = 1 + 0.10 * p1;
-              }
-              if (cl2.indexOf(i) !== -1 && elapsed > 460) {
-                var p2 = Math.min(1, (elapsed - 460) / 380);
-                alpha = 0.14 + 0.84 * (1 - Math.pow(1 - p2, 2));
-                s = 1 + 0.10 * p2;
-              }
+              var dist = Math.hypot(c - spot.x, r - spot.y);
+              var rawGlow = Math.max(0, 1 - dist / 1.55) * spotStrength;
+              var glow = rawGlow * rawGlow * (3 - 2 * rawGlow);
+              drawList.push({ i: i, r: r, c: c, glow: glow });
+            }
+            drawList.sort(function (a, b) { return a.glow - b.glow; });
+
+            for (var k = 0; k < drawList.length; k++) {
+              var item = drawList[k];
+              var cx = padX + item.c * cellW + cellW / 2;
+              var cy = padTop + item.r * cellH + cellH / 2;
+              var alpha = 0.12 + 0.88 * item.glow;
+              var s = 0.96 + 0.54 * item.glow;
               ctx.globalAlpha = Math.max(0, alpha * gridFade);
               var drawSz = tileSz * s;
-              var im = imgs[i];
+              var im = imgs[item.i];
               if (im && im.complete && im.naturalWidth > 0) {
                 ctx.drawImage(im, cx - drawSz / 2, cy - drawSz / 2, drawSz, drawSz);
               } else {
@@ -672,7 +694,7 @@
             ctx.restore();
           }
 
-          if (elapsed < 1850) window._vidRafId = requestAnimationFrame(drawFrame);
+          if (elapsed < 3100) window._vidRafId = requestAnimationFrame(drawFrame);
           else ctx.clearRect(0, 0, w, h);
         }
         window._vidRafId = requestAnimationFrame(drawFrame);
@@ -680,16 +702,16 @@
         setTimeoutSafe(function () {
           var c = document.getElementById('hero-cov-btn');
           if (c) c.classList.add('zoomed');
-        }, 1020);
+        }, 2350);
         setTimeoutSafe(function () {
           swirlEl.classList.add('visible');
           ['t-lbl', 't-title', 't-art'].forEach(function (id) { var e = document.getElementById(id); if (e) e.classList.add('show'); });
-        }, 1520);
+        }, 2820);
         setTimeoutSafe(function () {
           var pl = document.getElementById('t-plays-lbl'), pc = document.getElementById('wrap-plays-counter');
           if (pl) pl.classList.add('show');
           if (pc) { pc.classList.add('show'); triggerOdometer(pc); }
-        }, 2120);
+        }, 3350);
 
         document.getElementById('hero-cov-btn').onclick = function (e) {
           e.stopPropagation();
