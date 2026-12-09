@@ -1737,11 +1737,33 @@
         document.getElementById('btn-start-wrapped').onclick = function () {
           started = true;
           startScreenEl.classList.add('hidden');
+          trackWrappedMetric('starts', 'session', 'gp_wrapped_start_hit');
           goSlide(0);
           updateAudioDock();
           startLoop();
         };
       }
+
+      function trackWrappedMetric(key, scope, storageKey) {
+        try {
+          var host = (window.location.hostname || '').toLowerCase();
+          var path = (window.location.pathname || '').toLowerCase();
+          if (window.location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || path.indexOf('about-qa') !== -1) {
+            return;
+          }
+          var store = scope === 'local' ? window.localStorage : window.sessionStorage;
+          if (store && store.getItem(storageKey)) return;
+          if (store) store.setItem(storageKey, String(Date.now()));
+          fetch('https://abacus.jasoncameron.dev/hit/gamingpig-wrapped-v1/' + encodeURIComponent(key), {
+            method: 'GET',
+            mode: 'cors',
+            cache: 'no-store'
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      trackWrappedMetric('opens', 'session', 'gp_wrapped_open_hit');
+      trackWrappedMetric('unique', 'local', 'gp_wrapped_unique_hit');
 
       preloadAllCovers();
       syncLangUi();
@@ -1750,6 +1772,7 @@
       if (!isNaN(deepSlide) && deepSlide >= 1 && deepSlide <= totalSlides) {
         started = true;
         startScreenEl.classList.add('hidden');
+        trackWrappedMetric('starts', 'session', 'gp_wrapped_start_hit');
         goSlide(deepSlide - 1);
         startLoop();
       } else {

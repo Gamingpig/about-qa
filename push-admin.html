@@ -112,7 +112,7 @@
 
             <!-- Tabs -->
             <div class="flex items-center justify-between border-b border-white/10 pb-4 flex-wrap gap-3">
-                <div class="inline-flex rounded-2xl bg-slate-900/90 border border-slate-800 p-1.5 gap-2">
+                <div class="inline-flex flex-wrap rounded-2xl bg-slate-900/90 border border-slate-800 p-1.5 gap-2">
                     <button id="tab-btn-roadmap" onclick="switchDashboardTab('roadmap')" class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-purple-600 text-white shadow-lg transition-all">
                         🗺️ Roadmap Studio
                     </button>
@@ -124,6 +124,10 @@
                     </button>
                     <button id="tab-btn-glass" onclick="switchDashboardTab('glass')" class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all">
                         💎 Liquid Glass
+                    </button>
+                    <button id="tab-btn-wrapped" onclick="switchDashboardTab('wrapped')" class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
+                        <span>🎧 Wrapped Stats</span>
+                        <span id="wrapped-tab-badge" class="px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">–</span>
                     </button>
                 </div>
 
@@ -257,6 +261,46 @@
 
             <section id="view-glass" class="hidden space-y-6"></section>
 
+            <!-- TAB 5: WRAPPED STATS -->
+            <section id="view-wrapped" class="hidden space-y-6">
+                <div class="glow-card p-5 sm:p-6 rounded-3xl border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase tracking-widest mb-1.5">
+                            <span>🎧 LIVE TELEMETRIE</span>
+                        </div>
+                        <h2 class="text-lg font-black text-white">Spotify Wrapped 2026 Aufrufe</h2>
+                        <p class="text-xs text-slate-400">Live-Besucherzahlen von <code class="text-emerald-300">wrapped.html</code> (ohne QA &amp; Localhost).</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="wrapped-last-sync" class="text-[11px] font-mono text-slate-400">–</span>
+                        <button onclick="loadWrappedStats(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg active:scale-95 transition-all flex items-center gap-1.5">
+                            <span>🔄</span> <span>Aktualisieren</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="glow-card p-5 rounded-3xl border-emerald-500/25">
+                        <div class="text-[11px] font-black uppercase tracking-wider text-emerald-400 mb-1">👀 Gesamt-Aufrufe</div>
+                        <div id="wrapped-stat-opens" class="text-3xl sm:text-4xl font-black font-mono text-white">–</div>
+                        <p class="text-[11px] text-slate-400 mt-1.5">Geöffnete Wrapped-Sessions insgesamt</p>
+                    </div>
+                    <div class="glow-card p-5 rounded-3xl border-cyan-500/25">
+                        <div class="text-[11px] font-black uppercase tracking-wider text-cyan-400 mb-1">👤 Eindeutige Besucher</div>
+                        <div id="wrapped-stat-unique" class="text-3xl sm:text-4xl font-black font-mono text-white">–</div>
+                        <p class="text-[11px] text-slate-400 mt-1.5">Verschiedene Browser / Geräte</p>
+                    </div>
+                    <div class="glow-card p-5 rounded-3xl border-purple-500/25">
+                        <div class="text-[11px] font-black uppercase tracking-wider text-purple-400 mb-1">▶️ Story gestartet</div>
+                        <div class="flex items-baseline gap-2.5">
+                            <span id="wrapped-stat-starts" class="text-3xl sm:text-4xl font-black font-mono text-white">–</span>
+                            <span id="wrapped-stat-rate" class="px-2 py-0.5 rounded-lg text-xs font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">–%</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1.5">Klicks auf „Starten“ (Start-Quote)</p>
+                    </div>
+                </div>
+            </section>
+
         </div>
     </main>
 
@@ -276,13 +320,20 @@
             document.getElementById('view-wishes').classList.toggle('hidden', tab !== 'wishes');
             document.getElementById('view-push').classList.toggle('hidden', tab !== 'push');
             document.getElementById('view-glass').classList.toggle('hidden', tab !== 'glass');
+            const wrappedView = document.getElementById('view-wrapped');
+            if (wrappedView) wrappedView.classList.toggle('hidden', tab !== 'wrapped');
 
             document.getElementById('tab-btn-roadmap').className = tab === 'roadmap' ? "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-purple-600 text-white shadow-lg" : "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider text-slate-400 hover:text-white";
             document.getElementById('tab-btn-wishes').className = tab === 'wishes' ? "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-rose-600 text-white shadow-lg" : "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider text-slate-400 hover:text-white";
             document.getElementById('tab-btn-push').className = tab === 'push' ? "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-indigo-600 text-white shadow-lg" : "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider text-slate-400 hover:text-white";
             document.getElementById('tab-btn-glass').className = tab === 'glass' ? "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-cyan-600 text-white shadow-lg" : "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider text-slate-400 hover:text-white";
+            const wrappedBtn = document.getElementById('tab-btn-wrapped');
+            if (wrappedBtn) wrappedBtn.className = tab === 'wrapped'
+                ? "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-emerald-600 text-white shadow-lg flex items-center gap-1.5"
+                : "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider text-slate-400 hover:text-white flex items-center gap-1.5";
 
             if (tab === 'wishes') loadCommunityWishes();
+            if (tab === 'wrapped') loadWrappedStats();
         }
 
         // ========================================== //
@@ -634,6 +685,52 @@
             updateGitHubBridgeUI();
             loadRoadmapMeta();
             loadSubscribersCount();
+            loadWrappedStats();
+        }
+
+        async function fetchAbacusMetric(key) {
+            try {
+                const res = await fetch(`https://abacus.jasoncameron.dev/get/gamingpig-wrapped-v1/${encodeURIComponent(key)}`, { cache: 'no-store' });
+                if (res.status === 404) return 0;
+                if (!res.ok) return null;
+                const data = await res.json();
+                return typeof data.value === 'number' ? data.value : 0;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function loadWrappedStats(manual) {
+            const opensEl = document.getElementById('wrapped-stat-opens');
+            const uniqueEl = document.getElementById('wrapped-stat-unique');
+            const startsEl = document.getElementById('wrapped-stat-starts');
+            const rateEl = document.getElementById('wrapped-stat-rate');
+            const badgeEl = document.getElementById('wrapped-tab-badge');
+            const syncEl = document.getElementById('wrapped-last-sync');
+
+            const [opens, unique, starts] = await Promise.all([
+                fetchAbacusMetric('opens'),
+                fetchAbacusMetric('unique'),
+                fetchAbacusMetric('starts')
+            ]);
+
+            if (opensEl) opensEl.textContent = opens !== null ? opens.toLocaleString('de-DE') : 'Fehler';
+            if (uniqueEl) uniqueEl.textContent = unique !== null ? unique.toLocaleString('de-DE') : 'Fehler';
+            if (startsEl) startsEl.textContent = starts !== null ? starts.toLocaleString('de-DE') : 'Fehler';
+            if (badgeEl) badgeEl.textContent = unique !== null ? unique.toLocaleString('de-DE') : (opens !== null ? opens.toLocaleString('de-DE') : '–');
+
+            if (rateEl) {
+                if (opens && opens > 0 && starts !== null) {
+                    const pct = Math.min(100, Math.round((starts / opens) * 100));
+                    rateEl.textContent = `${pct}%`;
+                } else {
+                    rateEl.textContent = '0%';
+                }
+            }
+            if (syncEl) {
+                syncEl.textContent = 'Stand: ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }
+            if (manual) showToast('Wrapped-Statistiken aktualisiert!', '🎧');
         }
 
         // ========================================== //
