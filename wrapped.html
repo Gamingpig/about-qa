@@ -564,44 +564,6 @@
       var npEqEl = document.getElementById('np-eq');
       var audioOn = true;
       var lastAudioTrackId = '';
-      var introCtx = null, introGain = null;
-
-      function stopIntroAmbient() {
-        if (introGain && introCtx) {
-          try {
-            introGain.gain.exponentialRampToValueAtTime(0.0001, introCtx.currentTime + 0.35);
-            var oldCtx = introCtx;
-            setTimeout(function () { try { oldCtx.close(); } catch (e) {} }, 400);
-          } catch (e) {}
-        }
-        introCtx = null; introGain = null;
-      }
-
-      function startIntroAmbient() {
-        if (started || !audioOn || introCtx) return;
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        try {
-          introCtx = new AC();
-          introGain = introCtx.createGain();
-          introGain.gain.setValueAtTime(0.001, introCtx.currentTime);
-          introGain.gain.exponentialRampToValueAtTime(0.08, introCtx.currentTime + 1.2);
-          var filter = introCtx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.value = 680;
-          filter.connect(introGain);
-          introGain.connect(introCtx.destination);
-          // Warm dreamy Wrapped synth chord (Fmaj9: F3, A3, C4, E4, G4)
-          [174.61, 220.0, 261.63, 329.63, 392.0].forEach(function (freq, idx) {
-            var osc = introCtx.createOscillator();
-            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-            osc.frequency.value = freq;
-            osc.detune.value = (idx - 2) * 5;
-            osc.connect(filter);
-            osc.start();
-          });
-        } catch (e) { introCtx = null; }
-      }
 
       var TRACK_META = {
         'safer': { url: 'https://p.scdn.co/mp3-preview/ccf08a368e70c2d077a91e028adbd0e6c69f8483', label: 'Safer With You · Luca Casella' },
@@ -613,8 +575,23 @@
         'holdonme': { url: 'https://p.scdn.co/mp3-preview/c55c361d14c8ea052307ca4231ce6f6917a681bb', label: 'Hold On Me · Oscar Stembridge' },
         'littlebird': { url: 'https://p.scdn.co/mp3-preview/ec9a7b2258120d0928b7ba79563bbf834ab2673b', label: 'Little Bird · Oscar Stembridge' },
         'kian': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview112/v4/6b/5c/4b/6b5c4bd1-f05e-310e-d0fb-6cd18c5b5f8f/mzaf_7159519070293297119.plus.aac.p.m4a', label: 'Kian · VDSIS, Milan, Artur, Tyler, Max460' },
-        'hei': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d2/35/1f/d2351fe5-f9ef-3260-9176-b0f13548493f/mzaf_11475698821865998354.plus.aac.p.m4a', label: 'Hei · Marcus & Martinus' }
+        'hei': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d2/35/1f/d2351fe5-f9ef-3260-9176-b0f13548493f/mzaf_11475698821865998354.plus.aac.p.m4a', label: 'Hei · Marcus & Martinus' },
+        'shiatsu': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/90/b4/66/90b4664b-e862-c43d-10a3-a0b4e6a3cb69/mzaf_14579476569471475704.plus.aac.p.m4a', label: 'Shiatsu · Catiso' },
+        'wirsein': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8b/4a/dc/8b4adc65-4cf5-9aed-0f94-eacf8deb458f/mzaf_11602174027178532333.plus.aac.p.m4a', label: 'Wir sein · Finlay Hartinger' }
       };
+
+      function resolveKeyForArtist(name, yr) {
+        var n = String(name || '').toLowerCase();
+        if (n.indexOf('vdsis') !== -1) return 'kian';
+        if (n.indexOf('luca') !== -1) return 'safer';
+        if (n.indexOf('oscar') !== -1) return 'holdonme';
+        if (n.indexOf('marcus') !== -1) return 'unforgettable';
+        if (n.indexOf('gus') !== -1) return 'overrated';
+        if (n.indexOf('finlay') !== -1) return 'wirsein';
+        if (n.indexOf('catiso') !== -1) return 'shiatsu';
+        if (n.indexOf('elektronomia') !== -1) return 'skyhigh';
+        return yr === 'sp_2023' ? 'shiatsu' : (yr === 'sp_2024' ? 'wirsein' : (yr === 'sp_2025' ? 'holdonme' : 'skyhigh'));
+      }
 
       var SLIDE_TRACK_KEYS = [
         'safer',         // 0: Hörzeit
@@ -1001,7 +978,12 @@
         if (sonarEl) sonarEl.className = 'sonar-layer';
         burstEl.className = 'starburst-layer';
         brandEl.style.color = '#f26b7a';
-        var archAudioKey = curYear === 'sp_2025' ? 'holdonme' : (curYear === 'sp_2024' ? 'skyhigh' : 'safer');
+        var archSlideKeys = {
+          sp_2025: ['skyhigh', 'skyhigh', 'skyhigh', 'holdonme', 'holdonme'],
+          sp_2024: ['wirsein', 'skyhigh', 'wirsein', 'wirsein', 'skyhigh'],
+          sp_2023: ['shiatsu', 'shiatsu', 'shiatsu', 'shiatsu', 'shiatsu']
+        };
+        var archAudioKey = (archSlideKeys[curYear] && archSlideKeys[curYear][curSlide]) || 'skyhigh';
         updateAudioDock(isFull2026 ? null : archAudioKey);
 
         // ARCHIVE YEARS (2025, 2024, 2023)
@@ -1048,6 +1030,7 @@
             var aIdx = 0;
             function renderArchArtist() {
               var ar = artists[aIdx] || { name: '—', cover: pack.cover, count: 1, topTrack: '—' };
+              updateAudioDock(resolveKeyForArtist(ar.name, curYear));
               bodyEl.innerHTML = '' +
                 '<p style="font-size:12px;font-weight:800;color:#a5b4fc;margin-bottom:8px;">' + (isEn() ? "Gamingpig's Top Artists" : 'Gamingpigs Top Artists') + ' (' + yrShort + ') · #' + (aIdx + 1) + '</p>' +
                 '<div class="flip-scene interactive">' +
@@ -1616,10 +1599,17 @@
           };
         });
 
-        startScreenEl.onpointerdown = function () { startIntroAmbient(); };
+        startScreenEl.onpointerdown = function () {
+          if (!started && audioOn && bgmEl && bgmEl.paused) {
+            var introKey = curYear === 'sp_2023' ? 'shiatsu' : (curYear === 'sp_2024' ? 'wirsein' : 'skyhigh');
+            var m = TRACK_META[introKey] || TRACK_META.skyhigh;
+            bgmEl.loop = true; bgmEl.volume = 0.28;
+            if (lastAudioTrackId !== introKey) { lastAudioTrackId = introKey; bgmEl.src = m.url; }
+            var pr = bgmEl.play(); if (pr && pr.catch) pr.catch(function () {});
+          }
+        };
         document.getElementById('btn-start-wrapped').onclick = function () {
           started = true;
-          stopIntroAmbient();
           startScreenEl.classList.add('hidden');
           goSlide(0);
           updateAudioDock();
