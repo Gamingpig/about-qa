@@ -56,23 +56,27 @@
       background-size: 4px 4px;
     }
 
-    /* Smooth Organic Thermal Rainbow Swirl */
+    /* Smooth Concentric Wavy Thermal Rainbow Ribbon (Spotify Video Style) */
     .thermal-swirl {
-      position: absolute; top: -125px; right: -110px;
-      width: 450px; height: 350px; border-radius: 44% 56% 62% 38% / 48% 42% 58% 52%;
+      position: absolute; top: -155px; right: -135px;
+      width: 480px; height: 390px; border-radius: 42% 58% 60% 40% / 46% 42% 58% 54%;
       pointer-events: none; z-index: 2; opacity: 0;
       background:
-        radial-gradient(ellipse at 44% 48%,
-          rgba(168,85,247,0.94) 0%,
-          rgba(56,189,248,0.92) 18%,
-          rgba(132,204,22,0.90) 34%,
-          rgba(251,146,60,0.88) 49%,
-          rgba(244,63,94,0.88) 63%,
-          rgba(34,211,238,0.62) 76%,
-          transparent 86%);
-      filter: blur(4px) saturate(1.25);
-      transform: translate3d(85px, -75px, 0) scale(0.72) rotate(-26deg);
-      transition: transform 1.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s ease;
+        repeating-radial-gradient(ellipse at 44% 52%,
+          rgba(168,85,247,0.95) 0px, rgba(168,85,247,0.95) 14px,
+          rgba(56,189,248,0.95) 26px,
+          rgba(132,204,22,0.95) 42px,
+          rgba(251,146,60,0.92) 56px,
+          rgba(244,63,94,0.92) 70px,
+          rgba(21,20,24,0.2) 84px,
+          rgba(56,189,248,0.88) 98px,
+          rgba(132,204,22,0.85) 114px,
+          rgba(244,63,94,0.82) 128px);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 32%, transparent 74%);
+      mask-image: radial-gradient(ellipse at 50% 50%, #000 32%, transparent 74%);
+      filter: blur(5px) saturate(1.3);
+      transform: translate3d(95px, -85px, 0) scale(0.7) rotate(-28deg);
+      transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.95s ease;
       will-change: transform, opacity;
     }
     .thermal-swirl.top-center {
@@ -428,6 +432,7 @@
       function clearTimers() {
         activeTimeouts.forEach(clearTimeout);
         activeTimeouts = [];
+        if (window._vidRafId) { cancelAnimationFrame(window._vidRafId); window._vidRafId = 0; }
       }
       function setTimeoutSafe(fn, ms) {
         var id = setTimeout(fn, ms);
@@ -553,12 +558,11 @@
 
       function runSmoothTopSongChoreo(pack, top1, yrShort, showOdometer) {
         var covers = getAllCovers(pack);
-        var tilesHtml = covers.map(function (u, i) { return '<div class="m-tile" data-mt="' + i + '"><img src="' + u + '" alt=""></div>'; }).join('');
         var playsNum = parseInt(String(top1.streams || '2997').replace(/\D/g, ''), 10) || 2997;
         var playsFmt = playsNum.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         var headingLbl = isEn() ? ("Gamingpig's Top Song" + (yrShort !== '2026' ? ' · ' + yrShort : '')) : ('Gamingpigs Top Song' + (yrShort !== '2026' ? ' · ' + yrShort : ''));
         bodyEl.innerHTML = '' +
-          '<div class="mosaic-grid" id="vid-mosaic">' + tilesHtml + '</div>' +
+          '<canvas id="vid-canvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;"></canvas>' +
           '<div id="vid-hero" style="position:relative;z-index:18;">' +
             '<div class="top-song-cover interactive" id="hero-cov-btn" style="cursor:pointer;"><img src="' + (top1.cover || '') + '" alt=""></div>' +
             '<p id="t-lbl" class="vid-text-item" style="color:#f26b7a;font-size:14px;font-weight:800;margin-bottom:4px;">' + headingLbl + '</p>' +
@@ -571,16 +575,84 @@
             ) +
           '</div>';
 
-        // Butter-smooth staggered tile ripple -> center zoom -> thermal swirl -> odometer
-        [0, 1, 5, 6].forEach(function (idx, k) {
-          setTimeoutSafe(function () { var e = document.querySelector('[data-mt="' + idx + '"]'); if (e) e.classList.add('lit'); }, 70 + k * 45);
+        var cvs = document.getElementById('vid-canvas');
+        var ctx = cvs ? cvs.getContext('2d') : null;
+        var imgs = covers.map(function (u) {
+          var im = new Image();
+          im.src = u;
+          return im;
         });
-        [26, 27, 28, 31, 32, 33, 36].forEach(function (idx, k) {
-          setTimeoutSafe(function () { var e = document.querySelector('[data-mt="' + idx + '"]'); if (e) e.classList.add('lit'); }, 480 + k * 40);
-        });
+        var t0 = performance.now();
+        var cl1 = [0, 1, 5, 6];
+        var cl2 = [26, 27, 28, 31, 32, 33, 36];
+
+        function drawFrame(now) {
+          if (!cvs || !ctx || !document.body.contains(cvs)) return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var w = cvs.clientWidth || 420, h = cvs.clientHeight || 720;
+          if (cvs.width !== Math.round(w * dpr)) { cvs.width = Math.round(w * dpr); cvs.height = Math.round(h * dpr); }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          var elapsed = now - t0;
+          // Soft coral radial vignette behind grid
+          var vg = ctx.createRadialGradient(w * 0.15, h * 0.25, 20, w * 0.5, h * 0.5, w * 0.9);
+          vg.addColorStop(0, 'rgba(242,107,122,0.22)');
+          vg.addColorStop(1, 'rgba(21,20,24,0)');
+          ctx.fillStyle = vg;
+          ctx.fillRect(0, 0, w, h);
+
+          // Camera zoom out-through-grid from 980ms to 1900ms
+          var zp = Math.max(0, Math.min(1, (elapsed - 980) / 880));
+          var easeZ = zp < 0.5 ? 4 * zp * zp * zp : 1 - Math.pow(-2 * zp + 2, 3) / 2;
+          var gridScale = 1 + easeZ * 1.18;
+          var gridFade = 1 - easeZ * 0.84;
+
+          ctx.save();
+          ctx.translate(w / 2, h / 2);
+          ctx.scale(gridScale, gridScale);
+          ctx.translate(-w / 2, -h / 2);
+
+          var padX = 24, padTop = 30, padBot = 30;
+          var cols = 5, rows = 9;
+          var cellW = (w - padX * 2) / cols;
+          var cellH = (h - padTop - padBot) / rows;
+          var tileSz = Math.min(cellW * 0.62, cellH * 0.66);
+
+          for (var i = 0; i < 45; i++) {
+            var r = Math.floor(i / cols), c = i % cols;
+            var cx = padX + c * cellW + cellW / 2;
+            var cy = padTop + r * cellH + cellH / 2;
+            var alpha = 0.15;
+            var s = 1;
+            if (cl1.indexOf(i) !== -1 && elapsed > 80) {
+              var p1 = Math.min(1, (elapsed - 80) / 360);
+              alpha = 0.15 + 0.82 * p1;
+              s = 1 + 0.09 * p1;
+            }
+            if (cl2.indexOf(i) !== -1 && elapsed > 500) {
+              var p2 = Math.min(1, (elapsed - 500) / 360);
+              alpha = 0.15 + 0.82 * p2;
+              s = 1 + 0.09 * p2;
+            }
+            ctx.globalAlpha = Math.max(0.03, alpha * gridFade);
+            var drawSz = tileSz * s;
+            var im = imgs[i];
+            if (im && im.complete && im.naturalWidth > 0) {
+              ctx.drawImage(im, cx - drawSz / 2, cy - drawSz / 2, drawSz, drawSz);
+            } else {
+              ctx.fillStyle = '#2a2833';
+              ctx.fillRect(cx - drawSz / 2, cy - drawSz / 2, drawSz, drawSz);
+            }
+          }
+          ctx.restore();
+
+          if (elapsed < 2200) window._vidRafId = requestAnimationFrame(drawFrame);
+        }
+        window._vidRafId = requestAnimationFrame(drawFrame);
+
         setTimeoutSafe(function () {
-          var m = document.getElementById('vid-mosaic'), c = document.getElementById('hero-cov-btn');
-          if (m) m.classList.add('fade-out');
+          var c = document.getElementById('hero-cov-btn');
           if (c) c.classList.add('zoomed');
         }, 1020);
         setTimeoutSafe(function () {
@@ -757,32 +829,14 @@
           return;
         }
 
-        // SLIDE 2: Gamingpigs Listening Place (Luxe Shower + Floating Track Chips)
+        // SLIDE 2 (KARTE 3): Smooth Spotify Video Choreografie (Safer With You · 2,997)
         if (curSlide === 2) {
-          swirlEl.classList.add('visible');
-          brandEl.style.color = '#c4e854';
-          bodyEl.innerHTML = '' +
-            '<p class="fade-up" style="font-family:var(--font-mono);font-size:10.5px;color:#bef264;letter-spacing:0.12em;margin-bottom:8px;">' + (isEn() ? "GAMINGPIG'S LISTENING PLACE" : 'GAMINGPIGS LISTENING PLACE') + '</p>' +
-            '<div class="place-portal fade-up d1">' +
-              '<div style="font-size:38px;margin-bottom:6px;">🚿✨</div>' +
-              '<h2 style="font-size:24px;font-weight:900;color:#f472b6;line-height:1.15;margin-bottom:14px;">' + (isEn() ? 'A luxe shower with good acoustics' : (hl.listeningPlace || 'Luxus-Dusche mit guter Akustik')) + '</h2>' +
-              '<div style="display:flex;flex-direction:column;gap:9px;align-items:center;margin-bottom:14px;">' +
-                '<div class="place-chip"><img src="' + ((artists[4] && artists[4].cover) || pack.cover) + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;"><div><div>Overrated</div><div style="font-size:10px;color:#94a3b8;">Gus Jeffers</div></div></div>' +
-                '<div class="place-chip"><img src="' + ((tracks[3] && tracks[3].cover) || pack.cover) + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;"><div><div>Light Me Up</div><div style="font-size:10px;color:#94a3b8;">Luca Casella</div></div></div>' +
-              '</div>' +
-              '<p style="font-size:11.5px;color:#fda4af;line-height:1.45;">' + (isEn() ? 'Because Gamingpig listened to <strong>dramatic hooks</strong> and <strong>scream-along choruses</strong>.' : 'Weil Gamingpig auf <strong>dramatische Hooks</strong> &amp; <strong>Mitsing-Refrains</strong> gesetzt hat.') + '</p>' +
-            '</div>';
-          return;
-        }
-
-        // SLIDE 3: KARTE 3 — Smooth Spotify Video Choreografie (Safer With You · 2,997)
-        if (curSlide === 3) {
           runSmoothTopSongChoreo(pack, top1, '2026', true);
           return;
         }
 
-        // SLIDE 4: Gamingpigs Top 5 Songs
-        if (curSlide === 4) {
+        // SLIDE 3 (KARTE 4): Gamingpigs Top 5 Songs
+        if (curSlide === 3) {
           brandEl.style.color = '#f26b7a';
           var notes = [
             isEn() ? '2,997 plays · #1 overall' : '2.997 Streams · #1 gesamt',
@@ -807,8 +861,93 @@
           return;
         }
 
-        // SLIDE 5: Trading Card Pack -> ALLE 5 TOP ARTISTS EINZELN (#5 -> #4 -> #3 -> #2 -> #1) · PAUSED!
+        // SLIDE 4 (KARTE 5): Gamingpigs Top Genres
+        if (curSlide === 4) {
+          swirlEl.classList.add('top-center', 'visible');
+          brandEl.style.color = '#c4e854';
+          var genres = hl.topGenres || ['Electropop', 'EDM', 'German Pop', 'A Cappella', 'Pop Rock'];
+          bodyEl.innerHTML = '' +
+            '<h2 class="fade-up" style="color:var(--lime);font-size:22px;font-weight:900;margin-bottom:6px;">' + (isEn() ? "Gamingpig's Top Genres" : 'Gamingpigs Top Genres') + '</h2>' +
+            '<p class="fade-up" style="color:rgba(196,232,84,0.78);font-size:11.5px;margin-bottom:14px;">' + (isEn() ? 'Out of 342 genres explored' : 'Aus 342 gehörten Genres') + '</p>' +
+            '<div style="width:100%;max-width:340px;">' +
+              genres.slice(0, 5).map(function (g, i) {
+                return '<div class="genre-row fade-up" style="animation-delay:' + (i * 80) + 'ms;"><span style="font-size:14px;font-weight:700;width:16px;">' + (i + 1) + '</span><span style="font-size:24px;font-weight:900;letter-spacing:-0.02em;">' + g + '</span></div>';
+              }).join('') +
+            '</div>';
+          return;
+        }
+
+        // SLIDE 5 (KARTE 6): Gamingpigs Sound Status
         if (curSlide === 5) {
+          brandEl.style.color = '#c7ccff';
+          bodyEl.innerHTML = '' +
+            '<p class="fade-up" style="color:#c7ccff;font-size:16px;font-weight:700;">' + (isEn() ? "Gamingpig's Sound Status" : 'Gamingpigs Sound Status') + '</p>' +
+            '<h2 class="fade-up d1" style="color:#c7ccff;font-size:32px;font-weight:900;line-height:1.1;margin:4px 0 20px;">Open<br>Relationship</h2>' +
+            '<div class="fade-up d2" style="margin:6px 0 20px;">' +
+              '<svg width="136" height="146" viewBox="0 0 120 130">' +
+                '<defs><linearGradient id="hgrad3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="45%" stop-color="#818cf8"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>' +
+                '<path d="M36,44 V26 A24,24 0 0,1 84,26" fill="none" stroke="#60a5fa" stroke-width="10" stroke-linecap="round"/>' +
+                '<path d="M60,120 C16,90 12,48 36,42 C49,39 57,47 60,54 C63,47 71,39 84,42 C108,48 104,90 60,120 Z" fill="url(#hgrad3)"/>' +
+                '<circle cx="60" cy="72" r="7" fill="#0d0c12"/><polygon points="55,75 65,75 67,96 53,96" fill="#0d0c12"/>' +
+              '</svg>' +
+            '</div>' +
+            '<p class="fade-up d3" style="color:#e0e7ff;font-size:14.5px;line-height:1.5;max-width:300px;">' + (isEn() ? 'Why commit to one sound? <strong>89%</strong> of Gamingpig\'s streams went to repeat listens.' : 'Warum nur ein Sound? <strong>89%</strong> von Gamingpigs Streams gingen an Repeat-Listens.') + '</p>';
+          return;
+        }
+
+        // SLIDE 6 (KARTE 7): Gamingpigs Listening Place (Luxe Shower + Floating Track Chips)
+        if (curSlide === 6) {
+          swirlEl.classList.add('visible');
+          brandEl.style.color = '#c4e854';
+          bodyEl.innerHTML = '' +
+            '<p class="fade-up" style="font-family:var(--font-mono);font-size:10.5px;color:#bef264;letter-spacing:0.12em;margin-bottom:8px;">' + (isEn() ? "GAMINGPIG'S LISTENING PLACE" : 'GAMINGPIGS LISTENING PLACE') + '</p>' +
+            '<div class="place-portal fade-up d1">' +
+              '<div style="font-size:38px;margin-bottom:6px;">🚿✨</div>' +
+              '<h2 style="font-size:24px;font-weight:900;color:#f472b6;line-height:1.15;margin-bottom:14px;">' + (isEn() ? 'A luxe shower with good acoustics' : (hl.listeningPlace || 'Luxus-Dusche mit guter Akustik')) + '</h2>' +
+              '<div style="display:flex;flex-direction:column;gap:9px;align-items:center;margin-bottom:14px;">' +
+                '<div class="place-chip"><img src="' + ((artists[4] && artists[4].cover) || pack.cover) + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;"><div><div>Overrated</div><div style="font-size:10px;color:#94a3b8;">Gus Jeffers</div></div></div>' +
+                '<div class="place-chip"><img src="' + ((tracks[3] && tracks[3].cover) || pack.cover) + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;"><div><div>Light Me Up</div><div style="font-size:10px;color:#94a3b8;">Luca Casella</div></div></div>' +
+              '</div>' +
+              '<p style="font-size:11.5px;color:#fda4af;line-height:1.45;">' + (isEn() ? 'Because Gamingpig listened to <strong>dramatic hooks</strong> and <strong>scream-along choruses</strong>.' : 'Weil Gamingpig auf <strong>dramatische Hooks</strong> &amp; <strong>Mitsing-Refrains</strong> gesetzt hat.') + '</p>' +
+            '</div>';
+          return;
+        }
+
+        // SLIDE 7 (KARTE 8): Gamingpigs Top Albums
+        if (curSlide === 7) {
+          swirlEl.classList.add('visible');
+          brandEl.style.color = '#e2e8f0';
+          var albs = [
+            { name: 'Hei (Fan Spesial)', by: 'Marcus & Martinus · 8.158 Min', cover: (artists[2] && artists[2].cover) || pack.cover, style: 'left:28px;top:6px;width:96px;height:96px;z-index:2;transform:rotate(-4deg);' },
+            { name: 'Wie im Film', by: 'Adriano', cover: (tracks[1] && tracks[1].cover) || pack.cover, style: 'left:134px;top:2px;width:98px;height:98px;z-index:3;transform:rotate(5deg);' },
+            { name: 'ACAPOP! 1', by: 'Acapop! KIDS', cover: (tracks[2] && tracks[2].cover) || pack.cover, style: 'left:62px;top:88px;width:78px;height:78px;z-index:4;transform:rotate(-5deg);' },
+            { name: 'Together', by: 'Marcus & Martinus · 325 Streams', cover: (tracks[3] && tracks[3].cover) || pack.cover, style: 'left:130px;top:106px;width:74px;height:74px;z-index:5;transform:rotate(2deg);' },
+            { name: 'Der Junge mit dem A', by: 'VDSIS', cover: (artists[0] && artists[0].cover) || pack.cover, style: 'left:198px;top:90px;width:82px;height:82px;z-index:3;transform:rotate(6deg);' }
+          ];
+          bodyEl.innerHTML = '' +
+            '<h2 class="fade-up" style="font-size:21px;font-weight:900;color:#e2e8f0;margin-bottom:12px;">' + (isEn() ? "Gamingpig's Top Albums" : 'Gamingpigs Top Alben') + '</h2>' +
+            '<div class="album-collage">' +
+              albs.map(function (al, idx) {
+                return '<div class="alb-tile interactive" data-alb="' + idx + '" style="' + al.style + 'animation-delay:' + (idx * 70) + 'ms;"><img src="' + al.cover + '" alt=""></div>';
+              }).join('') +
+            '</div>' +
+            '<div style="width:100%;max-width:300px;text-align:left;">' +
+              albs.map(function (al, idx) {
+                return '<div class="fade-up" style="display:flex;gap:12px;padding:4px 0;animation-delay:' + (idx * 70) + 'ms;"><span style="color:#94a3b8;font-size:12px;font-weight:700;width:14px;padding-top:2px;">' + (idx + 1) + '</span><div><div style="font-size:14px;font-weight:900;">' + al.name + '</div><div style="font-size:11.5px;color:#cbd5e1;">' + al.by + '</div></div></div>';
+              }).join('') +
+            '</div>';
+          document.querySelectorAll('.alb-tile').forEach(function (el) {
+            el.addEventListener('click', function (e) {
+              e.stopPropagation();
+              var al = albs[Number(el.getAttribute('data-alb'))];
+              if (al) openDetailSheet(al.name, al.by, al.cover, isEn() ? "In Gamingpig's Top 5 Albums 2026" : 'In Gamingpigs Top 5 Alben 2026', pack.playlistUrl);
+            });
+          });
+          return;
+        }
+
+        // SLIDE 8 (KARTE 9): Trading Card Pack -> ALLE 5 TOP ARTISTS EINZELN (#5 -> #4 -> #3 -> #2 -> #1) · PAUSED!
+        if (curSlide === 8) {
           setPaused(true);
           brandEl.style.color = '#a5b4fc';
           var artistDetails = [
@@ -818,7 +957,7 @@
             { rank: '#4', ord: '4TH TOP ARTIST', name: (artists[3] && artists[3].name) || 'Oscar Stembridge', cover: (artists[3] && artists[3].cover) || pack.cover, fan: '0.005%', global: '9', first: 'Jan 1', tracksPlayed: '27', days: '284', power: '940', topSong: 'Hold On Me', topCover: (artists[3] && artists[3].cover) || pack.cover, badge: isEn() ? '🌟 #9 GLOBAL FAN · 284 DAYS' : '🌟 #9 GLOBAL FAN · 284 TAGE' },
             { rank: '#5', ord: '5TH TOP ARTIST', name: (artists[4] && artists[4].name) || 'Gus Jeffers', cover: (artists[4] && artists[4].cover) || pack.cover, fan: '0.005%', global: '1', first: 'Jan 1', tracksPlayed: '24', days: '281', power: '961', topSong: 'Overrated', topCover: (artists[4] && artists[4].cover) || pack.cover, badge: isEn() ? '👑 #1 GLOBAL FAN IN THE WORLD!' : '👑 #1 GLOBAL FAN WELTWEIT!' }
           ];
-          var deckOrder = [4, 3, 2, 1, 0]; // #5 -> #4 -> #3 -> #2 -> #1
+          var deckOrder = [4, 3, 2, 1, 0];
           var deckPos = 0;
           var packOpened = false;
 
@@ -881,7 +1020,7 @@
             document.getElementById('deck-prev').onclick = function (e) { e.stopPropagation(); deckPos = (deckPos - 1 + deckOrder.length) % deckOrder.length; renderPackOrCard(); };
             document.getElementById('deck-next').onclick = function (e) {
               e.stopPropagation();
-              if (isLastCard) goSlide(6);
+              if (isLastCard) goSlide(9);
               else { deckPos += 1; renderPackOrCard(); }
             };
           }
@@ -889,8 +1028,8 @@
           return;
         }
 
-        // SLIDE 6: ZULETZT NACH DEN TOP 5 — GAMINGPIGS #1 TOP ARTIST (VDSIS · 38.821 MIN · GLOBAL FAN #4 · PAUSED!)
-        if (curSlide === 6) {
+        // SLIDE 9 (KARTE 10): ZULETZT NACH DEN TOP 5 — GAMINGPIGS #1 TOP ARTIST (VDSIS · 38.821 MIN · GLOBAL FAN #4 · PAUSED!)
+        if (curSlide === 9) {
           setPaused(true);
           var vdsis = artists[0] || { name: 'VDSIS', cover: pack.cover, topTrack: 'Der Junge mit dem A' };
           swirlEl.classList.add('visible');
@@ -932,73 +1071,6 @@
             '</div>' +
             '<p class="fade-up d2" style="font-size:11px;color:#93c5fd;margin-top:2px;">' + (isEn() ? 'Tap card to flip · tap ▶ to continue' : 'Karte antippen zum Umdrehen · ▶ für Weiter') + '</p>';
           document.getElementById('vdsis-flip-card').onclick = function (e) { e.stopPropagation(); this.classList.toggle('flipped'); };
-          return;
-        }
-
-        // SLIDE 7: Gamingpigs Top Albums
-        if (curSlide === 7) {
-          swirlEl.classList.add('visible');
-          brandEl.style.color = '#e2e8f0';
-          var albs = [
-            { name: 'Hei (Fan Spesial)', by: 'Marcus & Martinus · 8.158 Min', cover: (artists[2] && artists[2].cover) || pack.cover, style: 'left:28px;top:6px;width:96px;height:96px;z-index:2;transform:rotate(-4deg);' },
-            { name: 'Wie im Film', by: 'Adriano', cover: (tracks[1] && tracks[1].cover) || pack.cover, style: 'left:134px;top:2px;width:98px;height:98px;z-index:3;transform:rotate(5deg);' },
-            { name: 'ACAPOP! 1', by: 'Acapop! KIDS', cover: (tracks[2] && tracks[2].cover) || pack.cover, style: 'left:62px;top:88px;width:78px;height:78px;z-index:4;transform:rotate(-5deg);' },
-            { name: 'Together', by: 'Marcus & Martinus · 325 Streams', cover: (tracks[3] && tracks[3].cover) || pack.cover, style: 'left:130px;top:106px;width:74px;height:74px;z-index:5;transform:rotate(2deg);' },
-            { name: 'Der Junge mit dem A', by: 'VDSIS', cover: (artists[0] && artists[0].cover) || pack.cover, style: 'left:198px;top:90px;width:82px;height:82px;z-index:3;transform:rotate(6deg);' }
-          ];
-          bodyEl.innerHTML = '' +
-            '<h2 class="fade-up" style="font-size:21px;font-weight:900;color:#e2e8f0;margin-bottom:12px;">' + (isEn() ? "Gamingpig's Top Albums" : 'Gamingpigs Top Alben') + '</h2>' +
-            '<div class="album-collage">' +
-              albs.map(function (al, idx) {
-                return '<div class="alb-tile interactive" data-alb="' + idx + '" style="' + al.style + 'animation-delay:' + (idx * 70) + 'ms;"><img src="' + al.cover + '" alt=""></div>';
-              }).join('') +
-            '</div>' +
-            '<div style="width:100%;max-width:300px;text-align:left;">' +
-              albs.map(function (al, idx) {
-                return '<div class="fade-up" style="display:flex;gap:12px;padding:4px 0;animation-delay:' + (idx * 70) + 'ms;"><span style="color:#94a3b8;font-size:12px;font-weight:700;width:14px;padding-top:2px;">' + (idx + 1) + '</span><div><div style="font-size:14px;font-weight:900;">' + al.name + '</div><div style="font-size:11.5px;color:#cbd5e1;">' + al.by + '</div></div></div>';
-              }).join('') +
-            '</div>';
-          document.querySelectorAll('.alb-tile').forEach(function (el) {
-            el.addEventListener('click', function (e) {
-              e.stopPropagation();
-              var al = albs[Number(el.getAttribute('data-alb'))];
-              if (al) openDetailSheet(al.name, al.by, al.cover, isEn() ? "In Gamingpig's Top 5 Albums 2026" : 'In Gamingpigs Top 5 Alben 2026', pack.playlistUrl);
-            });
-          });
-          return;
-        }
-
-        // SLIDE 8: Gamingpigs Top Genres
-        if (curSlide === 8) {
-          swirlEl.classList.add('top-center', 'visible');
-          brandEl.style.color = '#c4e854';
-          var genres = hl.topGenres || ['Electropop', 'EDM', 'German Pop', 'A Cappella', 'Pop Rock'];
-          bodyEl.innerHTML = '' +
-            '<h2 class="fade-up" style="color:var(--lime);font-size:22px;font-weight:900;margin-bottom:6px;">' + (isEn() ? "Gamingpig's Top Genres" : 'Gamingpigs Top Genres') + '</h2>' +
-            '<p class="fade-up" style="color:rgba(196,232,84,0.78);font-size:11.5px;margin-bottom:14px;">' + (isEn() ? 'Out of 342 genres explored' : 'Aus 342 gehörten Genres') + '</p>' +
-            '<div style="width:100%;max-width:340px;">' +
-              genres.slice(0, 5).map(function (g, i) {
-                return '<div class="genre-row fade-up" style="animation-delay:' + (i * 80) + 'ms;"><span style="font-size:14px;font-weight:700;width:16px;">' + (i + 1) + '</span><span style="font-size:24px;font-weight:900;letter-spacing:-0.02em;">' + g + '</span></div>';
-              }).join('') +
-            '</div>';
-          return;
-        }
-
-        // SLIDE 9: Gamingpigs Sound Status
-        if (curSlide === 9) {
-          brandEl.style.color = '#c7ccff';
-          bodyEl.innerHTML = '' +
-            '<p class="fade-up" style="color:#c7ccff;font-size:16px;font-weight:700;">' + (isEn() ? "Gamingpig's Sound Status" : 'Gamingpigs Sound Status') + '</p>' +
-            '<h2 class="fade-up d1" style="color:#c7ccff;font-size:32px;font-weight:900;line-height:1.1;margin:4px 0 20px;">Open<br>Relationship</h2>' +
-            '<div class="fade-up d2" style="margin:6px 0 20px;">' +
-              '<svg width="136" height="146" viewBox="0 0 120 130">' +
-                '<defs><linearGradient id="hgrad3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="45%" stop-color="#818cf8"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>' +
-                '<path d="M36,44 V26 A24,24 0 0,1 84,26" fill="none" stroke="#60a5fa" stroke-width="10" stroke-linecap="round"/>' +
-                '<path d="M60,120 C16,90 12,48 36,42 C49,39 57,47 60,54 C63,47 71,39 84,42 C108,48 104,90 60,120 Z" fill="url(#hgrad3)"/>' +
-                '<circle cx="60" cy="72" r="7" fill="#0d0c12"/><polygon points="55,75 65,75 67,96 53,96" fill="#0d0c12"/>' +
-              '</svg>' +
-            '</div>' +
-            '<p class="fade-up d3" style="color:#e0e7ff;font-size:14.5px;line-height:1.5;max-width:300px;">' + (isEn() ? 'Why commit to one sound? <strong>89%</strong> of Gamingpig\'s streams went to repeat listens.' : 'Warum nur ein Sound? <strong>89%</strong> von Gamingpigs Streams gingen an Repeat-Listens.') + '</p>';
           return;
         }
 
