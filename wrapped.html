@@ -58,25 +58,29 @@
 
     /* Swirls & Starburst */
     .thermal-swirl {
-      position: absolute; top: -115px; right: -115px;
-      width: 410px; height: 300px; border-radius: 999px;
+      position: absolute; top: -120px; right: -105px;
+      width: 440px; height: 340px; border-radius: 44% 56% 62% 38% / 48% 42% 58% 52%;
       pointer-events: none; z-index: 2; opacity: 0;
-      background: radial-gradient(circle at 42% 48%,
-        rgba(192,132,252,0.88) 0%,
-        rgba(56,189,248,0.85) 23%,
-        rgba(163,230,53,0.80) 43%,
-        rgba(244,63,94,0.74) 63%,
-        transparent 78%);
-      transform: translate3d(55px, -55px, 0) scale(0.8) rotate(-20deg);
-      transition: transform 0.95s cubic-bezier(0.22,1,0.36,1), opacity 0.8s ease;
+      background:
+        radial-gradient(ellipse at 44% 48%,
+          rgba(168,85,247,0.92) 0%,
+          rgba(56,189,248,0.92) 18%,
+          rgba(132,204,22,0.90) 34%,
+          rgba(251,146,60,0.88) 49%,
+          rgba(244,63,94,0.88) 63%,
+          rgba(34,211,238,0.62) 76%,
+          transparent 86%);
+      filter: blur(4px) saturate(1.22);
+      transform: translate3d(70px, -60px, 0) scale(0.75) rotate(-24deg);
+      transition: transform 0.95s cubic-bezier(0.22,1,0.36,1), opacity 0.75s ease;
     }
     .thermal-swirl.top-center {
       top: -160px; right: auto; left: 50%; margin-left: -220px; width: 440px; height: 260px;
       transform: translate3d(0, -40px, 0) scale(0.9);
     }
     .thermal-swirl.visible {
-      opacity: 0.94;
-      transform: translate3d(0, 0, 0) scale(1) rotate(-10deg);
+      opacity: 0.96;
+      transform: translate3d(0, 0, 0) scale(1.04) rotate(-12deg);
     }
     .thermal-swirl.top-center.visible {
       transform: translate3d(0, 0, 0) scale(1);
@@ -150,35 +154,113 @@
     .nav-btns { display: flex; align-items: center; gap: 6px; }
     .slide-num { font-family: var(--font-mono); font-size: 10.5px; color: rgba(255,255,255,0.55); margin-right: 4px; }
 
-    /* ============== VIDEO MOSAIC REVEAL ============== */
+    /* ============== VIDEO MOSAIC REVEAL (5x9 GRID + ODOMETER) ============== */
     .mosaic-grid {
-      position: absolute; inset: 46px 16px 50px; z-index: 14;
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
-      pointer-events: none; transition: opacity 0.45s ease, transform 0.65s cubic-bezier(0.22,1,0.36,1);
+      position: absolute; inset: 46px 18px 54px; z-index: 14;
+      display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(9, 1fr); gap: 14px 16px;
+      pointer-events: none; transition: opacity 0.55s ease, transform 0.72s cubic-bezier(0.22,1,0.36,1);
     }
-    .mosaic-grid.fade-out { opacity: 0; transform: scale(1.16); }
+    .mosaic-grid.fade-out { opacity: 0.22; transform: scale(1.06); }
     .m-tile {
-      border-radius: 6px; overflow: hidden; background: #1e1d22;
-      opacity: 0.08; transform: scale(0.92);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      border-radius: 2px; overflow: hidden; background: #1e1d22;
+      opacity: 0.14; transform: scale(0.94);
+      transition: opacity 0.24s ease, transform 0.28s ease;
     }
-    .m-tile.lit { opacity: 0.92; transform: scale(1.03); box-shadow: 0 0 18px rgba(255,255,255,0.22); }
+    .m-tile.lit { opacity: 0.98; transform: scale(1.08); box-shadow: 0 0 18px rgba(255,255,255,0.28); z-index: 2; }
     .m-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .top-song-cover {
-      width: 206px; height: 206px; border-radius: 12px; overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.8);
-      margin-bottom: 18px; position: relative; z-index: 18;
-      animation: coverZoomIn 0.72s cubic-bezier(0.22,1,0.36,1) both;
+      width: 204px; height: 204px; border-radius: 0px; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.85);
+      margin: 0 auto 18px; position: relative; z-index: 18;
+      animation: coverZoomIn 0.68s cubic-bezier(0.22,1,0.36,1) both;
     }
     .top-song-cover img { width: 100%; height: 100%; object-fit: cover; }
-    @keyframes coverZoomIn { from { opacity: 0; transform: scale(0.58); } to { opacity: 1; transform: scale(1); } }
+    @keyframes coverZoomIn { from { opacity: 0; transform: scale(0.45); } to { opacity: 1; transform: scale(1); } }
+
+    /* True Vertical Slot-Machine Digit Odometer */
+    .odo-wrap {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 40px; font-weight: 900; color: #f26b7a; line-height: 1.1;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+    }
+    .odo-col {
+      display: inline-block; height: 1.12em; overflow: hidden; vertical-align: bottom;
+    }
+    .odo-strip {
+      display: flex; flex-direction: column;
+      transition: transform 1.25s cubic-bezier(0.12, 0.92, 0.24, 1);
+      will-change: transform;
+    }
+    .odo-digit { height: 1.12em; line-height: 1.12em; display: block; text-align: center; }
 
     .fade-up { animation: fadeUp 0.48s cubic-bezier(0.22,1,0.36,1) both; }
     .d1 { animation-delay: 0.14s; }
     .d2 { animation-delay: 0.28s; }
     .d3 { animation-delay: 0.42s; }
     @keyframes fadeUp { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+
+    /* Trading Card Pack & 3D Flip Deck */
+    .foil-pack {
+      position: relative; width: 248px; height: 334px; margin: 0 auto 14px;
+      border-radius: 12px; padding: 24px 30px 18px 20px; text-align: left;
+      color: #0b0d12; cursor: pointer; overflow: hidden;
+      background: linear-gradient(135deg, #e2e8f0 0%, #c4f1be 22%, #bae6fd 45%, #fbcfe8 70%, #e0e7ff 100%);
+      box-shadow: 0 26px 60px rgba(0,0,0,0.72), inset 0 2px 0 rgba(255,255,255,0.85);
+      animation: cardFlipPop 0.56s cubic-bezier(0.22,1,0.36,1) both;
+      transition: transform 0.2s ease;
+    }
+    .foil-pack:hover { transform: scale(1.02); }
+    .foil-pack::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.65) 48%, transparent 75%);
+      transform: translate3d(-130%, 0, 0);
+      animation: vdsisFoilSweep 2.4s ease-in-out infinite;
+    }
+    .flip-scene {
+      width: 248px; height: 330px; margin: 0 auto 10px; perspective: 1100px; position: relative;
+    }
+    .flip-card {
+      width: 100%; height: 100%; position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .flip-card.flipped { transform: rotateY(180deg); }
+    .flip-card.vdsis-tilt { animation: vdsisTilt 4.2s ease-in-out infinite; }
+    .flip-card.vdsis-tilt.flipped { animation: none; transform: rotateY(180deg); }
+    @keyframes vdsisTilt {
+      0%, 100% { transform: rotateY(-7deg) rotateX(2deg); }
+      50% { transform: rotateY(8deg) rotateX(-2deg); }
+    }
+    .flip-face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: 34px 12px 12px 34px; padding: 18px 28px 16px 18px;
+      text-align: left; color: #fff; overflow: hidden;
+      background: linear-gradient(160deg, #f6e7c1 0%, #a5d8ff 30%, #6366f1 70%, #4f46e5 100%);
+      box-shadow: 0 24px 64px rgba(30,27,75,0.65), inset 0 1px 0 rgba(255,255,255,0.65);
+    }
+    .flip-face::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.34) 50%, transparent 75%);
+      transform: translate3d(-130%, 0, 0);
+      animation: vdsisFoilSweep 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      border-radius: 12px 34px 34px 12px; padding: 20px 18px 16px 32px;
+      background: linear-gradient(160deg, #818cf8 0%, #6366f1 45%, #4338ca 100%);
+    }
+    .flip-back .c-vert { right: auto; left: 7px; }
+    .sparkle-star {
+      position: absolute; width: 18px; height: 18px; pointer-events: none; z-index: 30;
+      animation: starTwinkle 1.9s ease-in-out infinite;
+    }
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.7) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.18) rotate(12deg); }
+    }
 
     /* VDSIS #1 Spotlight Hero Card + Holographic Shimmer */
     .vdsis-hero-card {
@@ -318,7 +400,10 @@
       <div id="detail-sheet"></div>
 
       <div id="story-footer">
-        <div class="sp-brand" id="footer-brand">SPOTIFY.COM/WRAPPED</div>
+        <div class="sp-brand" id="footer-brand">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+          <span>SPOTIFY.COM/WRAPPED</span>
+        </div>
         <div class="nav-btns">
           <span class="slide-num" id="slide-num-txt">1 / 10</span>
           <button type="button" class="ctrl-btn" id="btn-prev">◀</button>
@@ -427,14 +512,46 @@
         requestAnimationFrame(step);
       }
 
+      function buildOdometerHtml(numStr) {
+        var html = '<div class="odo-wrap">';
+        for (var i = 0; i < numStr.length; i++) {
+          var ch = numStr[i];
+          if (/\d/.test(ch)) {
+            var targetD = parseInt(ch, 10);
+            var seq = [];
+            for (var r = 0; r < 2; r++) { for (var d = 0; d < 10; d++) seq.push(d); }
+            for (var d2 = 0; d2 <= targetD; d2++) seq.push(d2);
+            var targetIdx = seq.length - 1;
+            html += '<span class="odo-col"><span class="odo-strip" data-target="' + targetIdx + '" data-delay="' + (i * 85) + '">' +
+              seq.map(function (n) { return '<span class="odo-digit">' + n + '</span>'; }).join('') +
+            '</span></span>';
+          } else {
+            html += '<span style="padding:0 1px;">' + ch + '</span>';
+          }
+        }
+        return html + '</div>';
+      }
+
+      function triggerOdometer(rootEl) {
+        if (!rootEl) return;
+        rootEl.querySelectorAll('.odo-strip').forEach(function (st) {
+          var idx = Number(st.getAttribute('data-target') || 0);
+          var delay = Number(st.getAttribute('data-delay') || 0);
+          setTimeoutSafe(function () {
+            st.style.transform = 'translate3d(0, -' + (idx * 1.12) + 'em, 0)';
+          }, 40 + delay);
+        });
+      }
+
       function getAllCovers(pack) {
         var urls = [];
         (pack.tracks || []).forEach(function (t) { if (t.cover) urls.push(t.cover); });
         (pack.topArtists || []).forEach(function (a) { if (a.cover) urls.push(a.cover); });
         Object.keys(WRAPPED).forEach(function (k) {
-          (WRAPPED[k].tracks || []).forEach(function (t) { if (t.cover && urls.length < 30) urls.push(t.cover); });
+          (WRAPPED[k].tracks || []).forEach(function (t) { if (t.cover) urls.push(t.cover); });
         });
-        return urls;
+        while (urls.length > 0 && urls.length < 45) urls = urls.concat(urls);
+        return urls.slice(0, 45);
       }
 
       function openDetailSheet(title, subtitle, imgSrc, extraText, linkUrl) {
@@ -489,7 +606,7 @@
           }
 
           if (curSlide === 1) {
-            var coversArch = getAllCovers(pack).slice(0, 25);
+            var coversArch = getAllCovers(pack);
             var tilesArch = coversArch.map(function (u, i) { return '<div class="m-tile" data-mt="' + i + '"><img src="' + u + '" alt=""></div>'; }).join('');
             bodyEl.innerHTML = '' +
               '<div class="mosaic-grid" id="vid-mosaic">' + tilesArch + '</div>' +
@@ -626,11 +743,12 @@
           return;
         }
 
-        // SLIDE 2: Video-Choreografie My Top Song (Mosaic -> Zoom Cover -> Swirl -> 2,997)
+        // SLIDE 2: Video-Choreografie My Top Song (5x9 Grid -> Cluster 1 & 2 -> Sharp Square Cover -> Thermal Swirl -> Odometer 2,997)
         if (curSlide === 2) {
-          var covers = getAllCovers(pack).slice(0, 25);
+          var covers = getAllCovers(pack);
           var tilesHtml = covers.map(function (u, i) { return '<div class="m-tile" data-mt="' + i + '"><img src="' + u + '" alt=""></div>'; }).join('');
           var playsNum = parseInt(String(top1.streams || '2997').replace(/\D/g, ''), 10) || 2997;
+          var playsFmt = playsNum.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
           bodyEl.innerHTML = '' +
             '<div class="mosaic-grid" id="vid-mosaic">' + tilesHtml + '</div>' +
             '<div id="vid-hero" style="opacity:0;transition:opacity 0.4s ease;position:relative;z-index:18;">' +
@@ -638,14 +756,18 @@
               '<p id="t-lbl" style="opacity:0;color:#f26b7a;font-size:14px;font-weight:800;margin-bottom:4px;transition:opacity 0.35s;">My Top Song</p>' +
               '<h2 id="t-title" style="opacity:0;color:#f26b7a;font-size:32px;font-weight:900;letter-spacing:-0.03em;line-height:1.1;transition:opacity 0.35s;">' + top1.title + '</h2>' +
               '<p id="t-art" style="opacity:0;color:rgba(242,107,122,0.88);font-size:16px;font-weight:700;margin-top:4px;transition:opacity 0.35s;">' + top1.artist + '</p>' +
-              '<p id="t-plays-lbl" style="opacity:0;color:#cbd5e1;font-size:12px;font-weight:700;margin-top:16px;transition:opacity 0.35s;">Total Plays</p>' +
-              '<div id="wrap-plays-counter" style="opacity:0;color:#f26b7a;font-size:38px;font-weight:900;font-variant-numeric:tabular-nums;transition:opacity 0.3s;">0</div>' +
+              '<p id="t-plays-lbl" style="opacity:0;color:#f26b7a;font-size:12.5px;font-weight:700;margin-top:16px;margin-bottom:4px;transition:opacity 0.35s;">Total Plays</p>' +
+              '<div id="wrap-plays-counter" style="opacity:0;transition:opacity 0.28s;">' + buildOdometerHtml(playsFmt) + '</div>' +
             '</div>';
-          setTimeoutSafe(function () { [0, 1, 6, 7].forEach(function (i) { var e = document.querySelector('[data-mt="' + i + '"]'); if (e) e.classList.add('lit'); }); }, 80);
-          setTimeoutSafe(function () { [11, 12, 13, 16, 17, 18].forEach(function (i) { var e = document.querySelector('[data-mt="' + i + '"]'); if (e) e.classList.add('lit'); }); }, 460);
-          setTimeoutSafe(function () { var m = document.getElementById('vid-mosaic'), h = document.getElementById('vid-hero'); if (m) m.classList.add('fade-out'); if (h) h.style.opacity = '1'; }, 1050);
+          setTimeoutSafe(function () { [0, 1, 5, 6].forEach(function (i) { var e = document.querySelector('[data-mt="' + i + '"]'); if (e) e.classList.add('lit'); }); }, 80);
+          setTimeoutSafe(function () { [26, 27, 28, 31, 32, 33, 36].forEach(function (i) { var e = document.querySelector('[data-mt="' + i + '"]'); if (e) e.classList.add('lit'); }); }, 520);
+          setTimeoutSafe(function () { var m = document.getElementById('vid-mosaic'), h = document.getElementById('vid-hero'); if (m) m.classList.add('fade-out'); if (h) h.style.opacity = '1'; }, 1080);
           setTimeoutSafe(function () { swirlEl.classList.add('visible'); ['t-lbl', 't-title', 't-art'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.opacity = '1'; }); }, 1550);
-          setTimeoutSafe(function () { var pl = document.getElementById('t-plays-lbl'), pc = document.getElementById('wrap-plays-counter'); if (pl) pl.style.opacity = '1'; if (pc) { pc.style.opacity = '1'; animateCounter(pc, playsNum, true, 1100); } }, 2250);
+          setTimeoutSafe(function () {
+            var pl = document.getElementById('t-plays-lbl'), pc = document.getElementById('wrap-plays-counter');
+            if (pl) pl.style.opacity = '1';
+            if (pc) { pc.style.opacity = '1'; triggerOdometer(pc); }
+          }, 2150);
           document.getElementById('hero-cov-btn').onclick = function (e) {
             e.stopPropagation();
             openDetailSheet(top1.title, top1.artist + ' · ' + (top1.streams || '2,997 Plays'), top1.cover, '#1 meistgehörter Song in ' + (pack.label || 'Wrapped 2026'), top1.url);
@@ -671,64 +793,143 @@
           return;
         }
 
-        // SLIDE 4: VDSIS #1 Top Artist BESONDERE SPOTLIGHT-ANIMATION
+        // SLIDE 4: VDSIS #1 Top Artist (3D Tilt + Funkelnde 4-Point Sparkles + Tap to Flip)
         if (curSlide === 4) {
           var vdsis = artists[0] || { name: 'VDSIS', cover: pack.cover, topTrack: 'Der Junge mit dem A' };
           swirlEl.classList.add('visible');
           brandEl.style.color = '#93c5fd';
+          var starSvg = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 0 L14.6 9.4 L24 12 L14.6 14.6 L12 24 L9.4 14.6 L0 12 L9.4 9.4 Z" fill="#60a5fa" stroke="#fff" stroke-width="0.9"/></svg>';
           bodyEl.innerHTML = '' +
-            '<p class="fade-up" style="font-family:var(--font-mono);font-size:10.5px;color:#93c5fd;letter-spacing:0.12em;margin-bottom:12px;">👑 DEIN #1 ARTIST IN 2026</p>' +
-            '<div class="vdsis-hero-card interactive" id="vdsis-spot-btn">' +
-              '<span class="c-vert" style="font-size:8px;">2026 WRAPPED · #1 TOP ARTIST</span>' +
-              '<div style="width:120px;height:120px;border-radius:999px;overflow:hidden;margin:0 auto 12px;border:3px solid rgba(255,255,255,0.75);box-shadow:0 12px 30px rgba(0,0,0,0.4);"><img src="' + (vdsis.cover || '') + '" style="width:100%;height:100%;object-fit:cover;"></div>' +
-              '<div style="font-size:26px;font-weight:900;letter-spacing:-0.02em;margin-bottom:8px;">' + vdsis.name + '</div>' +
-              '<div class="c-meta" style="font-size:10.5px;"><span>TOP 0.001%</span><span>GLOBAL #4</span><span>PWR 940</span></div>' +
+            '<p class="fade-up" style="font-size:19px;font-weight:900;color:#93c5fd;margin-bottom:4px;">Your top artist</p>' +
+            '<p class="fade-up d1" style="font-size:12.5px;color:#cbd5e1;max-width:300px;margin-bottom:14px;">You spent <strong style="color:#fff;">38,821 minutes</strong> with them, which makes you a <strong style="color:#fff;">top 0.001%</strong> global fan.</p>' +
+            '<div class="flip-scene interactive" id="vdsis-scene">' +
+              '<span class="sparkle-star" style="left:-14px;top:16px;animation-delay:0s;">' + starSvg + '</span>' +
+              '<span class="sparkle-star" style="right:-12px;top:6px;animation-delay:0.4s;">' + starSvg + '</span>' +
+              '<span class="sparkle-star" style="left:-18px;bottom:48px;animation-delay:0.8s;">' + starSvg + '</span>' +
+              '<span class="sparkle-star" style="right:-14px;bottom:22px;animation-delay:1.2s;">' + starSvg + '</span>' +
+              '<div class="flip-card vdsis-tilt" id="vdsis-flip-card">' +
+                '<div class="flip-face">' +
+                  '<span class="c-vert" style="font-size:7.5px;">2026 WRAPPED · 1ST TOP ARTIST · 940</span>' +
+                  '<div style="width:142px;height:142px;border-radius:999px;overflow:hidden;margin:2px auto 16px;border:2px solid rgba(255,255,255,0.8);box-shadow:0 12px 28px rgba(0,0,0,0.42);"><img src="' + (vdsis.cover || '') + '" style="width:100%;height:100%;object-fit:cover;"></div>' +
+                  '<div style="font-size:28px;font-weight:900;letter-spacing:-0.02em;margin-bottom:14px;">' + vdsis.name + '</div>' +
+                  '<div class="c-meta" style="font-size:10.5px;padding-top:8px;">' +
+                    '<div><div style="font-size:7.5px;opacity:0.8;">TOP FAN %</div><div style="font-size:16px;font-weight:900;">0.001%</div></div>' +
+                    '<div><div style="font-size:7.5px;opacity:0.8;">GLOBAL FAN #</div><div style="font-size:16px;font-weight:900;">4</div></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="flip-face flip-back">' +
+                  '<span class="c-vert" style="font-size:7.5px;">2026 WRAPPED · 1ST TOP ARTIST · 940</span>' +
+                  '<div style="font-size:24px;font-weight:900;margin-bottom:18px;">' + vdsis.name + '</div>' +
+                  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;border-top:1px solid rgba(255,255,255,0.4);padding-top:12px;margin-bottom:18px;">' +
+                    '<div><div style="font-size:8px;opacity:0.8;">MINUTES LISTENED</div><div style="font-size:17px;font-weight:900;">38,821</div></div>' +
+                    '<div><div style="font-size:8px;opacity:0.8;">GLOBAL RANK</div><div style="font-size:17px;font-weight:900;">#4</div></div>' +
+                    '<div><div style="font-size:8px;opacity:0.8;">TOP FAN %</div><div style="font-size:17px;font-weight:900;">0.001%</div></div>' +
+                    '<div><div style="font-size:8px;opacity:0.8;">LISTENING POWER</div><div style="font-size:17px;font-weight:900;">940/1000</div></div>' +
+                  '</div>' +
+                  '<div style="display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,0.4);padding-top:12px;">' +
+                    '<img src="' + (vdsis.cover || '') + '" style="width:38px;height:38px;border-radius:6px;object-fit:cover;">' +
+                    '<div><div style="font-size:8px;opacity:0.8;">TOP SONG</div><div style="font-size:12.5px;font-weight:900;">' + (vdsis.topTrack || 'Der Junge mit dem A') + '</div></div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
             '</div>' +
-            '<div class="fade-up d2" style="margin-top:16px;">' +
-              '<div id="vdsis-min-roll" style="font-size:32px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;">0 Min</div>' +
-              '<p style="font-size:12.5px;color:#bae6fd;margin-top:2px;">Damit bist du <strong>Global Fan #4</strong> (Top 0.001%) weltweit!</p>' +
-            '</div>';
-          animateCounter(document.getElementById('vdsis-min-roll'), 38821, false, 1150, ' Min');
-          document.getElementById('vdsis-spot-btn').onclick = function (e) {
+            '<p class="fade-up d2" style="font-size:11px;color:#93c5fd;margin-top:4px;">Tippe auf die Karte zum Umdrehen</p>';
+          document.getElementById('vdsis-flip-card').onclick = function (e) {
             e.stopPropagation();
-            openDetailSheet(vdsis.name, '38.821 Min · Top 0.001% · Global Fan #4', vdsis.cover, '#1 Track: ' + (vdsis.topTrack || 'Der Junge mit dem A'), pack.playlistUrl);
+            this.classList.toggle('flipped');
           };
           return;
         }
 
-        // SLIDE 5: Alle 5 Top Artists Collector Cards (2 + 3 animiert)
+        // SLIDE 5: Trading Card Pack & Alle 5 Top Artists einzeln als 3D-Flip-Deck (#5 -> #1)
         if (curSlide === 5) {
           brandEl.style.color = '#a5b4fc';
-          var ranksOrd = ['1ST', '2ND', '3RD', '4TH', '5TH'];
-          var powers = ['940', '880', '970', '940', '961'];
-          function makeCard(ar, idx) {
-            var fanM = (ar.subtitle || ar.statBadge || '').match(/(0\.\d+%)/);
-            var globM = (ar.subtitle || ar.globalRank || '').match(/#(\d+)/);
-            return '' +
-              '<div class="collector-card interactive" data-ar="' + idx + '" style="animation-delay:' + (idx * 95) + 'ms;">' +
-                '<span class="c-vert">2026 WRAPPED · ' + (ranksOrd[idx] || '') + '</span>' +
-                '<div class="c-avatar"><img src="' + (ar.cover || '') + '" alt=""></div>' +
-                '<div class="c-name">' + (ar.name || '') + '</div>' +
-                '<div class="c-meta"><span>' + (fanM ? fanM[1] : '0.01%') + '</span><span>#' + (globM ? globM[1] : (idx + 1)) + '</span><span>' + (powers[idx] || '900') + '</span></div>' +
-              '</div>';
-          }
-          bodyEl.innerHTML = '' +
-            '<h2 class="fade-up" style="font-size:21px;font-weight:900;color:#e2e8f0;margin-bottom:4px;">My Top Artists</h2>' +
-            '<p class="fade-up" style="font-size:10.5px;color:#94a3b8;margin-bottom:12px;">Tippe auf eine Karte für Fan-% &amp; Details</p>' +
-            '<div class="cards-row-2">' + (artists[0] ? makeCard(artists[0], 0) : '') + (artists[1] ? makeCard(artists[1], 1) : '') + '</div>' +
-            '<div class="cards-row-3">' + [2, 3, 4].map(function (i) { return artists[i] ? makeCard(artists[i], i) : ''; }).join('') + '</div>' +
-            '<div class="fade-up d2" style="width:100%;max-width:260px;margin:2px auto 0;text-align:left;">' +
-              artists.slice(0, 5).map(function (a, idx) {
-                return '<div style="display:flex;gap:12px;font-size:13px;font-weight:800;padding:1.5px 0;"><span style="color:#94a3b8;width:14px;">' + (idx + 1) + '</span><span>' + a.name + '</span></div>';
-              }).join('') +
-            '</div>';
-          document.querySelectorAll('.collector-card').forEach(function (el) {
-            el.addEventListener('click', function (e) {
+          var artistDetails = [
+            { rank: '#1', ord: '1ST TOP ARTIST', name: (artists[0] && artists[0].name) || 'VDSIS', cover: (artists[0] && artists[0].cover) || pack.cover, fan: '0.001%', global: '4', first: 'Jan 1', tracksPlayed: '31', days: '312', power: '940', topSong: 'Der Junge mit dem A', topCover: (artists[0] && artists[0].cover) || pack.cover },
+            { rank: '#2', ord: '2ND TOP ARTIST', name: (artists[1] && artists[1].name) || 'Luca Casella', cover: (artists[1] && artists[1].cover) || pack.cover, fan: '0.05%', global: '5', first: 'Jan 1', tracksPlayed: '18', days: '295', power: '880', topSong: 'Safer With You', topCover: (tracks[0] && tracks[0].cover) || pack.cover },
+            { rank: '#3', ord: '3RD TOP ARTIST', name: (artists[2] && artists[2].name) || 'Marcus & Martinus', cover: (artists[2] && artists[2].cover) || pack.cover, fan: '0.005%', global: '210', first: 'Jan 1', tracksPlayed: '22', days: '290', power: '970', topSong: 'Unforgettable', topCover: (artists[2] && artists[2].cover) || pack.cover },
+            { rank: '#4', ord: '4TH TOP ARTIST', name: (artists[3] && artists[3].name) || 'Oscar Stembridge', cover: (artists[3] && artists[3].cover) || pack.cover, fan: '0.005%', global: '9', first: 'Jan 1', tracksPlayed: '27', days: '284', power: '940', topSong: 'Hold On Me', topCover: (artists[3] && artists[3].cover) || pack.cover },
+            { rank: '#5', ord: '5TH TOP ARTIST', name: (artists[4] && artists[4].name) || 'Gus Jeffers', cover: (artists[4] && artists[4].cover) || pack.cover, fan: '0.005%', global: '1', first: 'Jan 1', tracksPlayed: '24', days: '281', power: '961', topSong: 'Overrated', topCover: (artists[4] && artists[4].cover) || pack.cover }
+          ];
+          var deckOrder = [4, 3, 2, 1, 0]; // #5 Gus -> #4 Oscar -> #3 M&M -> #2 Luca -> #1 VDSIS
+          var deckPos = 0;
+          var packOpened = false;
+
+          function renderPackOrCard() {
+            if (!packOpened) {
+              bodyEl.innerHTML = '' +
+                '<div class="foil-pack interactive" id="rip-pack-btn">' +
+                  '<span class="c-vert" style="font-size:9px;right:7px;top:16px;color:#0f172a;">2026 WRAPPED</span>' +
+                  '<div style="font-size:44px;font-weight:900;line-height:0.95;letter-spacing:-0.04em;margin-top:16px;">Your<br>Top 5<br>Artists</div>' +
+                  '<div style="position:absolute;bottom:16px;left:20px;right:30px;display:flex;justify-content:space-between;font-size:9.5px;font-weight:900;border-top:1px solid rgba(15,23,42,0.3);padding-top:8px;"><span>TRADING CARD PACK</span><span>#1–5</span></div>' +
+                '</div>' +
+                '<p class="fade-up" style="font-size:12px;color:#cbd5e1;font-weight:700;">Tippen zum Aufreißen · <em>*crinkle crinkle*</em></p>';
+              document.getElementById('rip-pack-btn').onclick = function (e) {
+                e.stopPropagation();
+                paused = true;
+                document.getElementById('btn-play-pause').textContent = '▶';
+                packOpened = true;
+                renderPackOrCard();
+              };
+              return;
+            }
+            var d = artistDetails[deckOrder[deckPos]];
+            bodyEl.innerHTML = '' +
+              '<div style="font-size:16px;font-weight:900;color:#a5b4fc;margin-bottom:8px;">' + d.rank + ' · ' + d.name + '</div>' +
+              '<div class="flip-scene interactive">' +
+                '<div class="flip-card" id="deck-flip-card">' +
+                  '<div class="flip-face">' +
+                    '<span class="c-vert" style="font-size:7.5px;">2026 WRAPPED · ' + d.ord + ' · ' + d.power + '</span>' +
+                    '<div style="width:136px;height:136px;border-radius:999px;overflow:hidden;margin:2px auto 14px;border:2px solid rgba(255,255,255,0.78);box-shadow:0 12px 26px rgba(0,0,0,0.4);"><img src="' + d.cover + '" style="width:100%;height:100%;object-fit:cover;"></div>' +
+                    '<div style="font-size:24px;font-weight:900;letter-spacing:-0.02em;line-height:1.08;margin-bottom:12px;">' + d.name + '</div>' +
+                    '<div class="c-meta" style="font-size:10px;padding-top:8px;">' +
+                      '<div><div style="font-size:7.5px;opacity:0.8;">TOP FAN %</div><div style="font-size:15px;font-weight:900;">' + d.fan + '</div></div>' +
+                      '<div><div style="font-size:7.5px;opacity:0.8;">GLOBAL FAN #</div><div style="font-size:15px;font-weight:900;">' + d.global + '</div></div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="flip-face flip-back">' +
+                    '<span class="c-vert" style="font-size:7.5px;">2026 WRAPPED · ' + d.ord + ' · ' + d.power + '</span>' +
+                    '<div style="font-size:22px;font-weight:900;line-height:1.08;margin-bottom:14px;">' + d.name + '</div>' +
+                    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 8px;border-top:1px solid rgba(255,255,255,0.4);padding-top:10px;margin-bottom:14px;">' +
+                      '<div><div style="font-size:7.5px;opacity:0.8;">FIRST STREAM</div><div style="font-size:15px;font-weight:900;">' + d.first + '</div></div>' +
+                      '<div><div style="font-size:7.5px;opacity:0.8;">TRACKS PLAYED</div><div style="font-size:15px;font-weight:900;">' + d.tracksPlayed + '</div></div>' +
+                      '<div><div style="font-size:7.5px;opacity:0.8;">DAYS LISTENED</div><div style="font-size:15px;font-weight:900;">' + d.days + '</div></div>' +
+                      '<div><div style="font-size:7.5px;opacity:0.8;">LISTENING POWER</div><div style="font-size:15px;font-weight:900;">' + d.power + '/1000</div></div>' +
+                    '</div>' +
+                    '<div style="display:flex;align-items:center;gap:9px;border-top:1px solid rgba(255,255,255,0.4);padding-top:10px;">' +
+                      '<img src="' + d.topCover + '" style="width:36px;height:36px;border-radius:6px;object-fit:cover;">' +
+                      '<div><div style="font-size:7.5px;opacity:0.8;">TOP SONG</div><div style="font-size:12px;font-weight:900;">' + d.topSong + '</div></div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="interactive" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px;">' +
+                '<button type="button" class="ctrl-btn" id="deck-prev">◀</button>' +
+                '<div style="display:flex;gap:5px;">' + deckOrder.map(function (_, i) { return '<span style="width:7px;height:7px;border-radius:999px;background:' + (i === deckPos ? '#fff' : 'rgba(255,255,255,0.28)') + ';"></span>'; }).join('') + '</div>' +
+                '<button type="button" class="ctrl-btn" id="deck-next">▶</button>' +
+              '</div>' +
+              '<p style="font-size:10.5px;color:#94a3b8;margin-top:6px;">Tippe auf die Karte zum Umdrehen · Pfeile für nächsten Artist</p>';
+
+            document.getElementById('deck-flip-card').onclick = function (e) {
               e.stopPropagation();
-              var a = artists[Number(el.getAttribute('data-ar'))];
-              if (a) openDetailSheet(a.name, a.subtitle || 'Top Artist', a.cover, 'Top Track: ' + (a.topTrack || '—'), pack.playlistUrl);
-            });
-          });
+              paused = true;
+              document.getElementById('btn-play-pause').textContent = '▶';
+              this.classList.toggle('flipped');
+            };
+            document.getElementById('deck-prev').onclick = function (e) {
+              e.stopPropagation();
+              deckPos = (deckPos - 1 + deckOrder.length) % deckOrder.length;
+              renderPackOrCard();
+            };
+            document.getElementById('deck-next').onclick = function (e) {
+              e.stopPropagation();
+              deckPos = (deckPos + 1) % deckOrder.length;
+              renderPackOrCard();
+            };
+          }
+
+          renderPackOrCard();
+          setTimeoutSafe(function () { if (!packOpened) { packOpened = true; renderPackOrCard(); } }, 1850);
           return;
         }
 
