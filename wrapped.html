@@ -549,7 +549,13 @@
       var slideTimer = null;
       var slideElapsed = 0;
       var SLIDE_MS = 9200;
-      function getSlideMs() { return curSlide === 2 ? 15000 : SLIDE_MS; }
+      function getSlideMs() {
+        var pack = WRAPPED[curYear] || WRAPPED.sp_2026 || {};
+        var isFull2026 = (curYear === 'sp_2026' && !!pack.highlights);
+        if (isFull2026 && curSlide === 2) return 16000;
+        if (!isFull2026 && curSlide === 1) return 15000;
+        return SLIDE_MS;
+      }
       var activeTimeouts = [];
 
       var shellEl = document.getElementById('story-shell');
@@ -856,13 +862,18 @@
         document.getElementById('close-sheet-btn').onclick = function () { sheetEl.classList.remove('open'); };
       }
 
-      function runSmoothTopSongChoreo(pack, top1, yrShort, showOdometer) {
+      function runSmoothTopSongChoreo(pack, top1, yrShort, showOdometer, searchKey, revealKey) {
         var covers = getAllCovers(pack);
         var playsNum = parseInt(String(top1.streams || '2997').replace(/\D/g, ''), 10) || 2997;
         var playsFmt = playsNum.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         var headingLbl = isEn() ? ("Gamingpig's Top Song" + (yrShort !== '2026' ? ' · ' + yrShort : '')) : ('Gamingpigs Top Song' + (yrShort !== '2026' ? ' · ' + yrShort : ''));
+        if (searchKey) updateAudioDock(searchKey);
         bodyEl.innerHTML = '' +
           '<canvas id="vid-canvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;"></canvas>' +
+          '<div id="vid-search-hud" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:19;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(15,14,20,0.82);border:1px solid rgba(242,107,122,0.42);backdrop-filter:blur(10px);font-family:var(--font-mono);font-size:10.5px;font-weight:800;color:#fda4af;white-space:nowrap;transition:opacity 0.4s ease,transform 0.4s ease;">' +
+            '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#f26b7a;box-shadow:0 0 8px #f26b7a;"></span>' +
+            '<span id="vid-search-txt">' + (isEn() ? 'Scanning 4,392 songs...' : 'Durchsuche 4.392 Songs...') + '</span>' +
+          '</div>' +
           '<div id="vid-hero" style="position:relative;z-index:18;">' +
             '<div class="top-song-cover interactive" id="hero-cov-btn" style="cursor:pointer;"><img src="' + (top1.cover || '') + '" alt=""></div>' +
             '<p id="t-lbl" class="vid-text-item" style="color:#f26b7a;font-size:14px;font-weight:800;margin-bottom:4px;">' + headingLbl + '</p>' +
@@ -881,192 +892,286 @@
         var cvs = document.getElementById('vid-canvas');
         var ctx = cvs ? cvs.getContext('2d') : null;
         var imgs = covers.map(function (u) { return getCachedImg(u); });
-        imgs[22] = getCachedImg(top1.cover); // Center tile = #1 Top Song!
-        var vgCanvas = null;
-        var lastW = 0, lastH = 0;
+        var top1Img = getCachedImg(top1.cover);
+        var hudTxt = document.getElementById('vid-search-txt');
+        var hudEl = document.getElementById('vid-search-hud');
+        var vgCanvas = null, megaCanvas = null, medCanvas = null;
+        var lastW = 0, lastH = 0, megaReady = false;
         var t0 = performance.now();
-        var pts = [
-          { x: 0.2, y: 0.5 },
-          { x: 3.6, y: 0.8 },
-          { x: 0.6, y: 3.6 },
-          { x: 3.9, y: 6.2 },
-          { x: 1.1, y: 7.3 },
-          { x: 2.0, y: 4.0 }
-        ];
 
-        function samplePath(u) {
-          var segs = pts.length - 1;
-          var s = Math.max(0, Math.min(segs - 0.0001, u * segs));
-          var idx = Math.floor(s);
-          var f = s - idx;
-          var e = f * f * (3 - 2 * f);
-          var p0 = pts[Math.max(0, idx - 1)], p1 = pts[idx], p2 = pts[idx + 1], p3 = pts[Math.min(pts.length - 1, idx + 2)];
-          var t = e, t2 = t * t, t3 = t2 * t;
-          return {
-            x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
-            y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3)
-          };
+        function drawRoundedImg(c, im, x, y, sz, rad) {
+          c.save();
+          c.beginPath();
+          if (c.roundRect) c.roundRect(x, y, sz, sz, rad);
+          else c.rect(x, y, sz, sz);
+          c.clip();
+          if (im && im.complete && im.naturalWidth > 0) c.drawImage(im, x, y, sz, sz);
+          else { c.fillStyle = '#2a2833'; c.fillRect(x, y, sz, sz); }
+          c.restore();
         }
 
-        function drawRoundedImg(im, x, y, sz, rad) {
+        function drawScanBracket(bx, by, bw, bh, col, alpha) {
+          if (alpha <= 0.01) return;
+          var arm = Math.min(bw, bh) * 0.22;
           ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = 'rgba(242,107,122,0.12)';
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.strokeStyle = col || '#f26b7a';
+          ctx.lineWidth = 2.2;
           ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(x, y, sz, sz, rad);
-          else ctx.rect(x, y, sz, sz);
-          ctx.clip();
-          if (im && im.complete && im.naturalWidth > 0) ctx.drawImage(im, x, y, sz, sz);
-          else { ctx.fillStyle = '#2a2833'; ctx.fillRect(x, y, sz, sz); }
+          ctx.moveTo(bx, by + arm); ctx.lineTo(bx, by); ctx.lineTo(bx + arm, by);
+          ctx.moveTo(bx + bw - arm, by); ctx.lineTo(bx + bw, by); ctx.lineTo(bx + bw, by + arm);
+          ctx.moveTo(bx + bw, by + bh - arm); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw - arm, by + bh);
+          ctx.moveTo(bx + arm, by + bh); ctx.lineTo(bx, by + bh); ctx.lineTo(bx, by + bh - arm);
+          ctx.stroke();
           ctx.restore();
         }
 
-        function ensureVignette(w, h) {
-          if (vgCanvas && lastW === w && lastH === h) return;
+        function ensureOffscreen(w, h) {
+          if (vgCanvas && lastW === w && lastH === h && megaReady) return;
           lastW = w; lastH = h;
           vgCanvas = document.createElement('canvas');
           vgCanvas.width = w; vgCanvas.height = h;
           var vctx = vgCanvas.getContext('2d');
-          var vg = vctx.createRadialGradient(w * 0.2, h * 0.28, 20, w * 0.5, h * 0.5, w * 0.92);
-          vg.addColorStop(0, 'rgba(242,107,122,0.28)');
+          var vg = vctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, w * 0.95);
+          vg.addColorStop(0, 'rgba(242,107,122,0.22)');
           vg.addColorStop(1, 'rgba(21,20,24,0)');
           vctx.fillStyle = vg;
           vctx.fillRect(0, 0, w, h);
+
+          // Stage 1 offscreen: 27x45 = 1,215 micro song tiles
+          megaCanvas = document.createElement('canvas');
+          megaCanvas.width = w; megaCanvas.height = h;
+          var mctx = megaCanvas.getContext('2d');
+          var mCols = 27, mRows = 45, mCw = w / mCols, mCh = h / mRows, mSz = Math.min(mCw, mCh) * 0.82;
+          var allLoaded = true;
+          for (var i = 0; i < mCols * mRows; i++) {
+            var r = (i / mCols) | 0, c = i % mCols;
+            var im = imgs[(i * 7 + r * 3) % imgs.length];
+            if (!im || !im.complete || im.naturalWidth === 0) allLoaded = false;
+            var x = c * mCw + (mCw - mSz) * 0.5, y = r * mCh + (mCh - mSz) * 0.5;
+            if (im && im.complete && im.naturalWidth > 0) mctx.drawImage(im, x, y, mSz, mSz);
+            else { mctx.fillStyle = '#25232d'; mctx.fillRect(x, y, mSz, mSz); }
+          }
+
+          // Stage 2 offscreen: 10x15 = 150 medium song tiles
+          medCanvas = document.createElement('canvas');
+          medCanvas.width = w; medCanvas.height = h;
+          var dctx = medCanvas.getContext('2d');
+          var dCols = 10, dRows = 15, dCw = w / dCols, dCh = h / dRows, dSz = Math.min(dCw, dCh) * 0.78;
+          for (var j = 0; j < dCols * dRows; j++) {
+            var dr = (j / dCols) | 0, dc = j % dCols;
+            var dim = imgs[(j * 5 + dr * 11) % imgs.length];
+            var dx = dc * dCw + (dCw - dSz) * 0.5, dy = dr * dCh + (dCh - dSz) * 0.5;
+            drawRoundedImg(dctx, dim, dx, dy, dSz, 2.5);
+          }
+          megaReady = allLoaded;
         }
 
+        function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+        function easeInOutCubic(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+
+        var stageLabel = 0;
         function drawFrame(now) {
           if (!cvs || !ctx || !document.body.contains(cvs)) return;
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
           var w = cvs.clientWidth || 420, h = cvs.clientHeight || 720;
           if (cvs.width !== Math.round(w * dpr)) { cvs.width = Math.round(w * dpr); cvs.height = Math.round(h * dpr); }
-          ensureVignette(w, h);
+          ensureOffscreen(w, h);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, w, h);
 
           var elapsed = now - t0;
-          var zp = Math.max(0, Math.min(1, (elapsed - 2850) / 760));
-          var easeZ = 1 - Math.pow(1 - zp, 3);
-          var gridScale = 1 + easeZ * 2.25;
-          var gridFade = Math.max(0, 1 - easeZ * 1.18);
+          if (hudTxt) {
+            if (elapsed >= 1500 && stageLabel < 1) {
+              stageLabel = 1;
+              hudTxt.textContent = isEn() ? 'Sector locked · 150 tracks...' : 'Sektor gewählt · 150 Tracks...';
+            } else if (elapsed >= 2950 && stageLabel < 2) {
+              stageLabel = 2;
+              hudTxt.textContent = isEn() ? 'Narrowing down · Top 35...' : 'Eingrenzen · Top 35...';
+            } else if (elapsed >= 4250 && stageLabel < 3) {
+              stageLabel = 3;
+              hudTxt.textContent = isEn() ? 'Match found · #1 Song!' : 'Treffer · #1 Song gefunden!';
+            }
+          }
+          if (hudEl && elapsed >= 4600) {
+            hudEl.style.opacity = '0';
+            hudEl.style.transform = 'translateX(-50%) translateY(-8px)';
+          }
 
-          var padX = 24, padTop = 30, padBot = 30;
-          var cols = 5, rows = 9;
-          var cellW = (w - padX * 2) / cols;
-          var cellH = (h - padTop - padBot) / rows;
-          var tileSz = Math.min(cellW * 0.58, cellH * 0.62);
-
-          if (gridFade > 0.005) {
-            ctx.globalAlpha = gridFade;
-            ctx.drawImage(vgCanvas, 0, 0);
-
+          // STAGE 1 (0 -> 1650ms): 1,215 songs -> select 10x15 sector -> zoom in
+          if (elapsed < 1750) {
+            var z1 = Math.max(0, Math.min(1, (elapsed - 1180) / 520));
+            var e1 = easeInOutCubic(z1);
+            var s1 = 1 + e1 * 1.85;
+            var a1 = z1 < 0.7 ? 0.55 : 0.55 * (1 - (z1 - 0.7) / 0.3);
             ctx.save();
-            ctx.translate(w / 2, h / 2);
-            ctx.scale(gridScale, gridScale);
-            ctx.translate(-w / 2, -h / 2);
+            ctx.translate(w * 0.5, h * 0.5);
+            ctx.scale(s1, s1);
+            ctx.translate(-w * 0.5, -h * 0.5);
+            ctx.globalAlpha = a1;
+            ctx.drawImage(megaCanvas, 0, 0, w, h);
 
-            var spotActive = elapsed >= 200;
-            var u = Math.max(0, Math.min(1, (elapsed - 200) / 2620));
-            var spot = samplePath(u);
-            var spotStrength = spotActive ? Math.min(1, (elapsed - 200) / 220) : 0;
+            var scan1 = Math.min(1, elapsed / 920);
+            var bx1 = w * (0.14 + 0.21 * easeOutCubic(scan1));
+            var by1 = h * (0.12 + 0.19 * easeOutCubic(scan1));
+            var bw1 = w * 0.36, bh1 = h * 0.36;
+            drawScanBracket(bx1, by1, bw1, bh1, '#f26b7a', z1 < 0.85 ? 0.95 : 0);
+            ctx.restore();
+          }
 
-            if (spotActive) {
-              var sx = padX + (spot.x + 0.5) * cellW;
-              var sy = padTop + (spot.y + 0.5) * cellH;
-              var halo = ctx.createRadialGradient(sx, sy, 4, sx, sy, cellW * 2.1);
-              halo.addColorStop(0, 'rgba(242,107,122,' + (0.34 * spotStrength * gridFade).toFixed(3) + ')');
+          // STAGE 2 (1450 -> 3100ms): 150 songs -> select 5x7 sector -> zoom in
+          if (elapsed >= 1450 && elapsed < 3180) {
+            var in2 = Math.min(1, (elapsed - 1450) / 360);
+            var z2 = Math.max(0, Math.min(1, (elapsed - 2620) / 520));
+            var e2 = easeInOutCubic(z2);
+            var s2 = (0.78 + 0.22 * easeOutCubic(in2)) * (1 + e2 * 1.9);
+            var a2 = (elapsed < 1750 ? in2 : 1) * (z2 < 0.7 ? 0.72 : 0.72 * (1 - (z2 - 0.7) / 0.3));
+            ctx.save();
+            ctx.translate(w * 0.5, h * 0.5);
+            ctx.scale(s2, s2);
+            ctx.translate(-w * 0.5, -h * 0.5);
+            ctx.globalAlpha = a2;
+            ctx.drawImage(medCanvas, 0, 0, w, h);
+
+            var scan2 = Math.min(1, Math.max(0, (elapsed - 1600) / 880));
+            var bx2 = w * (0.44 - 0.16 * easeOutCubic(scan2));
+            var by2 = h * (0.18 + 0.14 * easeOutCubic(scan2));
+            var bw2 = w * 0.44, bh2 = h * 0.40;
+            drawScanBracket(bx2, by2, bw2, bh2, '#34d399', z2 < 0.85 ? 0.95 : 0);
+            ctx.restore();
+          }
+
+          // STAGE 3 (2900 -> 5050ms): 5x7 = 35 close-up covers -> spotlight -> #1 morph
+          if (elapsed >= 2900) {
+            var in3 = Math.min(1, (elapsed - 2900) / 360);
+            var zp = Math.max(0, Math.min(1, (elapsed - 4320) / 680));
+            var easeZ = easeOutCubic(zp);
+            var gridScale = (0.82 + 0.18 * easeOutCubic(in3)) * (1 + easeZ * 2.25);
+            var gridFade = (elapsed < 3180 ? in3 : 1) * Math.max(0, 1 - easeZ * 1.18);
+
+            var padX = 12, padTop = 16, padBot = 16;
+            var cols = 5, rows = 7;
+            var cellW = (w - padX * 2) / cols;
+            var cellH = (h - padTop - padBot) / rows;
+            var tileSz = Math.min(cellW * 0.70, cellH * 0.70);
+
+            if (gridFade > 0.005) {
+              ctx.globalAlpha = gridFade;
+              ctx.drawImage(vgCanvas, 0, 0);
+
+              ctx.save();
+              ctx.translate(w / 2, h / 2);
+              ctx.scale(gridScale, gridScale);
+              ctx.translate(-w / 2, -h / 2);
+
+              var u = Math.max(0, Math.min(1, (elapsed - 3000) / 1280));
+              var spotX = 0.5 + 1.6 * Math.sin(u * Math.PI * 1.5) * (1 - u) + 1.5 * u + (2.0 - 1.5) * easeInOutCubic(u);
+              var spotY = 0.8 + 2.4 * Math.sin(u * Math.PI) * (1 - u) + 2.2 * u + (3.0 - 2.2) * easeInOutCubic(u);
+              if (u >= 0.88) { spotX = 2.0; spotY = 3.0; }
+
+              var sx = padX + (spotX + 0.5) * cellW;
+              var sy = padTop + (spotY + 0.5) * cellH;
+              var halo = ctx.createRadialGradient(sx, sy, 4, sx, sy, cellW * 2.2);
+              halo.addColorStop(0, 'rgba(242,107,122,' + (0.36 * gridFade).toFixed(3) + ')');
               halo.addColorStop(1, 'rgba(242,107,122,0)');
               ctx.globalAlpha = 1;
               ctx.fillStyle = halo;
               ctx.fillRect(0, 0, w, h);
-            }
 
-            var litTiles = [];
-            for (var i = 0; i < 45; i++) {
-              if (i === 22 && zp > 0) continue; // Center tile morphs independently into hero cover
-              var r = (i / cols) | 0, c = i % cols;
-              var dx = c - spot.x, dy = r - spot.y;
-              var dist = Math.sqrt(dx * dx + dy * dy);
-              if (spotActive && dist < 1.65) {
-                var rg = (1 - dist / 1.65) * spotStrength;
-                var glow = rg * rg * (3 - 2 * rg);
-                if (glow > 0.04) {
-                  litTiles.push({ i: i, r: r, c: c, glow: glow });
-                  continue;
+              var litTiles = [];
+              for (var k = 0; k < 35; k++) {
+                if (k === 17 && zp > 0) continue;
+                var kr = (k / cols) | 0, kc = k % cols;
+                var dx = kc - spotX, dy = kr - spotY;
+                var dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 1.65) {
+                  var rg = 1 - dist / 1.65;
+                  var glow = rg * rg * (3 - 2 * rg);
+                  if (glow > 0.04) {
+                    litTiles.push({ i: k, r: kr, c: kc, glow: glow });
+                    continue;
+                  }
                 }
+                var cx = padX + kc * cellW + cellW * 0.5;
+                var cy = padTop + kr * cellH + cellH * 0.5;
+                ctx.globalAlpha = 0.16 * gridFade;
+                drawRoundedImg(ctx, k === 17 ? top1Img : imgs[k % imgs.length], cx - tileSz * 0.46, cy - tileSz * 0.46, tileSz * 0.92, 4);
               }
-              var cx = padX + c * cellW + cellW * 0.5;
-              var cy = padTop + r * cellH + cellH * 0.5;
-              ctx.globalAlpha = 0.14 * gridFade;
-              drawRoundedImg(imgs[i], cx - tileSz * 0.48, cy - tileSz * 0.48, tileSz * 0.96, 3);
+
+              if (litTiles.length > 1) litTiles.sort(function (a, b) { return a.glow - b.glow; });
+              for (var m = 0; m < litTiles.length; m++) {
+                var it = litTiles[m];
+                if (it.i === 17 && zp > 0) continue;
+                var lcx = padX + it.c * cellW + cellW * 0.5;
+                var lcy = padTop + it.r * cellH + cellH * 0.5;
+                var drawSz = tileSz * (0.94 + 0.52 * it.glow);
+                ctx.globalAlpha = (0.16 + 0.84 * it.glow) * gridFade;
+                drawRoundedImg(ctx, it.i === 17 ? top1Img : imgs[it.i % imgs.length], lcx - drawSz * 0.5, lcy - drawSz * 0.5, drawSz, 5);
+                ctx.strokeStyle = 'rgba(255,255,255,' + (0.32 * it.glow * gridFade).toFixed(3) + ')';
+                ctx.lineWidth = 1.4;
+                ctx.strokeRect(lcx - drawSz * 0.5, lcy - drawSz * 0.5, drawSz, drawSz);
+              }
+              ctx.restore();
             }
 
-            if (litTiles.length > 1) litTiles.sort(function (a, b) { return a.glow - b.glow; });
-            for (var k = 0; k < litTiles.length; k++) {
-              var it = litTiles[k];
-              if (it.i === 22 && zp > 0) continue;
-              var lcx = padX + it.c * cellW + cellW * 0.5;
-              var lcy = padTop + it.r * cellH + cellH * 0.5;
-              var drawSz = tileSz * (0.96 + 0.58 * it.glow);
-              ctx.globalAlpha = (0.14 + 0.86 * it.glow) * gridFade;
-              drawRoundedImg(imgs[it.i], lcx - drawSz * 0.5, lcy - drawSz * 0.5, drawSz, 4);
-              ctx.strokeStyle = 'rgba(255,255,255,' + (0.28 * it.glow * gridFade).toFixed(3) + ')';
-              ctx.lineWidth = 1.2;
-              ctx.strokeRect(lcx - drawSz * 0.5, lcy - drawSz * 0.5, drawSz, drawSz);
+            if (zp > 0 && elapsed < 5080) {
+              var covEl = document.getElementById('hero-cov-btn');
+              var cRect = covEl ? covEl.getBoundingClientRect() : null;
+              var cvsRect = cvs.getBoundingClientRect();
+              var startX = padX + 2.5 * cellW;
+              var startY = padTop + 3.5 * cellH;
+              var targetX = cRect && cRect.width ? (cRect.left - cvsRect.left + cRect.width * 0.5) : (w * 0.5);
+              var targetY = cRect && cRect.height ? (cRect.top - cvsRect.top + cRect.height * 0.5) : (h * 0.36);
+              var targetSz = (cRect && cRect.width) ? cRect.width : 204;
+              var curX = startX + (targetX - startX) * easeZ;
+              var curY = startY + (targetY - startY) * easeZ;
+              var curSz = tileSz * 1.44 + (targetSz - tileSz * 1.44) * easeZ;
+              var morphAlpha = zp < 0.82 ? 1 : Math.max(0, 1 - (zp - 0.82) / 0.18);
+
+              var aura = ctx.createRadialGradient(curX, curY, curSz * 0.2, curX, curY, curSz * 1.1);
+              aura.addColorStop(0, 'rgba(242,107,122,' + (0.36 * easeZ * morphAlpha).toFixed(3) + ')');
+              aura.addColorStop(1, 'rgba(242,107,122,0)');
+              ctx.globalAlpha = 1;
+              ctx.fillStyle = aura;
+              ctx.fillRect(0, 0, w, h);
+
+              ctx.globalAlpha = morphAlpha;
+              drawRoundedImg(ctx, top1Img, curX - curSz * 0.5, curY - curSz * 0.5, curSz, 6);
             }
-            ctx.restore();
           }
 
-          // Seamless morph of the #1 center tile into the hero cover position
-          if (zp > 0 && elapsed < 3680) {
-            var covEl = document.getElementById('hero-cov-btn');
-            var cRect = covEl ? covEl.getBoundingClientRect() : null;
-            var cvsRect = cvs.getBoundingClientRect();
-            var startX = padX + 2.5 * cellW;
-            var startY = padTop + 4.5 * cellH;
-            var targetX = cRect && cRect.width ? (cRect.left - cvsRect.left + cRect.width * 0.5) : (w * 0.5);
-            var targetY = cRect && cRect.height ? (cRect.top - cvsRect.top + cRect.height * 0.5) : (h * 0.36);
-            var targetSz = (cRect && cRect.width) ? cRect.width : 204;
-            var curX = startX + (targetX - startX) * easeZ;
-            var curY = startY + (targetY - startY) * easeZ;
-            var curSz = tileSz * 1.48 + (targetSz - tileSz * 1.48) * easeZ;
-            var morphAlpha = zp < 0.82 ? 1 : Math.max(0, 1 - (zp - 0.82) / 0.18);
-
-            var aura = ctx.createRadialGradient(curX, curY, curSz * 0.2, curX, curY, curSz * 1.1);
-            aura.addColorStop(0, 'rgba(242,107,122,' + (0.35 * easeZ * morphAlpha).toFixed(3) + ')');
-            aura.addColorStop(1, 'rgba(242,107,122,0)');
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = aura;
-            ctx.fillRect(0, 0, w, h);
-
-            ctx.globalAlpha = morphAlpha;
-            drawRoundedImg(imgs[22], curX - curSz * 0.5, curY - curSz * 0.5, curSz, 6);
-          }
-
-          if (elapsed < 3680) window._vidRafId = requestAnimationFrame(drawFrame);
+          if (elapsed < 5080) window._vidRafId = requestAnimationFrame(drawFrame);
           else ctx.clearRect(0, 0, w, h);
         }
         window._vidRafId = requestAnimationFrame(drawFrame);
 
         setTimeoutSafe(function () {
+          if (revealKey) updateAudioDock(revealKey);
+        }, 4350);
+        setTimeoutSafe(function () {
           var c = document.getElementById('hero-cov-btn');
           if (c) { c.classList.add('zoomed'); setTimeoutSafe(function () { c.classList.add('settled'); }, 480); }
-        }, 3420);
+        }, 4840);
         setTimeoutSafe(function () {
-          swirlEl.classList.add('visible');
+          swirlEl.classList.add('top-center', 'visible');
           ['t-lbl', 't-title', 't-art'].forEach(function (id, idx) {
             setTimeoutSafe(function () {
               var e = document.getElementById(id);
               if (e) e.classList.add('show');
             }, idx * 105);
           });
-        }, 3540);
+        }, 4960);
         setTimeoutSafe(function () {
           var pl = document.getElementById('t-plays-lbl'), pc = document.getElementById('wrap-plays-counter');
           if (pl) pl.classList.add('show');
           if (pc) { pc.classList.add('show'); triggerOdometer(pc); }
-        }, 4050);
+        }, 5480);
         setTimeoutSafe(function () {
           var fp = document.getElementById('t-fact-pill');
           if (fp) fp.classList.add('show');
-        }, 5350);
+        }, 6750);
 
         document.getElementById('hero-cov-btn').onclick = function (e) {
           e.stopPropagation();
@@ -1098,9 +1203,9 @@
           sp_2023: ['shiatsu', 'shiatsu', 'shiatsu', 'shiatsu', 'shiatsu']
         };
         if (isFull2026) {
-          if (curSlide !== 10) updateAudioDock(null);
+          if (curSlide !== 10 && curSlide !== 2) updateAudioDock(null);
         } else {
-          if (curSlide !== 3 && curSlide !== 4) {
+          if (curSlide !== 1 && curSlide !== 3 && curSlide !== 4) {
             updateAudioDock((archSlideKeys[curYear] && archSlideKeys[curYear][curSlide]) || 'skyhigh');
           }
         }
@@ -1128,7 +1233,12 @@
               '</div>';
             return;
           }
-          if (curSlide === 1) { runSmoothTopSongChoreo(pack, top1, yrShort, false); return; }
+          if (curSlide === 1) {
+            var archRevKey = (archSlideKeys[curYear] && archSlideKeys[curYear][1]) || 'skyhigh';
+            var archSearchKey = archRevKey === 'skyhigh' ? 'holdonme' : 'skyhigh';
+            runSmoothTopSongChoreo(pack, top1, yrShort, false, archSearchKey, archRevKey);
+            return;
+          }
           if (curSlide === 2) {
             brandEl.style.color = '#f26b7a';
             var archShowAll = false;
@@ -1323,9 +1433,9 @@
           return;
         }
 
-        // SLIDE 2 (KARTE 3): Smooth Spotify Video Choreografie (Safer With You · 2,997)
+        // SLIDE 2 (KARTE 3): 3-Stage Hierarchical Song Search -> Reveal #1 (Safer With You · 2,997)
         if (curSlide === 2) {
-          runSmoothTopSongChoreo(pack, top1, '2026', true);
+          runSmoothTopSongChoreo(pack, top1, '2026', true, 'skyhigh', 'safer');
           return;
         }
 
