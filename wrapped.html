@@ -207,6 +207,42 @@
     }
     #slide-body::-webkit-scrollbar { display: none; }
     #slide-body .interactive { pointer-events: auto; }
+    /* Top Minimalist Now-Playing Bubble + Smart Marquee */
+    .np-wrap {
+      display: flex; justify-content: center; margin-top: 6px;
+    }
+    #now-playing-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      max-width: 215px; padding: 3.5px 10px 3.5px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16);
+      font-size: 10.5px; font-weight: 700; color: #f8fafc;
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    #now-playing-pill.visible { opacity: 1; }
+    .eq-bars { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 10px; flex-shrink: 0; }
+    .eq-bars span {
+      width: 2px; background: #1db954; border-radius: 2px;
+      animation: eqBounce 0.75s ease-in-out infinite alternate;
+    }
+    .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
+    .eq-bars.paused span { animation: none; height: 3px !important; opacity: 0.5; }
+    @keyframes eqBounce { 0% { height: 3px; } 100% { height: 10px; } }
+    .np-marquee-box {
+      overflow: hidden; white-space: nowrap; flex: 1; min-width: 0;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    }
+    .np-marquee-txt { display: inline-block; white-space: nowrap; }
+    .np-marquee-txt.scrolling { animation: npScroll var(--np-dur, 8s) linear infinite; padding-left: 10px; }
+    @keyframes npScroll {
+      0%, 15% { transform: translateX(0); }
+      85%, 100% { transform: translateX(var(--np-shift, -40px)); }
+    }
+    .place-chip.interactive { cursor: pointer; transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+    .place-chip.interactive:hover { transform: scale(1.03); }
+    .place-chip.playing { border-color: #1db954; box-shadow: 0 0 22px rgba(29,185,84,0.45); }
+
     .share-pill {
       display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
       padding: 7px 15px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22);
@@ -466,6 +502,12 @@
             <button type="button" class="ctrl-btn" id="btn-play-pause">⏸</button>
           </div>
         </div>
+        <div class="np-wrap">
+          <div id="now-playing-pill">
+            <span class="eq-bars" id="np-eq"><span></span><span></span><span></span></span>
+            <div class="np-marquee-box" id="np-box"><span class="np-marquee-txt" id="np-txt">Safer With You · Luca Casella</span></div>
+          </div>
+        </div>
       </div>
 
       <div id="slide-body"></div>
@@ -516,49 +558,110 @@
       var langBtn = document.getElementById('btn-lang-toggle');
       var bgmEl = document.getElementById('wrapped-bgm');
       var audioBtn = document.getElementById('btn-audio-toggle');
+      var npPillEl = document.getElementById('now-playing-pill');
+      var npBoxEl = document.getElementById('np-box');
+      var npTxtEl = document.getElementById('np-txt');
+      var npEqEl = document.getElementById('np-eq');
       var audioOn = true;
       var lastAudioTrackId = '';
+      var introCtx = null, introGain = null;
 
-      var PREVIEW_URLS = {
-        '1Gnx1vhghRUFTqW642oylg': 'https://p.scdn.co/mp3-preview/ccf08a368e70c2d077a91e028adbd0e6c69f8483',
-        '0kPcCxxva0cxrmJLirDQKI': 'https://p.scdn.co/mp3-preview/24f2ed6da9a178d23407ada25cfbac9799d80399',
-        '0Id4mflvticjdKDRkyEkWZ': 'https://p.scdn.co/mp3-preview/9b4a9381ecdb7f1edc58ef367a2ed5ad16a62ebf',
-        '0V974mM8J4ghh0nSseFr9z': 'https://p.scdn.co/mp3-preview/a6dd10d92de54da9e3b8111db0eda15ef284a7af',
-        '48HVybu7NmepXgJahZuYTd': 'https://p.scdn.co/mp3-preview/98a3491ac359a9c844ead297f1995d74092b70c8',
-        '5L8C1PZGCpZf8STcN79H5j': 'https://p.scdn.co/mp3-preview/b0f8146b036f3b5ef6d5abf877dea327bfe6c606',
-        '4S5cEg20PUL5SljJC59Rvg': 'https://p.scdn.co/mp3-preview/c55c361d14c8ea052307ca4231ce6f6917a681bb',
-        '0eWmckh5yefvjUsuUyb1Sf': 'https://p.scdn.co/mp3-preview/ec9a7b2258120d0928b7ba79563bbf834ab2673b'
+      function stopIntroAmbient() {
+        if (introGain && introCtx) {
+          try {
+            introGain.gain.exponentialRampToValueAtTime(0.0001, introCtx.currentTime + 0.35);
+            var oldCtx = introCtx;
+            setTimeout(function () { try { oldCtx.close(); } catch (e) {} }, 400);
+          } catch (e) {}
+        }
+        introCtx = null; introGain = null;
+      }
+
+      function startIntroAmbient() {
+        if (started || !audioOn || introCtx) return;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        try {
+          introCtx = new AC();
+          introGain = introCtx.createGain();
+          introGain.gain.setValueAtTime(0.001, introCtx.currentTime);
+          introGain.gain.exponentialRampToValueAtTime(0.08, introCtx.currentTime + 1.2);
+          var filter = introCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 680;
+          filter.connect(introGain);
+          introGain.connect(introCtx.destination);
+          // Warm dreamy Wrapped synth chord (Fmaj9: F3, A3, C4, E4, G4)
+          [174.61, 220.0, 261.63, 329.63, 392.0].forEach(function (freq, idx) {
+            var osc = introCtx.createOscillator();
+            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.value = freq;
+            osc.detune.value = (idx - 2) * 5;
+            osc.connect(filter);
+            osc.start();
+          });
+        } catch (e) { introCtx = null; }
+      }
+
+      var TRACK_META = {
+        'safer': { url: 'https://p.scdn.co/mp3-preview/ccf08a368e70c2d077a91e028adbd0e6c69f8483', label: 'Safer With You · Luca Casella' },
+        'dufehlst': { url: 'https://p.scdn.co/mp3-preview/24f2ed6da9a178d23407ada25cfbac9799d80399', label: 'Du Fehlst Mir · Luca Casella' },
+        'skyhigh': { url: 'https://p.scdn.co/mp3-preview/9b4a9381ecdb7f1edc58ef367a2ed5ad16a62ebf', label: 'Sky High · Elektronomia' },
+        'lightmeup': { url: 'https://p.scdn.co/mp3-preview/a6dd10d92de54da9e3b8111db0eda15ef284a7af', label: 'Light Me Up · Luca Casella' },
+        'overrated': { url: 'https://p.scdn.co/mp3-preview/98a3491ac359a9c844ead297f1995d74092b70c8', label: 'Overrated · Gus Jeffers' },
+        'unforgettable': { url: 'https://p.scdn.co/mp3-preview/b0f8146b036f3b5ef6d5abf877dea327bfe6c606', label: 'Unforgettable · Marcus & Martinus' },
+        'holdonme': { url: 'https://p.scdn.co/mp3-preview/c55c361d14c8ea052307ca4231ce6f6917a681bb', label: 'Hold On Me · Oscar Stembridge' },
+        'littlebird': { url: 'https://p.scdn.co/mp3-preview/ec9a7b2258120d0928b7ba79563bbf834ab2673b', label: 'Little Bird · Oscar Stembridge' },
+        'kian': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview112/v4/6b/5c/4b/6b5c4bd1-f05e-310e-d0fb-6cd18c5b5f8f/mzaf_7159519070293297119.plus.aac.p.m4a', label: 'Kian · VDSIS, Milan, Artur, Tyler, Max460' },
+        'hei': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d2/35/1f/d2351fe5-f9ef-3260-9176-b0f13548493f/mzaf_11475698821865998354.plus.aac.p.m4a', label: 'Hei · Marcus & Martinus' }
       };
 
-      var SLIDE_TRACK_IDS = [
-        '1Gnx1vhghRUFTqW642oylg', // 0: Safer With You
-        '4S5cEg20PUL5SljJC59Rvg', // 1: Hold On Me
-        '1Gnx1vhghRUFTqW642oylg', // 2: Safer With You
-        '0Id4mflvticjdKDRkyEkWZ', // 3: Sky High
-        '0kPcCxxva0cxrmJLirDQKI', // 4: Du Fehlst Mir
-        '0V974mM8J4ghh0nSseFr9z', // 5: Light Me Up
-        '5L8C1PZGCpZf8STcN79H5j', // 6: Unforgettable
-        '4S5cEg20PUL5SljJC59Rvg', // 7: Hold On Me
-        '48HVybu7NmepXgJahZuYTd', // 8: Overrated
-        '5L8C1PZGCpZf8STcN79H5j', // 9: Unforgettable
-        '48HVybu7NmepXgJahZuYTd', // 10: Overrated
-        '1Gnx1vhghRUFTqW642oylg', // 11: VDSIS / Top Track
-        '4S5cEg20PUL5SljJC59Rvg'  // 12: Chronik
+      var SLIDE_TRACK_KEYS = [
+        'safer',         // 0: Hörzeit
+        'kian',          // 1: Listening Age 26 (VDSIS)
+        'safer',         // 2: Top Song (Safer With You)
+        'skyhigh',       // 3: 4.392 Songs
+        'safer',         // 4: Top 5 / Top 20 Songs
+        'skyhigh',       // 5: Top Genres
+        'unforgettable', // 6: Sound Status
+        'overrated',     // 7: 43 Playlists
+        'overrated',     // 8: Listening Place (Overrated default, Light Me Up interactive)
+        'hei',           // 9: Top Albums (Hei #1)
+        'overrated',     // 10: Top 5 Artists Deck (starts at #5 Gus Jeffers)
+        'kian',          // 11: #1 VDSIS Spotlight (VDSIS track!)
+        'holdonme'       // 12: Chronik 2022–2026
       ];
 
-      function updateAudioDock(trackId) {
+      function updateNowPlayingPill(labelText) {
+        if (!npPillEl || !npTxtEl || !npBoxEl) return;
+        npPillEl.classList.add('visible');
+        npTxtEl.classList.remove('scrolling');
+        npTxtEl.textContent = labelText || 'Safer With You · Luca Casella';
+        if (npEqEl) npEqEl.classList.toggle('paused', !audioOn);
+        requestAnimationFrame(function () {
+          var over = npTxtEl.scrollWidth - npBoxEl.clientWidth;
+          if (over > 4) {
+            npTxtEl.style.setProperty('--np-shift', '-' + (over + 14) + 'px');
+            npTxtEl.style.setProperty('--np-dur', Math.max(5.5, (over / 18) + 3).toFixed(1) + 's');
+            npTxtEl.classList.add('scrolling');
+          }
+        });
+      }
+
+      function updateAudioDock(trackKey) {
         if (!bgmEl) return;
+        var key = trackKey || SLIDE_TRACK_KEYS[curSlide] || 'safer';
+        var meta = TRACK_META[key] || TRACK_META.safer;
+        updateNowPlayingPill(meta.label);
         if (!audioOn) {
           bgmEl.pause();
           return;
         }
-        var tid = trackId || SLIDE_TRACK_IDS[curSlide] || '1Gnx1vhghRUFTqW642oylg';
-        var url = PREVIEW_URLS[tid] || PREVIEW_URLS['1Gnx1vhghRUFTqW642oylg'];
         bgmEl.loop = true;
         bgmEl.volume = 0.55;
-        if (lastAudioTrackId !== tid && url) {
-          lastAudioTrackId = tid;
-          bgmEl.src = url;
+        if (lastAudioTrackId !== key && meta.url) {
+          lastAudioTrackId = key;
+          bgmEl.src = meta.url;
           bgmEl.currentTime = 0;
         }
         if (started && bgmEl.paused) {
@@ -898,9 +1001,8 @@
         if (sonarEl) sonarEl.className = 'sonar-layer';
         burstEl.className = 'starburst-layer';
         brandEl.style.color = '#f26b7a';
-        var firstUrl = (top1 && top1.url) || '';
-        var firstTidM = firstUrl.match(/track\/([A-Za-z0-9]+)/);
-        updateAudioDock(isFull2026 ? null : (firstTidM ? firstTidM[1] : null));
+        var archAudioKey = curYear === 'sp_2025' ? 'holdonme' : (curYear === 'sp_2024' ? 'skyhigh' : 'safer');
+        updateAudioDock(isFull2026 ? null : archAudioKey);
 
         // ARCHIVE YEARS (2025, 2024, 2023)
         if (!isFull2026) {
@@ -1187,21 +1289,34 @@
           return;
         }
 
-        // SLIDE 8 (KARTE 9): Gamingpigs Listening Place (Luxe Shower + Floating Track Chips)
+        // SLIDE 8 (KARTE 9): Gamingpigs Listening Place (Luxe Shower + Interaktive Song-Chips)
         if (curSlide === 8) {
           swirlEl.classList.add('visible');
           brandEl.style.color = '#c4e854';
-          bodyEl.innerHTML = '' +
-            '<p class="fade-up" style="font-family:var(--font-mono);font-size:10.5px;color:#bef264;letter-spacing:0.12em;margin-bottom:8px;">' + (isEn() ? "GAMINGPIG'S LISTENING PLACE" : 'GAMINGPIGS LISTENING PLACE') + '</p>' +
-            '<div class="place-portal fade-up d1">' +
-              '<div style="font-size:38px;margin-bottom:6px;">🚿✨</div>' +
-              '<h2 style="font-size:24px;font-weight:900;color:#f472b6;line-height:1.15;margin-bottom:14px;">' + (isEn() ? 'A luxe shower with good acoustics' : (hl.listeningPlace || 'Luxus-Dusche mit guter Akustik')) + '</h2>' +
-              '<div style="display:flex;flex-direction:column;gap:9px;align-items:center;margin-bottom:14px;">' +
-                '<div class="place-chip"><img src="' + ((artists[4] && artists[4].cover) || pack.cover) + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;"><div><div>Overrated</div><div style="font-size:10px;color:#94a3b8;">Gus Jeffers</div></div></div>' +
-                '<div class="place-chip"><img src="' + ((tracks[3] && tracks[3].cover) || pack.cover) + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;"><div><div>Light Me Up</div><div style="font-size:10px;color:#94a3b8;">Luca Casella</div></div></div>' +
-              '</div>' +
-              '<p style="font-size:11.5px;color:#fda4af;line-height:1.45;">' + (isEn() ? 'Because Gamingpig listened to <strong>dramatic hooks</strong> and <strong>scream-along choruses</strong>.' : 'Weil Gamingpig auf <strong>dramatische Hooks</strong> &amp; <strong>Mitsing-Refrains</strong> gesetzt hat.') + '</p>' +
-            '</div>';
+          var lpActive = 'overrated';
+          function renderPlace() {
+            bodyEl.innerHTML = '' +
+              '<p class="fade-up" style="font-family:var(--font-mono);font-size:10.5px;color:#bef264;letter-spacing:0.12em;margin-bottom:8px;">' + (isEn() ? "GAMINGPIG'S LISTENING PLACE" : 'GAMINGPIGS LISTENING PLACE') + '</p>' +
+              '<div class="place-portal fade-up d1">' +
+                '<div style="font-size:38px;margin-bottom:6px;">🚿✨</div>' +
+                '<h2 style="font-size:24px;font-weight:900;color:#f472b6;line-height:1.15;margin-bottom:14px;">' + (isEn() ? 'A luxe shower with good acoustics' : (hl.listeningPlace || 'Luxus-Dusche mit guter Akustik')) + '</h2>' +
+                '<div style="display:flex;flex-direction:column;gap:9px;align-items:center;margin-bottom:14px;">' +
+                  '<button type="button" class="place-chip interactive ' + (lpActive === 'overrated' ? 'playing' : '') + '" data-pk="overrated"><img src="' + ((artists[4] && artists[4].cover) || pack.cover) + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;"><div><div>Overrated ' + (lpActive === 'overrated' ? '🔊' : '▶') + '</div><div style="font-size:10px;color:#94a3b8;">Gus Jeffers</div></div></button>' +
+                  '<button type="button" class="place-chip interactive ' + (lpActive === 'lightmeup' ? 'playing' : '') + '" data-pk="lightmeup"><img src="' + ((tracks[3] && tracks[3].cover) || pack.cover) + '" style="width:28px;height:28px;border-radius:6px;object-fit:cover;"><div><div>Light Me Up ' + (lpActive === 'lightmeup' ? '🔊' : '▶') + '</div><div style="font-size:10px;color:#94a3b8;">Luca Casella</div></div></button>' +
+                '</div>' +
+                '<p style="font-size:11.5px;color:#fda4af;line-height:1.45;">' + (isEn() ? 'Tap a song to preview · dramatic hooks &amp; scream-along choruses.' : 'Song antippen für Preview · <strong>dramatische Hooks</strong> &amp; <strong>Mitsing-Refrains</strong>.') + '</p>' +
+              '</div>';
+            bodyEl.querySelectorAll('[data-pk]').forEach(function (btn) {
+              btn.onclick = function (e) {
+                e.stopPropagation();
+                lpActive = btn.getAttribute('data-pk');
+                if (!audioOn) { audioOn = true; if (audioBtn) audioBtn.textContent = '🔊'; }
+                updateAudioDock(lpActive);
+                renderPlace();
+              };
+            });
+          }
+          renderPlace();
           return;
         }
 
@@ -1244,11 +1359,11 @@
           setPaused(true);
           brandEl.style.color = '#a5b4fc';
           var artistDetails = [
-            { rank: '#1', ord: '1ST TOP ARTIST', name: (artists[0] && artists[0].name) || 'VDSIS', cover: (artists[0] && artists[0].cover) || pack.cover, fan: '0.001%', global: '4', listeners: '171.727', outperformed: '171.723', first: 'Jan 1', tracksPlayed: '31', days: '312', power: '940', topSong: 'Der Junge mit dem A', topCover: (artists[0] && artists[0].cover) || pack.cover, badge: isEn() ? '💎 #4 OF 171,727 MONTHLY LISTENERS' : '💎 #4 VON 171.727 MONATL. HÖRERN' },
-            { rank: '#2', ord: '2ND TOP ARTIST', name: (artists[1] && artists[1].name) || 'Luca Casella', cover: (artists[1] && artists[1].cover) || pack.cover, fan: '0.05%', global: '5', listeners: '1.865', outperformed: '1.860', first: 'Jan 1', tracksPlayed: '18', days: '295', power: '880', topSong: 'Safer With You', topCover: (tracks[0] && tracks[0].cover) || pack.cover, badge: isEn() ? '🔥 #5 OF 1,865 MONTHLY LISTENERS' : '🔥 #5 VON 1.865 MONATL. HÖRERN' },
-            { rank: '#3', ord: '3RD TOP ARTIST', name: (artists[2] && artists[2].name) || 'Marcus & Martinus', cover: (artists[2] && artists[2].cover) || pack.cover, fan: '0.005%', global: '210', listeners: '1.245.202', outperformed: '1.244.992', first: 'Jan 1', tracksPlayed: '22', days: '290', power: '970', topSong: 'Unforgettable', topCover: (artists[2] && artists[2].cover) || pack.cover, badge: isEn() ? '⚡ #210 OF 1,245,202 MONTHLY LISTENERS' : '⚡ #210 VON 1.245.202 MONATL. HÖRERN' },
-            { rank: '#4', ord: '4TH TOP ARTIST', name: (artists[3] && artists[3].name) || 'Oscar Stembridge', cover: (artists[3] && artists[3].cover) || pack.cover, fan: '0.005%', global: '9', listeners: '22.023', outperformed: '22.014', first: 'Jan 1', tracksPlayed: '27', days: '284', power: '940', topSong: 'Hold On Me', topCover: (artists[3] && artists[3].cover) || pack.cover, badge: isEn() ? '🌟 #9 OF 22,023 MONTHLY LISTENERS' : '🌟 #9 VON 22.023 MONATL. HÖRERN' },
-            { rank: '#5', ord: '5TH TOP ARTIST', name: (artists[4] && artists[4].name) || 'Gus Jeffers', cover: (artists[4] && artists[4].cover) || pack.cover, fan: '0.005%', global: '1', listeners: '1.791', outperformed: '1.790', first: 'Jan 1', tracksPlayed: '24', days: '281', power: '961', topSong: 'Overrated', topCover: (artists[4] && artists[4].cover) || pack.cover, badge: isEn() ? '👑 #1 OF 1,791 MONTHLY LISTENERS (100%!)' : '👑 #1 VON 1.791 MONATL. HÖRERN (100%!)' }
+            { audioKey: 'kian', rank: '#1', ord: '1ST TOP ARTIST', name: (artists[0] && artists[0].name) || 'VDSIS', cover: (artists[0] && artists[0].cover) || pack.cover, fan: '0.001%', global: '4', listeners: '171.727', outperformed: '171.723', first: 'Jan 1', tracksPlayed: '31', days: '312', power: '940', topSong: 'Der Junge mit dem A', topCover: (artists[0] && artists[0].cover) || pack.cover, badge: isEn() ? '💎 #4 OF 171,727 MONTHLY LISTENERS' : '💎 #4 VON 171.727 MONATL. HÖRERN' },
+            { audioKey: 'safer', rank: '#2', ord: '2ND TOP ARTIST', name: (artists[1] && artists[1].name) || 'Luca Casella', cover: (artists[1] && artists[1].cover) || pack.cover, fan: '0.05%', global: '5', listeners: '1.865', outperformed: '1.860', first: 'Jan 1', tracksPlayed: '18', days: '295', power: '880', topSong: 'Safer With You', topCover: (tracks[0] && tracks[0].cover) || pack.cover, badge: isEn() ? '🔥 #5 OF 1,865 MONTHLY LISTENERS' : '🔥 #5 VON 1.865 MONATL. HÖRERN' },
+            { audioKey: 'unforgettable', rank: '#3', ord: '3RD TOP ARTIST', name: (artists[2] && artists[2].name) || 'Marcus & Martinus', cover: (artists[2] && artists[2].cover) || pack.cover, fan: '0.005%', global: '210', listeners: '1.245.202', outperformed: '1.244.992', first: 'Jan 1', tracksPlayed: '22', days: '290', power: '970', topSong: 'Unforgettable', topCover: (artists[2] && artists[2].cover) || pack.cover, badge: isEn() ? '⚡ #210 OF 1,245,202 MONTHLY LISTENERS' : '⚡ #210 VON 1.245.202 MONATL. HÖRERN' },
+            { audioKey: 'holdonme', rank: '#4', ord: '4TH TOP ARTIST', name: (artists[3] && artists[3].name) || 'Oscar Stembridge', cover: (artists[3] && artists[3].cover) || pack.cover, fan: '0.005%', global: '9', listeners: '22.023', outperformed: '22.014', first: 'Jan 1', tracksPlayed: '27', days: '284', power: '940', topSong: 'Hold On Me', topCover: (artists[3] && artists[3].cover) || pack.cover, badge: isEn() ? '🌟 #9 OF 22,023 MONTHLY LISTENERS' : '🌟 #9 VON 22.023 MONATL. HÖRERN' },
+            { audioKey: 'overrated', rank: '#5', ord: '5TH TOP ARTIST', name: (artists[4] && artists[4].name) || 'Gus Jeffers', cover: (artists[4] && artists[4].cover) || pack.cover, fan: '0.005%', global: '1', listeners: '1.791', outperformed: '1.790', first: 'Jan 1', tracksPlayed: '24', days: '281', power: '961', topSong: 'Overrated', topCover: (artists[4] && artists[4].cover) || pack.cover, badge: isEn() ? '👑 #1 OF 1,791 MONTHLY LISTENERS (100%!)' : '👑 #1 VON 1.791 MONATL. HÖRERN (100%!)' }
           ];
           var deckOrder = [4, 3, 2, 1, 0];
           var deckPos = 0;
@@ -1272,6 +1387,7 @@
             }
             var d = artistDetails[deckOrder[deckPos]];
             var isLastCard = (deckPos === deckOrder.length - 1);
+            updateAudioDock(d.audioKey);
             bodyEl.innerHTML = '' +
               '<div style="font-size:15px;font-weight:900;color:#e0e7ff;margin-bottom:3px;">' + d.rank + ' · ' + d.name + '</div>' +
               '<div style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(250,204,21,0.16);border:1px solid rgba(250,204,21,0.42);color:#fde047;font-size:10px;font-weight:900;margin-bottom:8px;">' + d.badge + '</div>' +
@@ -1500,8 +1616,10 @@
           };
         });
 
+        startScreenEl.onpointerdown = function () { startIntroAmbient(); };
         document.getElementById('btn-start-wrapped').onclick = function () {
           started = true;
+          stopIntroAmbient();
           startScreenEl.classList.add('hidden');
           goSlide(0);
           updateAudioDock();
