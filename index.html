@@ -4995,21 +4995,25 @@ html.gp-desktop #standby-track-art-wrap {
 }
 
 /* Track Change Animation Styles */
-#music-card-artwork,
-#standby-track-art,
-#track-info-container,
-#standby-track-text {
-    transition: opacity 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+@keyframes gpTrackArtSwap {
+    0%   { opacity: 1; transform: scale(1) rotate(0deg); }
+    24%  { opacity: 0.38; transform: scale(0.89) rotate(-1.6deg); }
+    66%  { opacity: 1; transform: scale(1.045) rotate(0.4deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
-.track-crossfading #music-card-artwork,
+@keyframes gpTrackTextSwap {
+    0%   { opacity: 1; transform: translate3d(0, 0, 0); }
+    24%  { opacity: 0.12; transform: translate3d(0, 12px, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.track-crossfading #media-container,
 .track-crossfading #standby-track-art-wrap {
-    opacity: 0.25 !important;
-    transform: scale(0.96) !important;
+    animation: gpTrackArtSwap 0.72s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    box-shadow: 0 0 36px rgba(16, 185, 129, 0.35), 0 12px 32px rgba(0, 0, 0, 0.8) !important;
 }
 .track-crossfading #track-info-container,
 .track-crossfading #standby-track-text {
-    opacity: 0.25 !important;
-    transform: translateY(4px) !important;
+    animation: gpTrackTextSwap 0.68s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
 :is(html.gp-android, html.gp-mobile) :is(.glass-card, #header-section, #footer-bubble, #footer-expandable-menu)::before { display: none !important; }
@@ -21467,16 +21471,26 @@ let shareCardLoading;
             }
         };
 
+        let songChangeTransitionTimer = null;
         function triggerSongChangeVisualTransition() {
             if (!isSongAnimationEnabled() || document.body.classList.contains('low-end')) return;
             const card = document.getElementById('main-music-card');
             const sbCard = document.getElementById('standby-nowplaying');
-            if (card) card.classList.add('track-crossfading');
-            if (sbCard) sbCard.classList.add('track-crossfading');
-            setTimeout(() => {
+            if (songChangeTransitionTimer) {
+                clearTimeout(songChangeTransitionTimer);
+                songChangeTransitionTimer = null;
+            }
+            [card, sbCard].forEach(el => {
+                if (!el) return;
+                el.classList.remove('track-crossfading');
+                void el.offsetWidth;
+                el.classList.add('track-crossfading');
+            });
+            songChangeTransitionTimer = setTimeout(() => {
                 if (card) card.classList.remove('track-crossfading');
                 if (sbCard) sbCard.classList.remove('track-crossfading');
-            }, 320);
+                songChangeTransitionTimer = null;
+            }, 750);
         }
 
         function setupStandbyMarquee() {
