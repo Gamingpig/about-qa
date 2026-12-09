@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Gamingpig · Spotify Wrapped 2026 Experience (QA)</title>
+  <title>Gamingpig · Spotify Wrapped 2026 Complete Experience (QA)</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -101,7 +101,7 @@
       padding: max(14px, env(safe-area-inset-top)) 14px 8px;
       background: linear-gradient(180deg, rgba(0,0,0,0.72) 0%, transparent 100%);
     }
-    .seg-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 10px; }
+    .seg-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3.5px; margin-bottom: 10px; }
     .seg-track { height: 3px; border-radius: 999px; background: rgba(255,255,255,0.22); overflow: hidden; cursor: pointer; }
     .seg-fill {
       width: 100%; height: 100%; background: #fff;
@@ -126,10 +126,8 @@
     }
     .yr-btn.active { background: #1db954; border-color: #1db954; color: #05130a; }
 
-    /* Tap Zones (Left 28% / Right 72% behind interactive cards) */
-    #tap-prev, #tap-next {
-      position: absolute; top: 76px; bottom: 58px; z-index: 12; cursor: pointer;
-    }
+    /* Tap Zones */
+    #tap-prev, #tap-next { position: absolute; top: 76px; bottom: 58px; z-index: 12; cursor: pointer; }
     #tap-prev { left: 0; width: 28%; }
     #tap-next { right: 0; width: 72%; }
 
@@ -152,7 +150,7 @@
     .nav-btns { display: flex; align-items: center; gap: 6px; }
     .slide-num { font-family: var(--font-mono); font-size: 10.5px; color: rgba(255,255,255,0.55); margin-right: 4px; }
 
-    /* ============== VIDEO COVER MOSAIC REVEAL ============== */
+    /* ============== VIDEO MOSAIC REVEAL ============== */
     .mosaic-grid {
       position: absolute; inset: 46px 16px 50px; z-index: 14;
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
@@ -174,36 +172,61 @@
       animation: coverZoomIn 0.72s cubic-bezier(0.22,1,0.36,1) both;
     }
     .top-song-cover img { width: 100%; height: 100%; object-fit: cover; }
-    @keyframes coverZoomIn {
-      from { opacity: 0; transform: scale(0.58); }
-      to { opacity: 1; transform: scale(1); }
-    }
+    @keyframes coverZoomIn { from { opacity: 0; transform: scale(0.58); } to { opacity: 1; transform: scale(1); } }
 
     .fade-up { animation: fadeUp 0.48s cubic-bezier(0.22,1,0.36,1) both; }
     .d1 { animation-delay: 0.14s; }
     .d2 { animation-delay: 0.28s; }
     .d3 { animation-delay: 0.42s; }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translate3d(0, 12px, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    @keyframes fadeUp { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+
+    /* VDSIS #1 Spotlight Hero Card + Holographic Shimmer */
+    .vdsis-hero-card {
+      position: relative; width: 248px; border-radius: 22px; padding: 18px 26px 16px 18px;
+      text-align: left; color: #fff; overflow: hidden; cursor: pointer;
+      background: linear-gradient(145deg, #f3e8c8 0%, #93c5fd 32%, #6366f1 68%, #34d399 100%);
+      box-shadow: 0 26px 68px rgba(56,189,248,0.34), inset 0 1px 0 rgba(255,255,255,0.6);
+      animation: vdsisFlipIn 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .vdsis-hero-card::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.48) 50%, transparent 75%);
+      transform: translate3d(-130%, 0, 0);
+      animation: vdsisFoilSweep 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes vdsisFlipIn {
+      from { opacity: 0; transform: scale(0.68) rotate(-6deg); }
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes vdsisFoilSweep {
+      0%, 35% { transform: translate3d(-130%, 0, 0); }
+      100% { transform: translate3d(130%, 0, 0); }
     }
 
     /* Collector Cards 2+3 */
     .cards-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-bottom: 10px; }
-    .cards-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-bottom: 12px; }
+    .cards-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-bottom: 10px; }
     .collector-card {
       position: relative; border-radius: 14px; padding: 10px 18px 9px 10px;
       text-align: left; color: #fff; overflow: hidden; cursor: pointer;
       background: linear-gradient(145deg, #f3e8c8 0%, #93c5fd 35%, #6366f1 70%, #34d399 100%);
       box-shadow: 0 12px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.45);
-      animation: cardPop 0.46s cubic-bezier(0.22,1,0.36,1) both;
+      animation: cardFlipPop 0.56s cubic-bezier(0.22,1,0.36,1) both;
       transition: transform 0.16s ease;
+    }
+    .collector-card::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.28) 50%, transparent 70%);
+      transform: translate3d(-130%, 0, 0);
+      animation: vdsisFoilSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
     }
     .collector-card:hover { transform: translate3d(0, -3px, 0) scale(1.02); }
     .collector-card:active { transform: scale(0.97); }
-    @keyframes cardPop {
-      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.92); }
-      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    @keyframes cardFlipPop {
+      from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.84) rotate(-3deg); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
     }
     .c-avatar {
       width: 56px; height: 56px; border-radius: 999px; overflow: hidden;
@@ -228,13 +251,12 @@
     .alb-tile {
       position: absolute; border-radius: 8px; overflow: hidden;
       box-shadow: 0 14px 30px rgba(0,0,0,0.75); border: 1px solid rgba(255,255,255,0.22);
-      animation: cardPop 0.44s cubic-bezier(0.22,1,0.36,1) both;
+      animation: cardFlipPop 0.48s cubic-bezier(0.22,1,0.36,1) both;
       cursor: pointer; transition: transform 0.16s ease;
     }
     .alb-tile:hover { transform: scale(1.06) !important; z-index: 20 !important; }
     .alb-tile img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Interactive List Items */
     .track-pill {
       display: flex; align-items: center; gap: 10px; width: 100%;
       padding: 8px 11px; border-radius: 13px;
@@ -244,7 +266,6 @@
     }
     .track-pill:hover { background: rgba(255,255,255,0.12); transform: translate3d(3px, 0, 0); }
 
-    /* Genre Stack */
     .genre-row {
       display: flex; align-items: center; gap: 14px; width: 100%;
       padding: 12px 4px; border-top: 1px solid rgba(255,255,255,0.34);
@@ -252,10 +273,9 @@
     }
     .genre-row:last-child { border-bottom: 1px solid rgba(255,255,255,0.34); }
 
-    /* Interactive Detail Sheet Overlay inside Story */
     #detail-sheet {
       position: absolute; inset: 0; z-index: 50;
-      background: rgba(8, 10, 18, 0.92);
+      background: rgba(8, 10, 18, 0.94);
       display: none; flex-direction: column; align-items: center; justify-content: center;
       padding: 26px; text-align: center;
     }
@@ -277,11 +297,9 @@
       <div class="starburst-layer" id="starburst-bg"></div>
       <div class="thermal-swirl" id="swirl-bg"></div>
 
-      <!-- Tap Navigation Zones -->
       <div id="tap-prev" title="Vorherige Story"></div>
       <div id="tap-next" title="Nächste Story"></div>
 
-      <!-- Top Chrome -->
       <div id="story-chrome">
         <div class="seg-row" id="seg-row">
           <div class="seg-track" data-idx="0"><div class="seg-fill"></div></div>
@@ -292,6 +310,8 @@
           <div class="seg-track" data-idx="5"><div class="seg-fill"></div></div>
           <div class="seg-track" data-idx="6"><div class="seg-fill"></div></div>
           <div class="seg-track" data-idx="7"><div class="seg-fill"></div></div>
+          <div class="seg-track" data-idx="8"><div class="seg-fill"></div></div>
+          <div class="seg-track" data-idx="9"><div class="seg-fill"></div></div>
         </div>
         <div class="top-bar">
           <a href="index.html" class="back-btn">← Zurück</a>
@@ -305,17 +325,13 @@
         </div>
       </div>
 
-      <!-- Slide Content -->
       <div id="slide-body"></div>
-
-      <!-- Interactive Artist/Album Detail Sheet -->
       <div id="detail-sheet"></div>
 
-      <!-- Footer -->
       <div id="story-footer">
         <div class="sp-brand" id="footer-brand">SPOTIFY.COM/WRAPPED</div>
         <div class="nav-btns">
-          <span class="slide-num" id="slide-num-txt">1 / 8</span>
+          <span class="slide-num" id="slide-num-txt">1 / 10</span>
           <button type="button" class="ctrl-btn" id="btn-prev">◀</button>
           <button type="button" class="ctrl-btn" id="btn-next">▶</button>
         </div>
@@ -324,15 +340,15 @@
   </div>
 
   <script>
-    (function initWrappedInteractive() {
+    (function initWrappedComplete() {
       var WRAPPED = window.OFFICIAL_SPOTIFY_WRAPPED || {};
       var curYear = 'sp_2026';
       var curSlide = 0;
-      var totalSlides = 8;
+      var totalSlides = 10;
       var paused = false;
       var slideTimer = null;
       var slideElapsed = 0;
-      var SLIDE_MS = 7600;
+      var SLIDE_MS = 7800;
       var activeTimeouts = [];
 
       var shellEl = document.getElementById('story-shell');
@@ -347,15 +363,13 @@
         activeTimeouts.forEach(clearTimeout);
         activeTimeouts = [];
       }
-
       function setTimeoutSafe(fn, ms) {
         var id = setTimeout(fn, ms);
         activeTimeouts.push(id);
         return id;
       }
 
-      // Slot-Rollup genau wie im Video (mit kurzer Scramble-Phase -> harter Einraster)
-      function animateSlotCounter(el, targetVal, useComma, durMs) {
+      function animateCounter(el, targetVal, useComma, durMs, suffix) {
         if (!el) return;
         var start = performance.now();
         var dur = durMs || 1200;
@@ -365,9 +379,9 @@
         function step(now) {
           var p = Math.min(1, (now - start) / dur);
           var ease = 1 - Math.pow(1 - p, 3);
-          el.textContent = fmt(Math.round(targetVal * ease));
+          el.textContent = fmt(Math.round(targetVal * ease)) + (suffix || '');
           if (p < 1) requestAnimationFrame(step);
-          else el.textContent = fmt(targetVal);
+          else el.textContent = fmt(targetVal) + (suffix || '');
         }
         requestAnimationFrame(step);
       }
@@ -406,13 +420,13 @@
         if (numEl) numEl.textContent = (curSlide + 1) + ' / ' + totalSlides;
 
         var pack = WRAPPED[curYear] || WRAPPED.sp_2026 || {};
-        var hl = pack.highlights || { minutesListened: '307.149', listeningAge: '26', totalGenres: '342', totalSongs: '4.392', topGenre: 'Electropop', topGenres: ['Electropop', 'EDM', 'German Pop', 'A Cappella', 'Pop Rock'], listeningPlace: 'Luxus-Dusche mit guter Akustik', audioTwin: 'Dietikon, Schweiz' };
+        var hl = pack.highlights || { minutesListened: '307.149', listeningAge: '26', totalGenres: '342', totalSongs: '4.392', totalPlaylists: '43', topGenre: 'Electropop', topGenres: ['Electropop', 'EDM', 'German Pop', 'A Cappella', 'Pop Rock'], listeningPlace: 'Luxus-Dusche mit guter Akustik', audioTwin: 'Dietikon, Schweiz' };
         var artists = pack.topArtists || [
-          { name: 'VDSIS', statBadge: '0.001%', globalRank: '#4', subtitle: '38.821 Min · Top 0.001% Fan · Global Fan #4', topTrack: 'Der Junge mit dem A', cover: pack.cover },
-          { name: 'Luca Casella', statBadge: '0.05%', globalRank: '#5', subtitle: '5.290 Plays · Top 0.05% · Global Fan #5', topTrack: 'Safer With You', cover: (pack.tracks && pack.tracks[0] && pack.tracks[0].cover) || pack.cover },
-          { name: 'Marcus & Martinus', statBadge: '0.005%', globalRank: '#210', subtitle: 'Top 0.005% Fan · Global Fan #210 · Power 970/1000', topTrack: 'Unforgettable', cover: pack.cover },
-          { name: 'Oscar Stembridge', statBadge: '0.005%', globalRank: '#9', subtitle: '284 Tage · Top 0.005% · Global Fan #9 · Power 940/1000', topTrack: 'Hold On Me', cover: pack.cover },
-          { name: 'Gus Jeffers', statBadge: '0.005%', globalRank: '#1', subtitle: '281 Tage · Top 0.005% · Global Fan #1 · Power 961/1000', topTrack: 'Overrated', cover: pack.cover }
+          { name: 'VDSIS', statBadge: '38.821 Min (0.001%)', globalRank: 'Global Fan #4', subtitle: '38.821 Min · Top 0.001% Fan · Global Fan #4', topTrack: 'Der Junge mit dem A', cover: pack.cover },
+          { name: 'Luca Casella', statBadge: '5.290 Plays (0.05%)', globalRank: 'Global Fan #5', subtitle: '5.290 Plays · Top 0.05% · Global Fan #5', topTrack: 'Safer With You', cover: (pack.tracks && pack.tracks[0] && pack.tracks[0].cover) || pack.cover },
+          { name: 'Marcus & Martinus', statBadge: '0.005%', globalRank: 'Global Fan #210', subtitle: 'Top 0.005% Fan · Global Fan #210 · Power 970/1000', topTrack: 'Unforgettable', cover: pack.cover },
+          { name: 'Oscar Stembridge', statBadge: '0.005%', globalRank: 'Global Fan #9', subtitle: '284 Tage · Top 0.005% · Global Fan #9 · Power 940/1000', topTrack: 'Hold On Me', cover: pack.cover },
+          { name: 'Gus Jeffers', statBadge: '0.005%', globalRank: 'Global Fan #1', subtitle: '281 Tage · Top 0.005% · Global Fan #1 · Power 961/1000', topTrack: 'Overrated', cover: pack.cover }
         ];
         var tracks = pack.tracks || [];
         var top1 = tracks[0] || { title: 'Safer With You', artist: 'Luca Casella', streams: '2.997 Streams', cover: pack.cover, url: pack.playlistUrl };
@@ -421,33 +435,57 @@
         burstEl.className = 'starburst-layer';
         brandEl.style.color = '#f26b7a';
 
-        // SLIDE 0: Hörzeit 307.149 Min + Deep-Stats
+        // SLIDE 0: Hörzeit + Weltweites Perzentil (Top 0.01% / 99,99% outperformt)
         if (curSlide === 0) {
           swirlEl.classList.add('visible');
           brandEl.style.color = '#34d399';
           var minsNum = parseInt(String(hl.minutesListened || '307149').replace(/\D/g, ''), 10) || 307149;
+          var hours = Math.round(minsNum / 60);
+          var days = Math.round(hours / 24);
           bodyEl.innerHTML = '' +
-            '<p class="fade-up" style="font-family:var(--font-mono);font-size:11px;color:#34d399;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;">GAMINGPIG · ' + (pack.label || 'WRAPPED 2026').toUpperCase() + '</p>' +
-            '<h1 id="wrap-min-counter" class="fade-up d1" style="font-size:58px;font-weight:900;letter-spacing:-0.04em;color:#fff;line-height:1;">0</h1>' +
-            '<p class="fade-up d1" style="font-size:17px;font-weight:800;color:#6ee7b7;margin-top:6px;">Minuten gehört</p>' +
-            '<div class="fade-up d2" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:24px;">' +
-              '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px 6px;"><div style="font-size:9px;color:#94a3b8;font-family:var(--font-mono);">SONGS</div><div style="font-size:19px;font-weight:900;color:#38bdf8;margin-top:2px;">' + (hl.totalSongs || '4.392') + '</div></div>' +
-              '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px 6px;"><div style="font-size:9px;color:#94a3b8;font-family:var(--font-mono);">GENRES</div><div style="font-size:19px;font-weight:900;color:#c084fc;margin-top:2px;">' + (hl.totalGenres || '342') + '</div></div>' +
-              '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px 6px;"><div style="font-size:9px;color:#94a3b8;font-family:var(--font-mono);">AGE</div><div style="font-size:19px;font-weight:900;color:#facc15;margin-top:2px;">' + (hl.listeningAge || '26') + '</div></div>' +
+            '<p class="fade-up" style="font-family:var(--font-mono);font-size:11px;color:#34d399;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;">DEINE HÖRZEIT · ' + (pack.label || '2026').toUpperCase() + '</p>' +
+            '<h1 id="wrap-min-counter" class="fade-up d1" style="font-size:56px;font-weight:900;letter-spacing:-0.04em;color:#fff;line-height:1;">0</h1>' +
+            '<p class="fade-up d1" style="font-size:16px;font-weight:800;color:#6ee7b7;margin-top:6px;">Minuten (' + hours.toLocaleString('de-DE') + ' Std. ≈ ' + days + ' Tage)</p>' +
+            '<div class="fade-up d2" style="margin-top:16px;padding:12px 14px;border-radius:16px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.35);width:100%;">' +
+              '<div style="font-size:15px;font-weight:900;color:#a7f3d0;">🌍 Top 0.01% auf Spotify weltweit</div>' +
+              '<div style="font-size:12px;color:#d1fae5;margin-top:3px;">Du hast über <strong>99,99% aller Hörer weltweit</strong> outperformt!</div>' +
             '</div>' +
-            '<p class="fade-up d3" style="margin-top:18px;font-size:12px;color:#cbd5e1;">Audio Twin: <strong>' + (hl.audioTwin || 'Dietikon, Schweiz') + '</strong> · ' + (hl.listeningPlace || 'Luxus-Dusche') + '</p>';
-          animateSlotCounter(document.getElementById('wrap-min-counter'), minsNum, false, 1300);
+            '<div class="fade-up d3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:14px;">' +
+              '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:10px 6px;"><div style="font-size:9px;color:#94a3b8;font-family:var(--font-mono);">SONGS</div><div style="font-size:18px;font-weight:900;color:#38bdf8;margin-top:2px;">' + (hl.totalSongs || '4.392') + '</div></div>' +
+              '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:10px 6px;"><div style="font-size:9px;color:#94a3b8;font-family:var(--font-mono);">GENRES</div><div style="font-size:18px;font-weight:900;color:#c084fc;margin-top:2px;">' + (hl.totalGenres || '342') + '</div></div>' +
+              '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:10px 6px;"><div style="font-size:9px;color:#94a3b8;font-family:var(--font-mono);">PLAYLISTS</div><div style="font-size:18px;font-weight:900;color:#facc15;margin-top:2px;">' + (hl.totalPlaylists || '43') + '</div></div>' +
+            '</div>';
+          animateCounter(document.getElementById('wrap-min-counter'), minsNum, false, 1300);
           return;
         }
 
-        // SLIDE 1: Exakte Video-Choreografie (Mosaic Flicker -> Zoom Cover -> Thermal Swirl -> Slot Rollup 2,997)
+        // SLIDE 1: Listening Age (26) + Sound Town (Dietikon) + Listening Place
         if (curSlide === 1) {
-          var covers = getAllCovers(pack).slice(0, 25);
-          var tilesHtml = covers.map(function (u, i) {
-            return '<div class="m-tile" data-mt="' + i + '"><img src="' + u + '" alt=""></div>';
-          }).join('');
-          var playsNum = parseInt(String(top1.streams || '2997').replace(/\D/g, ''), 10) || 2997;
+          burstEl.classList.add('visible');
+          brandEl.style.color = '#c4b5fd';
+          bodyEl.innerHTML = '' +
+            '<p class="fade-up" style="font-family:var(--font-mono);font-size:11px;color:#c4b5fd;letter-spacing:0.1em;margin-bottom:6px;">LISTENING PERSONALITY &amp; SOUND TOWN</p>' +
+            '<div class="fade-up d1" style="font-size:66px;font-weight:900;color:#fff;line-height:1;">' + (hl.listeningAge || '26') + '</div>' +
+            '<p class="fade-up d1" style="font-size:15px;font-weight:800;color:#a78bfa;margin-bottom:20px;">Dein Musik-Alter (Listening Age)</p>' +
+            '<div class="fade-up d2" style="width:100%;display:grid;gap:10px;text-align:left;">' +
+              '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:13px 15px;">' +
+                '<div style="font-size:10px;color:#94a3b8;font-family:var(--font-mono);">🏔️ DEIN AUDIO TWIN / SOUND TOWN</div>' +
+                '<div style="font-size:18px;font-weight:900;color:#fff;margin-top:3px;">' + (hl.audioTwin || 'Dietikon, Schweiz') + '</div>' +
+                '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">Hörer dort teilen genau deinen Mix aus Electropop &amp; German Pop.</div>' +
+              '</div>' +
+              '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:13px 15px;">' +
+                '<div style="font-size:10px;color:#94a3b8;font-family:var(--font-mono);">🚿 DEIN LISTENING PLACE</div>' +
+                '<div style="font-size:16px;font-weight:900;color:#38bdf8;margin-top:3px;">' + (hl.listeningPlace || 'Luxus-Dusche mit guter Akustik') + '</div>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
 
+        // SLIDE 2: Video-Choreografie My Top Song (Mosaic -> Zoom Cover -> Swirl -> 2,997)
+        if (curSlide === 2) {
+          var covers = getAllCovers(pack).slice(0, 25);
+          var tilesHtml = covers.map(function (u, i) { return '<div class="m-tile" data-mt="' + i + '"><img src="' + u + '" alt=""></div>'; }).join('');
+          var playsNum = parseInt(String(top1.streams || '2997').replace(/\D/g, ''), 10) || 2997;
           bodyEl.innerHTML = '' +
             '<div class="mosaic-grid" id="vid-mosaic">' + tilesHtml + '</div>' +
             '<div id="vid-hero" style="opacity:0;transition:opacity 0.4s ease;position:relative;z-index:18;">' +
@@ -458,34 +496,11 @@
               '<p id="t-plays-lbl" style="opacity:0;color:#cbd5e1;font-size:12px;font-weight:700;margin-top:16px;transition:opacity 0.35s;">Total Plays</p>' +
               '<div id="wrap-plays-counter" style="opacity:0;color:#f26b7a;font-size:38px;font-weight:900;font-variant-numeric:tabular-nums;transition:opacity 0.3s;">0</div>' +
             '</div>';
-
-          // Step-by-step Choreography exakt wie im MP4:
-          // 0ms: oben links leuchten erste Cover auf
-          setTimeoutSafe(function () {
-            [0, 1, 6, 7].forEach(function (idx) { var el = document.querySelector('[data-mt="' + idx + '"]'); if (el) el.classList.add('lit'); });
-          }, 80);
-          // 480ms: Center-Cluster blitzt auf
-          setTimeoutSafe(function () {
-            [11, 12, 13, 16, 17, 18].forEach(function (idx) { var el = document.querySelector('[data-mt="' + idx + '"]'); if (el) el.classList.add('lit'); });
-          }, 480);
-          // 1050ms: Mosaik weicht -> Zoom Cover rein
-          setTimeoutSafe(function () {
-            var m = document.getElementById('vid-mosaic'), h = document.getElementById('vid-hero');
-            if (m) m.classList.add('fade-out');
-            if (h) h.style.opacity = '1';
-          }, 1050);
-          // 1550ms: Rainbow-Welle + Typo
-          setTimeoutSafe(function () {
-            swirlEl.classList.add('visible');
-            ['t-lbl', 't-title', 't-art'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.opacity = '1'; });
-          }, 1550);
-          // 2250ms: Total Plays + Rollup auf 2,997
-          setTimeoutSafe(function () {
-            var pl = document.getElementById('t-plays-lbl'), pc = document.getElementById('wrap-plays-counter');
-            if (pl) pl.style.opacity = '1';
-            if (pc) { pc.style.opacity = '1'; animateSlotCounter(pc, playsNum, true, 1100); }
-          }, 2250);
-
+          setTimeoutSafe(function () { [0, 1, 6, 7].forEach(function (i) { var e = document.querySelector('[data-mt="' + i + '"]'); if (e) e.classList.add('lit'); }); }, 80);
+          setTimeoutSafe(function () { [11, 12, 13, 16, 17, 18].forEach(function (i) { var e = document.querySelector('[data-mt="' + i + '"]'); if (e) e.classList.add('lit'); }); }, 460);
+          setTimeoutSafe(function () { var m = document.getElementById('vid-mosaic'), h = document.getElementById('vid-hero'); if (m) m.classList.add('fade-out'); if (h) h.style.opacity = '1'; }, 1050);
+          setTimeoutSafe(function () { swirlEl.classList.add('visible'); ['t-lbl', 't-title', 't-art'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.opacity = '1'; }); }, 1550);
+          setTimeoutSafe(function () { var pl = document.getElementById('t-plays-lbl'), pc = document.getElementById('wrap-plays-counter'); if (pl) pl.style.opacity = '1'; if (pc) { pc.style.opacity = '1'; animateCounter(pc, playsNum, true, 1100); } }, 2250);
           document.getElementById('hero-cov-btn').onclick = function (e) {
             e.stopPropagation();
             openDetailSheet(top1.title, top1.artist + ' · ' + (top1.streams || '2,997 Plays'), top1.cover, '#1 meistgehörter Song in ' + (pack.label || 'Wrapped 2026'), top1.url);
@@ -493,81 +508,8 @@
           return;
         }
 
-        // SLIDE 2: Top 5 Artists Interaktive Collector Cards
-        if (curSlide === 2) {
-          brandEl.style.color = '#a5b4fc';
-          var ranksOrd = ['1ST', '2ND', '3RD', '4TH', '5TH'];
-          var powers = ['940', '880', '970', '940', '961'];
-          function makeCard(ar, idx) {
-            var fanM = (ar.subtitle || ar.statBadge || '').match(/(0\.\d+%)/);
-            var globM = (ar.subtitle || ar.globalRank || '').match(/#(\d+)/);
-            return '' +
-              '<div class="collector-card interactive" data-ar="' + idx + '" style="animation-delay:' + (idx * 85) + 'ms;">' +
-                '<span class="c-vert">2026 WRAPPED · ' + (ranksOrd[idx] || '') + ' TOP ARTIST</span>' +
-                '<div class="c-avatar"><img src="' + (ar.cover || '') + '" alt=""></div>' +
-                '<div class="c-name">' + (ar.name || '') + '</div>' +
-                '<div class="c-meta"><span>' + (fanM ? fanM[1] : '0.01%') + '</span><span>#' + (globM ? globM[1] : (idx + 1)) + '</span><span>' + (powers[idx] || '900') + '</span></div>' +
-              '</div>';
-          }
-          bodyEl.innerHTML = '' +
-            '<h2 class="fade-up" style="font-size:21px;font-weight:900;color:#e2e8f0;margin-bottom:4px;">My Top Artists</h2>' +
-            '<p class="fade-up" style="font-size:10.5px;color:#94a3b8;margin-bottom:12px;">Tippe auf eine Karte für Details</p>' +
-            '<div class="cards-row-2">' + (artists[0] ? makeCard(artists[0], 0) : '') + (artists[1] ? makeCard(artists[1], 1) : '') + '</div>' +
-            '<div class="cards-row-3">' + [2, 3, 4].map(function (i) { return artists[i] ? makeCard(artists[i], i) : ''; }).join('') + '</div>' +
-            '<div class="fade-up d2" style="width:100%;max-width:260px;margin:2px auto 0;text-align:left;">' +
-              artists.slice(0, 5).map(function (a, idx) {
-                return '<div style="display:flex;gap:12px;font-size:13px;font-weight:800;padding:1.5px 0;"><span style="color:#94a3b8;width:14px;">' + (idx + 1) + '</span><span>' + a.name + '</span></div>';
-              }).join('') +
-            '</div>';
-
-          document.querySelectorAll('.collector-card').forEach(function (el) {
-            el.addEventListener('click', function (e) {
-              e.stopPropagation();
-              var a = artists[Number(el.getAttribute('data-ar'))];
-              if (a) openDetailSheet(a.name, a.subtitle || 'Top Artist', a.cover, 'Top Track: ' + (a.topTrack || '—'), pack.playlistUrl);
-            });
-          });
-          return;
-        }
-
-        // SLIDE 3: Top Albums Collage (aus 3898798f-d.png!)
+        // SLIDE 3: Top 5 Songs
         if (curSlide === 3) {
-          swirlEl.classList.add('visible');
-          brandEl.style.color = '#e2e8f0';
-          var albs = [
-            { name: 'Hei (Fan Spesial)', by: 'Marcus & Martinus', cover: (artists[2] && artists[2].cover) || pack.cover, style: 'left:28px;top:6px;width:96px;height:96px;z-index:2;transform:rotate(-4deg);' },
-            { name: 'Wie im Film', by: 'Adriano', cover: (tracks[1] && tracks[1].cover) || pack.cover, style: 'left:134px;top:2px;width:98px;height:98px;z-index:3;transform:rotate(5deg);' },
-            { name: 'ACAPOP! 1', by: 'Acapop! KIDS', cover: (tracks[2] && tracks[2].cover) || pack.cover, style: 'left:62px;top:88px;width:78px;height:78px;z-index:4;transform:rotate(-5deg);' },
-            { name: 'Together', by: 'Marcus & Martinus', cover: (tracks[3] && tracks[3].cover) || pack.cover, style: 'left:130px;top:106px;width:74px;height:74px;z-index:5;transform:rotate(2deg);' },
-            { name: 'Der Junge mit dem A', by: 'VDSIS', cover: (artists[0] && artists[0].cover) || pack.cover, style: 'left:198px;top:90px;width:82px;height:82px;z-index:3;transform:rotate(6deg);' }
-          ];
-          bodyEl.innerHTML = '' +
-            '<h2 class="fade-up" style="font-size:21px;font-weight:900;color:#e2e8f0;margin-bottom:12px;">My Top Albums</h2>' +
-            '<div class="album-collage">' +
-              albs.map(function (al, idx) {
-                return '<div class="alb-tile interactive" data-alb="' + idx + '" style="' + al.style + 'animation-delay:' + (idx * 70) + 'ms;"><img src="' + al.cover + '" alt=""></div>';
-              }).join('') +
-            '</div>' +
-            '<div style="width:100%;max-width:300px;text-align:left;">' +
-              albs.map(function (al, idx) {
-                return '<div class="fade-up" style="display:flex;gap:12px;padding:4px 0;animation-delay:' + (idx * 70) + 'ms;">' +
-                  '<span style="color:#94a3b8;font-size:12px;font-weight:700;width:14px;padding-top:2px;">' + (idx + 1) + '</span>' +
-                  '<div><div style="font-size:14px;font-weight:900;">' + al.name + '</div><div style="font-size:11.5px;color:#cbd5e1;">' + al.by + '</div></div>' +
-                '</div>';
-              }).join('') +
-            '</div>';
-          document.querySelectorAll('.alb-tile').forEach(function (el) {
-            el.addEventListener('click', function (e) {
-              e.stopPropagation();
-              var al = albs[Number(el.getAttribute('data-alb'))];
-              if (al) openDetailSheet(al.name, al.by, al.cover, 'In deinen Top 5 Alben 2026', pack.playlistUrl);
-            });
-          });
-          return;
-        }
-
-        // SLIDE 4: Top 5 Songs Interaktive Liste
-        if (curSlide === 4) {
           brandEl.style.color = '#f26b7a';
           bodyEl.innerHTML = '' +
             '<h2 class="fade-up" style="color:#f26b7a;font-size:22px;font-weight:900;margin-bottom:14px;">My Top Songs</h2>' +
@@ -584,13 +526,108 @@
           return;
         }
 
-        // SLIDE 5: Top Genres (Acid Lime)
+        // SLIDE 4: VDSIS #1 Top Artist BESONDERE SPOTLIGHT-ANIMATION
+        if (curSlide === 4) {
+          var vdsis = artists[0] || { name: 'VDSIS', cover: pack.cover, topTrack: 'Der Junge mit dem A' };
+          swirlEl.classList.add('visible');
+          brandEl.style.color = '#93c5fd';
+          bodyEl.innerHTML = '' +
+            '<p class="fade-up" style="font-family:var(--font-mono);font-size:10.5px;color:#93c5fd;letter-spacing:0.12em;margin-bottom:12px;">👑 DEIN #1 ARTIST IN 2026</p>' +
+            '<div class="vdsis-hero-card interactive" id="vdsis-spot-btn">' +
+              '<span class="c-vert" style="font-size:8px;">2026 WRAPPED · #1 TOP ARTIST</span>' +
+              '<div style="width:120px;height:120px;border-radius:999px;overflow:hidden;margin:0 auto 12px;border:3px solid rgba(255,255,255,0.75);box-shadow:0 12px 30px rgba(0,0,0,0.4);"><img src="' + (vdsis.cover || '') + '" style="width:100%;height:100%;object-fit:cover;"></div>' +
+              '<div style="font-size:26px;font-weight:900;letter-spacing:-0.02em;margin-bottom:8px;">' + vdsis.name + '</div>' +
+              '<div class="c-meta" style="font-size:10.5px;"><span>TOP 0.001%</span><span>GLOBAL #4</span><span>PWR 940</span></div>' +
+            '</div>' +
+            '<div class="fade-up d2" style="margin-top:16px;">' +
+              '<div id="vdsis-min-roll" style="font-size:32px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;">0 Min</div>' +
+              '<p style="font-size:12.5px;color:#bae6fd;margin-top:2px;">Damit bist du <strong>Global Fan #4</strong> (Top 0.001%) weltweit!</p>' +
+            '</div>';
+          animateCounter(document.getElementById('vdsis-min-roll'), 38821, false, 1150, ' Min');
+          document.getElementById('vdsis-spot-btn').onclick = function (e) {
+            e.stopPropagation();
+            openDetailSheet(vdsis.name, '38.821 Min · Top 0.001% · Global Fan #4', vdsis.cover, '#1 Track: ' + (vdsis.topTrack || 'Der Junge mit dem A'), pack.playlistUrl);
+          };
+          return;
+        }
+
+        // SLIDE 5: Alle 5 Top Artists Collector Cards (2 + 3 animiert)
         if (curSlide === 5) {
+          brandEl.style.color = '#a5b4fc';
+          var ranksOrd = ['1ST', '2ND', '3RD', '4TH', '5TH'];
+          var powers = ['940', '880', '970', '940', '961'];
+          function makeCard(ar, idx) {
+            var fanM = (ar.subtitle || ar.statBadge || '').match(/(0\.\d+%)/);
+            var globM = (ar.subtitle || ar.globalRank || '').match(/#(\d+)/);
+            return '' +
+              '<div class="collector-card interactive" data-ar="' + idx + '" style="animation-delay:' + (idx * 95) + 'ms;">' +
+                '<span class="c-vert">2026 WRAPPED · ' + (ranksOrd[idx] || '') + '</span>' +
+                '<div class="c-avatar"><img src="' + (ar.cover || '') + '" alt=""></div>' +
+                '<div class="c-name">' + (ar.name || '') + '</div>' +
+                '<div class="c-meta"><span>' + (fanM ? fanM[1] : '0.01%') + '</span><span>#' + (globM ? globM[1] : (idx + 1)) + '</span><span>' + (powers[idx] || '900') + '</span></div>' +
+              '</div>';
+          }
+          bodyEl.innerHTML = '' +
+            '<h2 class="fade-up" style="font-size:21px;font-weight:900;color:#e2e8f0;margin-bottom:4px;">My Top Artists</h2>' +
+            '<p class="fade-up" style="font-size:10.5px;color:#94a3b8;margin-bottom:12px;">Tippe auf eine Karte für Fan-% &amp; Details</p>' +
+            '<div class="cards-row-2">' + (artists[0] ? makeCard(artists[0], 0) : '') + (artists[1] ? makeCard(artists[1], 1) : '') + '</div>' +
+            '<div class="cards-row-3">' + [2, 3, 4].map(function (i) { return artists[i] ? makeCard(artists[i], i) : ''; }).join('') + '</div>' +
+            '<div class="fade-up d2" style="width:100%;max-width:260px;margin:2px auto 0;text-align:left;">' +
+              artists.slice(0, 5).map(function (a, idx) {
+                return '<div style="display:flex;gap:12px;font-size:13px;font-weight:800;padding:1.5px 0;"><span style="color:#94a3b8;width:14px;">' + (idx + 1) + '</span><span>' + a.name + '</span></div>';
+              }).join('') +
+            '</div>';
+          document.querySelectorAll('.collector-card').forEach(function (el) {
+            el.addEventListener('click', function (e) {
+              e.stopPropagation();
+              var a = artists[Number(el.getAttribute('data-ar'))];
+              if (a) openDetailSheet(a.name, a.subtitle || 'Top Artist', a.cover, 'Top Track: ' + (a.topTrack || '—'), pack.playlistUrl);
+            });
+          });
+          return;
+        }
+
+        // SLIDE 6: Top Albums Collage
+        if (curSlide === 6) {
+          swirlEl.classList.add('visible');
+          brandEl.style.color = '#e2e8f0';
+          var albs = [
+            { name: 'Hei (Fan Spesial)', by: 'Marcus & Martinus · 8.158 Min', cover: (artists[2] && artists[2].cover) || pack.cover, style: 'left:28px;top:6px;width:96px;height:96px;z-index:2;transform:rotate(-4deg);' },
+            { name: 'Wie im Film', by: 'Adriano', cover: (tracks[1] && tracks[1].cover) || pack.cover, style: 'left:134px;top:2px;width:98px;height:98px;z-index:3;transform:rotate(5deg);' },
+            { name: 'ACAPOP! 1', by: 'Acapop! KIDS', cover: (tracks[2] && tracks[2].cover) || pack.cover, style: 'left:62px;top:88px;width:78px;height:78px;z-index:4;transform:rotate(-5deg);' },
+            { name: 'Together', by: 'Marcus & Martinus · 325 Streams', cover: (tracks[3] && tracks[3].cover) || pack.cover, style: 'left:130px;top:106px;width:74px;height:74px;z-index:5;transform:rotate(2deg);' },
+            { name: 'Der Junge mit dem A', by: 'VDSIS', cover: (artists[0] && artists[0].cover) || pack.cover, style: 'left:198px;top:90px;width:82px;height:82px;z-index:3;transform:rotate(6deg);' }
+          ];
+          bodyEl.innerHTML = '' +
+            '<h2 class="fade-up" style="font-size:21px;font-weight:900;color:#e2e8f0;margin-bottom:12px;">My Top Albums</h2>' +
+            '<div class="album-collage">' +
+              albs.map(function (al, idx) {
+                return '<div class="alb-tile interactive" data-alb="' + idx + '" style="' + al.style + 'animation-delay:' + (idx * 70) + 'ms;"><img src="' + al.cover + '" alt=""></div>';
+              }).join('') +
+            '</div>' +
+            '<div style="width:100%;max-width:300px;text-align:left;">' +
+              albs.map(function (al, idx) {
+                return '<div class="fade-up" style="display:flex;gap:12px;padding:4px 0;animation-delay:' + (idx * 70) + 'ms;"><span style="color:#94a3b8;font-size:12px;font-weight:700;width:14px;padding-top:2px;">' + (idx + 1) + '</span><div><div style="font-size:14px;font-weight:900;">' + al.name + '</div><div style="font-size:11.5px;color:#cbd5e1;">' + al.by + '</div></div></div>';
+              }).join('') +
+            '</div>';
+          document.querySelectorAll('.alb-tile').forEach(function (el) {
+            el.addEventListener('click', function (e) {
+              e.stopPropagation();
+              var al = albs[Number(el.getAttribute('data-alb'))];
+              if (al) openDetailSheet(al.name, al.by, al.cover, 'In deinen Top 5 Alben 2026', pack.playlistUrl);
+            });
+          });
+          return;
+        }
+
+        // SLIDE 7: Top Genres
+        if (curSlide === 7) {
           swirlEl.classList.add('top-center', 'visible');
           brandEl.style.color = '#c4e854';
           var genres = hl.topGenres || ['Electropop', 'EDM', 'German Pop', 'A Cappella', 'Pop Rock'];
           bodyEl.innerHTML = '' +
-            '<h2 class="fade-up" style="color:var(--lime);font-size:22px;font-weight:900;margin-bottom:18px;">My Top Genres</h2>' +
+            '<h2 class="fade-up" style="color:var(--lime);font-size:22px;font-weight:900;margin-bottom:6px;">My Top Genres</h2>' +
+            '<p class="fade-up" style="color:rgba(196,232,84,0.75);font-size:11.5px;margin-bottom:14px;">Aus ' + (hl.totalGenres || '342') + ' gehörten Genres</p>' +
             '<div style="width:100%;max-width:340px;">' +
               genres.slice(0, 5).map(function (g, i) {
                 return '<div class="genre-row fade-up" style="animation-delay:' + (i * 80) + 'ms;"><span style="font-size:14px;font-weight:700;width:16px;">' + (i + 1) + '</span><span style="font-size:24px;font-weight:900;letter-spacing:-0.02em;">' + g + '</span></div>';
@@ -599,17 +636,17 @@
           return;
         }
 
-        // SLIDE 6: Sound Status (Open Relationship · 89%)
-        if (curSlide === 6) {
+        // SLIDE 8: Sound Status
+        if (curSlide === 8) {
           brandEl.style.color = '#c7ccff';
           bodyEl.innerHTML = '' +
             '<p class="fade-up" style="color:#c7ccff;font-size:16px;font-weight:700;">My Sound Status</p>' +
             '<h2 class="fade-up d1" style="color:#c7ccff;font-size:32px;font-weight:900;line-height:1.1;margin:4px 0 20px;">Open<br>Relationship</h2>' +
             '<div class="fade-up d2" style="margin:6px 0 20px;">' +
               '<svg width="136" height="146" viewBox="0 0 120 130">' +
-                '<defs><linearGradient id="hgrad2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="45%" stop-color="#818cf8"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>' +
+                '<defs><linearGradient id="hgrad3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="45%" stop-color="#818cf8"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>' +
                 '<path d="M36,44 V26 A24,24 0 0,1 84,26" fill="none" stroke="#60a5fa" stroke-width="10" stroke-linecap="round"/>' +
-                '<path d="M60,120 C16,90 12,48 36,42 C49,39 57,47 60,54 C63,47 71,39 84,42 C108,48 104,90 60,120 Z" fill="url(#hgrad2)"/>' +
+                '<path d="M60,120 C16,90 12,48 36,42 C49,39 57,47 60,54 C63,47 71,39 84,42 C108,48 104,90 60,120 Z" fill="url(#hgrad3)"/>' +
                 '<circle cx="60" cy="72" r="7" fill="#0d0c12"/><polygon points="55,75 65,75 67,96 53,96" fill="#0d0c12"/>' +
               '</svg>' +
             '</div>' +
@@ -617,18 +654,18 @@
           return;
         }
 
-        // SLIDE 7: My 2022-2025 Flashback + Finale Sharecard Export
+        // SLIDE 9: Chronik 2022–2026 + Sharecards Export
         burstEl.classList.add('visible');
         brandEl.style.color = '#b4b8ff';
         bodyEl.innerHTML = '' +
           '<p class="fade-up" style="font-family:var(--font-mono);font-size:10.5px;color:#b4b8ff;letter-spacing:0.12em;">CHRONIK 2022 – 2026</p>' +
-          '<h2 class="fade-up d1" style="font-size:25px;font-weight:900;color:#e0e7ff;margin:4px 0 14px;">Deine Spotify Reise</h2>' +
-          '<div class="fade-up d2" style="width:100%;display:grid;gap:7px;text-align:left;margin-bottom:18px;">' +
-            '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:9px 12px;font-size:12px;"><strong style="color:#93c5fd;">2022:</strong> Vicetone → Spark</div>' +
-            '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:9px 12px;font-size:12px;"><strong style="color:#fca5a5;">2023:</strong> Catiso · Shiatsu (206 Min)</div>' +
-            '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:9px 12px;font-size:12px;"><strong style="color:#bef264;">2024:</strong> Finlay Hartinger (3.274×)</div>' +
-            '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:9px 12px;font-size:12px;"><strong style="color:#c4b5fd;">2025:</strong> Oscar Stembridge · Hold On Me (3.684×)</div>' +
-            '<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.35);border-radius:12px;padding:9px 12px;font-size:12px;"><strong style="color:#6ee7b7;">2026:</strong> 307.149 Min · VDSIS #4 · Safer With You</div>' +
+          '<h2 class="fade-up d1" style="font-size:25px;font-weight:900;color:#e0e7ff;margin:4px 0 12px;">Deine Spotify Reise</h2>' +
+          '<div class="fade-up d2" style="width:100%;display:grid;gap:6px;text-align:left;margin-bottom:16px;">' +
+            '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:8px 12px;font-size:11.5px;"><strong style="color:#93c5fd;">2022:</strong> Vicetone → Spark</div>' +
+            '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:8px 12px;font-size:11.5px;"><strong style="color:#fca5a5;">2023:</strong> Catiso · Shiatsu (206 Min)</div>' +
+            '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:8px 12px;font-size:11.5px;"><strong style="color:#bef264;">2024:</strong> Finlay Hartinger (3.274×)</div>' +
+            '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:8px 12px;font-size:11.5px;"><strong style="color:#c4b5fd;">2025:</strong> Oscar Stembridge · Hold On Me (3.684×)</div>' +
+            '<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.35);border-radius:12px;padding:8px 12px;font-size:11.5px;"><strong style="color:#6ee7b7;">2026:</strong> 307.149 Min (Top 0.01%) · VDSIS #4 · Safer With You</div>' +
           '</div>' +
           '<button type="button" class="cta-btn interactive fade-up d3" onclick="window.location.href=\'index.html#sharecard-wrapped\'" style="background:linear-gradient(90deg,#1db954,#38bdf8);color:#041109;margin-bottom:8px;">🎨 Wrapped 26 Sharecards erstellen</button>' +
           '<button type="button" class="cta-btn interactive fade-up d3" id="btn-replay-all" style="background:rgba(255,255,255,0.10);color:#fff;">↻ Story nochmal abspielen</button>';
@@ -669,7 +706,6 @@
         }, 180);
       }
 
-      // Tap / Hold / Segment Jump / Swipe
       document.getElementById('tap-prev').addEventListener('click', function () { paused = false; document.getElementById('btn-play-pause').textContent = '⏸'; goSlide(curSlide - 1); });
       document.getElementById('tap-next').addEventListener('click', function () { paused = false; document.getElementById('btn-play-pause').textContent = '⏸'; goSlide(curSlide + 1); });
       document.getElementById('btn-prev').addEventListener('click', function () { paused = false; document.getElementById('btn-play-pause').textContent = '⏸'; goSlide(curSlide - 1); });
