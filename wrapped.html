@@ -56,62 +56,110 @@
       background-size: 4px 4px;
     }
 
-    /* Smooth Concentric Wavy Thermal Rainbow Ribbon (Spotify Video Style) */
-    .thermal-swirl {
-      position: absolute; top: -155px; right: -135px;
-      width: 480px; height: 390px; border-radius: 42% 58% 60% 40% / 46% 42% 58% 54%;
+    /* Smooth Concentric Wavy Thermal Rainbow Ribbons (Top & Bottom) */
+    .thermal-swirl, .thermal-swirl-bottom {
+      position: absolute;
+      width: 500px; height: 390px; border-radius: 42% 58% 60% 40% / 46% 42% 58% 54%;
       pointer-events: none; z-index: 2; opacity: 0;
       background:
         repeating-radial-gradient(ellipse at 44% 52%,
-          rgba(168,85,247,0.95) 0px, rgba(168,85,247,0.95) 14px,
-          rgba(56,189,248,0.95) 26px,
-          rgba(132,204,22,0.95) 42px,
-          rgba(251,146,60,0.92) 56px,
-          rgba(244,63,94,0.92) 70px,
-          rgba(21,20,24,0.18) 84px,
-          rgba(56,189,248,0.88) 98px,
-          rgba(132,204,22,0.85) 114px,
-          rgba(244,63,94,0.82) 128px);
-      -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 32%, transparent 74%);
-      mask-image: radial-gradient(ellipse at 50% 50%, #000 32%, transparent 74%);
+          rgba(168,85,247,0.94) 0px, rgba(168,85,247,0.94) 14px,
+          rgba(56,189,248,0.94) 26px,
+          rgba(132,204,22,0.94) 42px,
+          rgba(251,146,60,0.90) 56px,
+          rgba(244,63,94,0.90) 70px,
+          rgba(21,20,24,0.16) 84px,
+          rgba(56,189,248,0.86) 98px,
+          rgba(132,204,22,0.84) 114px,
+          rgba(244,63,94,0.80) 128px);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 30%, transparent 74%);
+      mask-image: radial-gradient(ellipse at 50% 50%, #000 30%, transparent 74%);
       filter: blur(5px) saturate(1.32);
-      transform: translate3d(95px, -85px, 0) scale(0.7) rotate(-28deg);
-      transition: transform 1.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s ease;
+      transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform, opacity;
     }
-    .thermal-swirl.visible {
-      opacity: 0.96;
-      animation: swirlFloat 6.5s ease-in-out infinite alternate;
-    }
-    @keyframes swirlFloat {
-      0% { transform: translate3d(0px, 0px, 0) scale(1.03) rotate(-14deg); }
-      50% { transform: translate3d(-10px, 8px, 0) scale(1.08, 1.01) rotate(-8deg); }
-      100% { transform: translate3d(6px, -6px, 0) scale(1.04, 1.07) rotate(-16deg); }
+    .thermal-swirl {
+      top: -165px; right: -140px;
+      transform: translate3d(95px, -85px, 0) scale(0.72) rotate(-26deg);
     }
     .thermal-swirl.top-center {
-      top: -160px; right: auto; left: 50%; margin-left: -220px; width: 440px; height: 260px;
-      transform: translate3d(0, -45px, 0) scale(0.88);
+      top: -175px; right: auto; left: 50%; margin-left: -250px; width: 500px; height: 280px;
+      transform: translate3d(0, -55px, 0) scale(0.88);
     }
     .thermal-swirl.visible {
-      opacity: 0.96;
-      transform: translate3d(0, 0, 0) scale(1.04) rotate(-12deg);
+      opacity: 0.95;
+      animation: swirlFloatTop 7.2s ease-in-out infinite alternate;
     }
     .thermal-swirl.top-center.visible {
-      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 0.95;
+      animation: swirlFloatCenter 7.2s ease-in-out infinite alternate;
+    }
+    .thermal-swirl-bottom {
+      bottom: -210px; left: -145px;
+      transform: translate3d(-85px, 85px, 0) scale(0.74) rotate(18deg);
+    }
+    .thermal-swirl-bottom.bottom-center {
+      bottom: -215px; left: 50%; margin-left: -250px; width: 500px; height: 280px;
+    }
+    .thermal-swirl-bottom.visible {
+      opacity: 0.86;
+      animation: swirlFloatBottom 7.8s ease-in-out infinite alternate;
+    }
+    @keyframes swirlFloatTop {
+      0% { transform: translate3d(0px, 0px, 0) scale(1.02) rotate(-14deg); }
+      50% { transform: translate3d(-14px, 10px, 0) scale(1.09, 1.01) rotate(-7deg); }
+      100% { transform: translate3d(8px, -8px, 0) scale(1.04, 1.08) rotate(-17deg); }
+    }
+    @keyframes swirlFloatCenter {
+      0% { transform: translate3d(-8px, 0px, 0) scale(1.02); }
+      50% { transform: translate3d(8px, 10px, 0) scale(1.07, 0.98); }
+      100% { transform: translate3d(-4px, -4px, 0) scale(1.01, 1.05); }
+    }
+    @keyframes swirlFloatBottom {
+      0% { transform: translate3d(0px, 0px, 0) scale(1.02) rotate(16deg); }
+      50% { transform: translate3d(14px, -10px, 0) scale(1.08, 1.02) rotate(22deg); }
+      100% { transform: translate3d(-8px, 6px, 0) scale(1.03, 1.07) rotate(12deg); }
+    }
+
+    /* Pulsing Violet/Lime Concentric Sonar Waves (Listening Age / Start / Chronik) */
+    .sonar-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0;
+      background:
+        repeating-radial-gradient(ellipse 68% 24% at 50% 4%,
+          rgba(139,92,246,0.52) 0px, rgba(163,230,53,0.42) 18px, rgba(21,20,24,0) 36px, rgba(21,20,24,0) 58px),
+        repeating-radial-gradient(ellipse 68% 24% at 50% 96%,
+          rgba(139,92,246,0.52) 0px, rgba(163,230,53,0.42) 18px, rgba(21,20,24,0) 36px, rgba(21,20,24,0) 58px);
+      -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 42%, transparent 58%, #000 100%);
+      mask-image: linear-gradient(180deg, #000 0%, transparent 42%, transparent 58%, #000 100%);
+      transition: opacity 0.8s ease;
+      will-change: transform, opacity;
+    }
+    .sonar-layer.visible {
+      opacity: 0.92;
+      animation: sonarBreathe 5.4s ease-in-out infinite alternate;
+    }
+    @keyframes sonarBreathe {
+      0% { transform: scale(0.98); filter: hue-rotate(0deg); }
+      100% { transform: scale(1.04); filter: hue-rotate(14deg); }
     }
 
     .starburst-layer {
-      position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0;
+      position: absolute; inset: -15%; pointer-events: none; z-index: 2; opacity: 0;
       background:
-        conic-gradient(from 15deg at 50% 44%,
+        conic-gradient(from 15deg at 50% 48%,
           transparent 0deg 18deg, rgba(134,239,172,0.16) 22deg, transparent 28deg 58deg,
           rgba(129,140,248,0.18) 64deg, transparent 72deg 115deg,
           rgba(56,189,248,0.16) 122deg, transparent 130deg 195deg,
           rgba(134,239,172,0.18) 202deg, transparent 210deg 268deg,
           rgba(167,139,250,0.18) 275deg, transparent 284deg 360deg);
       transition: opacity 0.8s ease;
+      will-change: transform, opacity;
     }
-    .starburst-layer.visible { opacity: 1; }
+    .starburst-layer.visible { opacity: 1; animation: burstDrift 18s ease-in-out infinite alternate; }
+    @keyframes burstDrift {
+      0% { transform: rotate(-6deg) scale(1); }
+      100% { transform: rotate(8deg) scale(1.06); }
+    }
 
     /* Top Chrome */
     #story-chrome {
@@ -363,7 +411,7 @@
       position: absolute; inset: 0; z-index: 60;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 28px 24px; text-align: center;
-      background: radial-gradient(circle at 50% 25%, rgba(99,102,241,0.28) 0%, #141318 65%);
+      background: radial-gradient(circle at 50% 25%, rgba(99,102,241,0.22) 0%, rgba(19,18,24,0.72) 70%);
       transition: opacity 0.42s ease, transform 0.42s ease;
     }
     #start-screen.hidden { opacity: 0; transform: scale(1.04); pointer-events: none; }
@@ -381,7 +429,9 @@
     <div id="story-shell">
       <div class="grain-layer"></div>
       <div class="starburst-layer" id="starburst-bg"></div>
+      <div class="sonar-layer" id="sonar-bg"></div>
       <div class="thermal-swirl" id="swirl-bg"></div>
+      <div class="thermal-swirl-bottom" id="swirl-bg-bottom"></div>
 
       <div id="tap-prev" title="Zurück"></div>
       <div id="tap-next" title="Weiter"></div>
@@ -440,6 +490,8 @@
       var shellEl = document.getElementById('story-shell');
       var bodyEl = document.getElementById('slide-body');
       var swirlEl = document.getElementById('swirl-bg');
+      var swirlBottomEl = document.getElementById('swirl-bg-bottom');
+      var sonarEl = document.getElementById('sonar-bg');
       var burstEl = document.getElementById('starburst-bg');
       var brandEl = document.getElementById('footer-brand');
       var sheetEl = document.getElementById('detail-sheet');
@@ -770,6 +822,8 @@
         var top1 = tracks[0] || { title: '—', artist: '—', cover: pack.cover, url: pack.playlistUrl };
 
         swirlEl.className = 'thermal-swirl';
+        if (swirlBottomEl) swirlBottomEl.className = 'thermal-swirl-bottom';
+        if (sonarEl) sonarEl.className = 'sonar-layer';
         burstEl.className = 'starburst-layer';
         brandEl.style.color = '#f26b7a';
 
@@ -867,6 +921,7 @@
         // SLIDE 0: Gamingpigs Hörzeit + Weltweit-Perzentil + Erster Song 2026
         if (curSlide === 0) {
           swirlEl.classList.add('visible');
+          if (swirlBottomEl) swirlBottomEl.classList.add('visible');
           brandEl.style.color = '#f26b7a';
           var minsNum = parseInt(String(hl.minutesListened || '307149').replace(/\D/g, ''), 10) || 307149;
           var hours = Math.round(minsNum / 60);
@@ -893,6 +948,7 @@
 
         // SLIDE 1: Gamingpigs Listening Age (26) + Audio Twin (Dietikon) + Global Fan Highlights
         if (curSlide === 1) {
+          if (sonarEl) sonarEl.classList.add('visible');
           burstEl.classList.add('visible');
           brandEl.style.color = '#c4b5fd';
           bodyEl.innerHTML = '' +
@@ -922,7 +978,8 @@
 
         // SLIDE 3 (KARTE 4): 4.392 Songs insgesamt ("4,392 songs kept Gamingpig company")
         if (curSlide === 3) {
-          swirlEl.classList.add('visible');
+          swirlEl.classList.add('top-center', 'visible');
+          if (swirlBottomEl) swirlBottomEl.classList.add('bottom-center', 'visible');
           brandEl.style.color = '#f26b7a';
           bodyEl.innerHTML = '' +
             '<p class="fade-up" style="font-family:var(--font-mono);font-size:11px;color:#fda4af;letter-spacing:0.12em;margin-bottom:10px;">' + (isEn() ? 'SONGS EXPLORED IN 2026' : 'SONGS GEHÖRT IN 2026') + '</p>' +
@@ -962,6 +1019,7 @@
         // SLIDE 5 (KARTE 6): Gamingpigs Top Genres
         if (curSlide === 5) {
           swirlEl.classList.add('top-center', 'visible');
+          if (swirlBottomEl) swirlBottomEl.classList.add('bottom-center', 'visible');
           brandEl.style.color = '#c4e854';
           var genres = hl.topGenres || ['Electropop', 'EDM', 'German Pop', 'A Cappella', 'Pop Rock'];
           bodyEl.innerHTML = '' +
@@ -995,6 +1053,7 @@
 
         // SLIDE 7 (KARTE 8): 43 Playlists insgesamt & Gamingpigs Top Playlists
         if (curSlide === 7) {
+          if (sonarEl) sonarEl.classList.add('visible');
           burstEl.classList.add('visible');
           brandEl.style.color = '#facc15';
           var pls = [
@@ -1293,6 +1352,9 @@
 
       function renderStartScreen() {
         setPaused(true);
+        swirlEl.className = 'thermal-swirl visible';
+        if (swirlBottomEl) swirlBottomEl.className = 'thermal-swirl-bottom visible';
+        if (sonarEl) sonarEl.className = 'sonar-layer visible';
         var pack = WRAPPED[curYear] || WRAPPED.sp_2026 || {};
         var yrShort = curYear.replace('sp_', '');
         startScreenEl.classList.remove('hidden');
