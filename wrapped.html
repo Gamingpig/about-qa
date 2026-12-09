@@ -83,8 +83,19 @@
       transform: translate3d(95px, -85px, 0) scale(0.72) rotate(-26deg);
     }
     .thermal-swirl.top-center {
-      top: -175px; right: auto; left: 50%; margin-left: -250px; width: 500px; height: 280px;
-      transform: translate3d(0, -55px, 0) scale(0.88);
+      top: -165px; right: auto; left: 50%; margin-left: -300px; width: 600px; height: 320px;
+      transform: translate3d(0, -45px, 0) scale(0.92);
+      background:
+        repeating-radial-gradient(ellipse at 50% 50%,
+          rgba(168,85,247,0.94) 0px, rgba(168,85,247,0.94) 14px,
+          rgba(56,189,248,0.94) 26px,
+          rgba(132,204,22,0.94) 42px,
+          rgba(251,146,60,0.90) 56px,
+          rgba(244,63,94,0.90) 70px,
+          rgba(21,20,24,0.16) 84px,
+          rgba(56,189,248,0.86) 98px,
+          rgba(132,204,22,0.84) 114px,
+          rgba(244,63,94,0.80) 128px);
     }
     .thermal-swirl.visible {
       opacity: 0.95;
@@ -552,8 +563,8 @@
       function getSlideMs() {
         var pack = WRAPPED[curYear] || WRAPPED.sp_2026 || {};
         var isFull2026 = (curYear === 'sp_2026' && !!pack.highlights);
-        if (isFull2026 && curSlide === 2) return 16000;
-        if (!isFull2026 && curSlide === 1) return 15000;
+        if (isFull2026 && curSlide === 2) return 20000;
+        if (!isFull2026 && curSlide === 1) return 19000;
         return SLIDE_MS;
       }
       var activeTimeouts = [];
@@ -624,9 +635,9 @@
       }
 
       var SLIDE_TRACK_KEYS = [
-        'safer',         // 0: Hörzeit
+        'skyhigh',       // 0: Hörzeit (spoilerfrei!)
         'kian',          // 1: Listening Age 26 (VDSIS)
-        'safer',         // 2: Top Song (Safer With You)
+        'safer',         // 2: Top Song (spielt erst beim Reveal von Safer With You)
         'skyhigh',       // 3: 4.392 Songs
         'safer',         // 4: Top 5 / Top 20 Songs
         'skyhigh',       // 5: Top Genres
@@ -839,14 +850,21 @@
       }
 
       function getAllCovers(pack) {
+        var seen = Object.create(null);
         var urls = [];
-        (pack.tracks || []).forEach(function (t) { if (t.cover) urls.push(t.cover); });
-        (pack.topArtists || []).forEach(function (a) { if (a.cover) urls.push(a.cover); });
+        function addUrl(u) {
+          if (u && !seen[u]) { seen[u] = 1; urls.push(u); }
+        }
+        (pack.tracks || []).forEach(function (t) { addUrl(t.cover); });
+        (pack.topArtists || []).forEach(function (a) { addUrl(a.cover); });
         Object.keys(WRAPPED).forEach(function (k) {
-          (WRAPPED[k].tracks || []).forEach(function (t) { if (t.cover) urls.push(t.cover); });
+          addUrl(WRAPPED[k].cover);
+          (WRAPPED[k].tracks || []).forEach(function (t) { addUrl(t.cover); });
+          (WRAPPED[k].topArtists || []).forEach(function (a) { addUrl(a.cover); });
+          var albums = (WRAPPED[k].highlights && WRAPPED[k].highlights.topAlbums) || [];
+          albums.forEach(function (al) { addUrl(al.cover); });
         });
-        while (urls.length > 0 && urls.length < 45) urls = urls.concat(urls);
-        return urls.slice(0, 45);
+        return urls;
       }
 
       function openDetailSheet(title, subtitle, imgSrc, extraText, linkUrl) {
@@ -864,15 +882,27 @@
 
       function runSmoothTopSongChoreo(pack, top1, yrShort, showOdometer, searchKey, revealKey) {
         var covers = getAllCovers(pack);
+        var tracks = pack.tracks || [];
+        var teaseA = tracks[2] ? { rank: 3, tr: tracks[2] } : (tracks[1] ? { rank: 2, tr: tracks[1] } : null);
+        var teaseB = tracks[1] ? { rank: 2, tr: tracks[1] } : null;
+        if (teaseA && teaseB && teaseA.tr === teaseB.tr) teaseA = null;
         var playsNum = parseInt(String(top1.streams || '2997').replace(/\D/g, ''), 10) || 2997;
         var playsFmt = playsNum.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         var headingLbl = isEn() ? ("Gamingpig's Top Song" + (yrShort !== '2026' ? ' · ' + yrShort : '')) : ('Gamingpigs Top Song' + (yrShort !== '2026' ? ' · ' + yrShort : ''));
         if (searchKey) updateAudioDock(searchKey);
         bodyEl.innerHTML = '' +
           '<canvas id="vid-canvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;"></canvas>' +
-          '<div id="vid-search-hud" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:19;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(15,14,20,0.82);border:1px solid rgba(242,107,122,0.42);backdrop-filter:blur(10px);font-family:var(--font-mono);font-size:10.5px;font-weight:800;color:#fda4af;white-space:nowrap;transition:opacity 0.4s ease,transform 0.4s ease;">' +
+          '<div id="vid-search-hud" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:20;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(15,14,20,0.86);border:1px solid rgba(242,107,122,0.45);backdrop-filter:blur(10px);font-family:var(--font-mono);font-size:10.5px;font-weight:800;color:#fda4af;white-space:nowrap;transition:opacity 0.4s ease,transform 0.4s ease;">' +
             '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#f26b7a;box-shadow:0 0 8px #f26b7a;"></span>' +
-            '<span id="vid-search-txt">' + (isEn() ? 'Scanning 4,392 songs...' : 'Durchsuche 4.392 Songs...') + '</span>' +
+            '<span id="vid-search-txt">' + (isEn() ? 'Scanning ~3,000 songs...' : 'Durchsuche ~3.000 Songs...') + '</span>' +
+          '</div>' +
+          '<div id="vid-tease-card" style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);opacity:0;z-index:20;display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:16px;background:rgba(18,17,24,0.92);border:1px solid rgba(255,255,255,0.22);box-shadow:0 16px 40px rgba(0,0,0,0.75);backdrop-filter:blur(12px);max-width:88%;pointer-events:none;transition:opacity 0.28s ease,transform 0.32s cubic-bezier(0.16,1,0.3,1);">' +
+            '<img id="vid-tease-img" src="" alt="" style="width:42px;height:42px;border-radius:8px;object-fit:cover;flex-shrink:0;">' +
+            '<div style="text-align:left;min-width:0;">' +
+              '<div id="vid-tease-kicker" style="font-family:var(--font-mono);font-size:9.5px;font-weight:800;color:#fde047;letter-spacing:0.04em;"></div>' +
+              '<div id="vid-tease-title" style="font-size:13.5px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>' +
+              '<div id="vid-tease-sub" style="font-size:10.5px;color:#cbd5e1;font-weight:700;"></div>' +
+            '</div>' +
           '</div>' +
           '<div id="vid-hero" style="position:relative;z-index:18;">' +
             '<div class="top-song-cover interactive" id="hero-cov-btn" style="cursor:pointer;"><img src="' + (top1.cover || '') + '" alt=""></div>' +
@@ -893,11 +923,33 @@
         var ctx = cvs ? cvs.getContext('2d') : null;
         var imgs = covers.map(function (u) { return getCachedImg(u); });
         var top1Img = getCachedImg(top1.cover);
+        var teaseAImg = teaseA ? getCachedImg(teaseA.tr.cover) : null;
+        var teaseBImg = teaseB ? getCachedImg(teaseB.tr.cover) : null;
         var hudTxt = document.getElementById('vid-search-txt');
         var hudEl = document.getElementById('vid-search-hud');
-        var vgCanvas = null, megaCanvas = null, medCanvas = null;
-        var lastW = 0, lastH = 0, megaReady = false;
+        var teaseEl = document.getElementById('vid-tease-card');
+        var teaseImgEl = document.getElementById('vid-tease-img');
+        var teaseKickerEl = document.getElementById('vid-tease-kicker');
+        var teaseTitleEl = document.getElementById('vid-tease-title');
+        var teaseSubEl = document.getElementById('vid-tease-sub');
+        var vgCanvas = null, c3000 = null, c2000 = null, c1000 = null;
+        var lastW = 0, lastH = 0, gridsReady = false;
         var t0 = performance.now();
+
+        function makePermutedDeck(seed) {
+          var arr = imgs.slice();
+          var s = seed | 0;
+          for (var i = arr.length - 1; i > 0; i--) {
+            s = (s * 1664525 + 1013904223) >>> 0;
+            var j = s % (i + 1);
+            var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+          }
+          return arr;
+        }
+        var deck3000 = makePermutedDeck(1337);
+        var deck2000 = makePermutedDeck(7919);
+        var deck1000 = makePermutedDeck(4242);
+        var deck35 = makePermutedDeck(9001);
 
         function drawRoundedImg(c, im, x, y, sz, rad) {
           c.save();
@@ -928,8 +980,26 @@
           ctx.restore();
         }
 
+        function buildOffscreenGrid(w, h, cols, rows, deck, seed, gapRatio) {
+          var oc = document.createElement('canvas');
+          oc.width = w; oc.height = h;
+          var octx = oc.getContext('2d');
+          var cw = w / cols, ch = h / rows, sz = Math.min(cw, ch) * gapRatio;
+          var allOk = true, s = seed | 0;
+          for (var i = 0; i < cols * rows; i++) {
+            var r = (i / cols) | 0, c = i % cols;
+            s = (s * 1103515245 + 12345) >>> 0;
+            var im = deck[(s + i * 13 + r * 7) % deck.length];
+            if (!im || !im.complete || im.naturalWidth === 0) allOk = false;
+            var x = c * cw + (cw - sz) * 0.5, y = r * ch + (ch - sz) * 0.5;
+            if (im && im.complete && im.naturalWidth > 0) octx.drawImage(im, x, y, sz, sz);
+            else { octx.fillStyle = '#25232d'; octx.fillRect(x, y, sz, sz); }
+          }
+          return { canvas: oc, ok: allOk };
+        }
+
         function ensureOffscreen(w, h) {
-          if (vgCanvas && lastW === w && lastH === h && megaReady) return;
+          if (vgCanvas && lastW === w && lastH === h && gridsReady) return;
           lastW = w; lastH = h;
           vgCanvas = document.createElement('canvas');
           vgCanvas.width = w; vgCanvas.height = h;
@@ -940,37 +1010,30 @@
           vctx.fillStyle = vg;
           vctx.fillRect(0, 0, w, h);
 
-          // Stage 1 offscreen: 27x45 = 1,215 micro song tiles
-          megaCanvas = document.createElement('canvas');
-          megaCanvas.width = w; megaCanvas.height = h;
-          var mctx = megaCanvas.getContext('2d');
-          var mCols = 27, mRows = 45, mCw = w / mCols, mCh = h / mRows, mSz = Math.min(mCw, mCh) * 0.82;
-          var allLoaded = true;
-          for (var i = 0; i < mCols * mRows; i++) {
-            var r = (i / mCols) | 0, c = i % mCols;
-            var im = imgs[(i * 7 + r * 3) % imgs.length];
-            if (!im || !im.complete || im.naturalWidth === 0) allLoaded = false;
-            var x = c * mCw + (mCw - mSz) * 0.5, y = r * mCh + (mCh - mSz) * 0.5;
-            if (im && im.complete && im.naturalWidth > 0) mctx.drawImage(im, x, y, mSz, mSz);
-            else { mctx.fillStyle = '#25232d'; mctx.fillRect(x, y, mSz, mSz); }
-          }
-
-          // Stage 2 offscreen: 10x15 = 150 medium song tiles
-          medCanvas = document.createElement('canvas');
-          medCanvas.width = w; medCanvas.height = h;
-          var dctx = medCanvas.getContext('2d');
-          var dCols = 10, dRows = 15, dCw = w / dCols, dCh = h / dRows, dSz = Math.min(dCw, dCh) * 0.78;
-          for (var j = 0; j < dCols * dRows; j++) {
-            var dr = (j / dCols) | 0, dc = j % dCols;
-            var dim = imgs[(j * 5 + dr * 11) % imgs.length];
-            var dx = dc * dCw + (dCw - dSz) * 0.5, dy = dr * dCh + (dCh - dSz) * 0.5;
-            drawRoundedImg(dctx, dim, dx, dy, dSz, 2.5);
-          }
-          megaReady = allLoaded;
+          var g1 = buildOffscreenGrid(w, h, 45, 67, deck3000, 101, 0.84); // 3,015 tiles
+          var g2 = buildOffscreenGrid(w, h, 36, 56, deck2000, 307, 0.82); // 2,016 tiles
+          var g3 = buildOffscreenGrid(w, h, 25, 40, deck1000, 911, 0.80); // 1,000 tiles
+          c3000 = g1.canvas; c2000 = g2.canvas; c1000 = g3.canvas;
+          gridsReady = g1.ok && g2.ok && g3.ok;
         }
 
         function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
         function easeInOutCubic(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+
+        function showTease(item, kickerTxt) {
+          if (!teaseEl || !item) return;
+          if (teaseImgEl) teaseImgEl.src = item.tr.cover || '';
+          if (teaseKickerEl) teaseKickerEl.textContent = kickerTxt;
+          if (teaseTitleEl) teaseTitleEl.textContent = '#' + item.rank + ' · ' + item.tr.title;
+          if (teaseSubEl) teaseSubEl.textContent = item.tr.artist + (item.tr.streams ? ' · ' + item.tr.streams : '');
+          teaseEl.style.opacity = '1';
+          teaseEl.style.transform = 'translateX(-50%) translateY(0)';
+        }
+        function hideTease() {
+          if (!teaseEl) return;
+          teaseEl.style.opacity = '0';
+          teaseEl.style.transform = 'translateX(-50%) translateY(14px)';
+        }
 
         var stageLabel = 0;
         function drawFrame(now) {
@@ -984,72 +1047,121 @@
 
           var elapsed = now - t0;
           if (hudTxt) {
-            if (elapsed >= 1500 && stageLabel < 1) {
+            if (elapsed >= 1200 && stageLabel < 1) {
               stageLabel = 1;
-              hudTxt.textContent = isEn() ? 'Sector locked · 150 tracks...' : 'Sektor gewählt · 150 Tracks...';
-            } else if (elapsed >= 2950 && stageLabel < 2) {
+              hudTxt.textContent = isEn() ? 'Zooming · ~2,000 songs...' : 'Eingrenzen · ~2.000 Songs...';
+            } else if (elapsed >= 2350 && stageLabel < 2) {
               stageLabel = 2;
-              hudTxt.textContent = isEn() ? 'Narrowing down · Top 35...' : 'Eingrenzen · Top 35...';
-            } else if (elapsed >= 4250 && stageLabel < 3) {
+              hudTxt.textContent = isEn() ? 'Sector locked · ~1,000 songs...' : 'Sektor gewählt · ~1.000 Songs...';
+            } else if (elapsed >= 3550 && stageLabel < 3) {
               stageLabel = 3;
+              hudTxt.textContent = isEn() ? 'Checking Top Songs...' : 'Prüfe Top Songs...';
+              if (teaseA) showTease(teaseA, isEn() ? '👀 OH, HMM — ONE OF YOUR TOP SONGS!' : '👀 OH, HMM — EINER DEINER TOP SONGS!');
+            } else if (elapsed >= 5250 && stageLabel < 4) {
+              stageLabel = 4;
+              hudTxt.textContent = isEn() ? 'Getting closer · ~300 songs...' : 'Fast da · ~300 Songs...';
+              if (teaseB) showTease(teaseB, isEn() ? '🔥 CLOSE! ANOTHER TOP SONG:' : '🔥 FAST! NOCH EIN TOP SONG:');
+              else hideTease();
+            } else if (elapsed >= 6750 && stageLabel < 5) {
+              stageLabel = 5;
+              hideTease();
+              hudTxt.textContent = isEn() ? 'Final sector · Top 35...' : 'Letzter Sektor · Top 35...';
+            } else if (elapsed >= 7950 && stageLabel < 6) {
+              stageLabel = 6;
               hudTxt.textContent = isEn() ? 'Match found · #1 Song!' : 'Treffer · #1 Song gefunden!';
             }
           }
-          if (hudEl && elapsed >= 4600) {
+          if (hudEl && elapsed >= 8350) {
             hudEl.style.opacity = '0';
             hudEl.style.transform = 'translateX(-50%) translateY(-8px)';
           }
 
-          // STAGE 1 (0 -> 1650ms): 1,215 songs -> select 10x15 sector -> zoom in
-          if (elapsed < 1750) {
-            var z1 = Math.max(0, Math.min(1, (elapsed - 1180) / 520));
+          // STAGE 1 (0 -> 1320ms): ~3,000 songs -> zoom in
+          if (elapsed < 1380) {
+            var z1 = Math.max(0, Math.min(1, (elapsed - 880) / 450));
             var e1 = easeInOutCubic(z1);
-            var s1 = 1 + e1 * 1.85;
+            var s1 = 1 + e1 * 1.65;
             var a1 = z1 < 0.7 ? 0.55 : 0.55 * (1 - (z1 - 0.7) / 0.3);
             ctx.save();
-            ctx.translate(w * 0.5, h * 0.5);
-            ctx.scale(s1, s1);
-            ctx.translate(-w * 0.5, -h * 0.5);
+            ctx.translate(w * 0.5, h * 0.5); ctx.scale(s1, s1); ctx.translate(-w * 0.5, -h * 0.5);
             ctx.globalAlpha = a1;
-            ctx.drawImage(megaCanvas, 0, 0, w, h);
-
-            var scan1 = Math.min(1, elapsed / 920);
-            var bx1 = w * (0.14 + 0.21 * easeOutCubic(scan1));
-            var by1 = h * (0.12 + 0.19 * easeOutCubic(scan1));
-            var bw1 = w * 0.36, bh1 = h * 0.36;
-            drawScanBracket(bx1, by1, bw1, bh1, '#f26b7a', z1 < 0.85 ? 0.95 : 0);
+            ctx.drawImage(c3000, 0, 0, w, h);
+            var sc1 = Math.min(1, elapsed / 720);
+            drawScanBracket(w * (0.14 + 0.16 * easeOutCubic(sc1)), h * (0.15 + 0.14 * easeOutCubic(sc1)), w * 0.42, h * 0.42, '#f26b7a', z1 < 0.85 ? 0.92 : 0);
             ctx.restore();
           }
 
-          // STAGE 2 (1450 -> 3100ms): 150 songs -> select 5x7 sector -> zoom in
-          if (elapsed >= 1450 && elapsed < 3180) {
-            var in2 = Math.min(1, (elapsed - 1450) / 360);
-            var z2 = Math.max(0, Math.min(1, (elapsed - 2620) / 520));
+          // STAGE 2 (1180 -> 2520ms): ~2,000 songs -> zoom in
+          if (elapsed >= 1180 && elapsed < 2580) {
+            var in2 = Math.min(1, (elapsed - 1180) / 300);
+            var z2 = Math.max(0, Math.min(1, (elapsed - 2050) / 480));
             var e2 = easeInOutCubic(z2);
-            var s2 = (0.78 + 0.22 * easeOutCubic(in2)) * (1 + e2 * 1.9);
-            var a2 = (elapsed < 1750 ? in2 : 1) * (z2 < 0.7 ? 0.72 : 0.72 * (1 - (z2 - 0.7) / 0.3));
+            var s2 = (0.80 + 0.20 * easeOutCubic(in2)) * (1 + e2 * 1.75);
+            var a2 = (elapsed < 1380 ? in2 : 1) * (z2 < 0.7 ? 0.62 : 0.62 * (1 - (z2 - 0.7) / 0.3));
             ctx.save();
-            ctx.translate(w * 0.5, h * 0.5);
-            ctx.scale(s2, s2);
-            ctx.translate(-w * 0.5, -h * 0.5);
+            ctx.translate(w * 0.5, h * 0.5); ctx.scale(s2, s2); ctx.translate(-w * 0.5, -h * 0.5);
             ctx.globalAlpha = a2;
-            ctx.drawImage(medCanvas, 0, 0, w, h);
-
-            var scan2 = Math.min(1, Math.max(0, (elapsed - 1600) / 880));
-            var bx2 = w * (0.44 - 0.16 * easeOutCubic(scan2));
-            var by2 = h * (0.18 + 0.14 * easeOutCubic(scan2));
-            var bw2 = w * 0.44, bh2 = h * 0.40;
-            drawScanBracket(bx2, by2, bw2, bh2, '#34d399', z2 < 0.85 ? 0.95 : 0);
+            ctx.drawImage(c2000, 0, 0, w, h);
+            var sc2 = Math.min(1, Math.max(0, (elapsed - 1300) / 680));
+            drawScanBracket(w * (0.42 - 0.14 * easeOutCubic(sc2)), h * (0.18 + 0.14 * easeOutCubic(sc2)), w * 0.44, h * 0.40, '#38bdf8', z2 < 0.85 ? 0.92 : 0);
             ctx.restore();
           }
 
-          // STAGE 3 (2900 -> 5050ms): 5x7 = 35 close-up covers -> spotlight -> #1 morph
-          if (elapsed >= 2900) {
-            var in3 = Math.min(1, (elapsed - 2900) / 360);
-            var zp = Math.max(0, Math.min(1, (elapsed - 4320) / 680));
+          // STAGE 3 (2320 -> 3720ms): ~1,000 songs -> zoom in
+          if (elapsed >= 2320 && elapsed < 3780) {
+            var in3 = Math.min(1, (elapsed - 2320) / 300);
+            var z3 = Math.max(0, Math.min(1, (elapsed - 3220) / 500));
+            var e3 = easeInOutCubic(z3);
+            var s3 = (0.80 + 0.20 * easeOutCubic(in3)) * (1 + e3 * 1.85);
+            var a3 = (elapsed < 2580 ? in3 : 1) * (z3 < 0.7 ? 0.70 : 0.70 * (1 - (z3 - 0.7) / 0.3));
+            ctx.save();
+            ctx.translate(w * 0.5, h * 0.5); ctx.scale(s3, s3); ctx.translate(-w * 0.5, -h * 0.5);
+            ctx.globalAlpha = a3;
+            ctx.drawImage(c1000, 0, 0, w, h);
+            var sc3 = Math.min(1, Math.max(0, (elapsed - 2450) / 700));
+            drawScanBracket(w * (0.18 + 0.14 * easeOutCubic(sc3)), h * (0.34 - 0.10 * easeOutCubic(sc3)), w * 0.46, h * 0.42, '#34d399', z3 < 0.85 ? 0.92 : 0);
+            ctx.restore();
+          }
+
+          // STAGE 4 (3500 -> 6850ms): Runner-Up Top Songs Inspection (Tease A & Tease B)
+          if (elapsed >= 3500 && elapsed < 6920) {
+            var isB = elapsed >= 5220;
+            var localT = isB ? (elapsed - 5220) : (elapsed - 3500);
+            var fadeIn = Math.min(1, localT / 320);
+            var fadeOut = isB ? (elapsed > 6620 ? Math.max(0, 1 - (elapsed - 6620) / 300) : 1) : (elapsed > 5000 ? Math.max(0, 1 - (elapsed - 5000) / 220) : 1);
+            var alpha = fadeIn * fadeOut;
+            var colsT = 5, rowsT = 7, cwT = (w - 24) / colsT, chT = (h - 32) / rowsT;
+            var szT = Math.min(cwT * 0.70, chT * 0.70);
+            var targetIdx = isB ? 11 : 23;
+            var targetImg = isB ? (teaseBImg || top1Img) : (teaseAImg || top1Img);
+            var zoomT = 1 + 0.14 * easeOutCubic(Math.min(1, localT / 900));
+
+            ctx.save();
+            ctx.translate(w * 0.5, h * 0.5); ctx.scale(zoomT, zoomT); ctx.translate(-w * 0.5, -h * 0.5);
+            for (var ti = 0; ti < 35; ti++) {
+              var tr = (ti / colsT) | 0, tc = ti % colsT;
+              var tx = 12 + tc * cwT + cwT * 0.5, ty = 16 + tr * chT + chT * 0.5;
+              var isHit = ti === targetIdx;
+              ctx.globalAlpha = (isHit ? 1 : 0.18) * alpha;
+              var drawS = isHit ? szT * 1.48 : szT * 0.92;
+              var tim = isHit ? targetImg : deck2000[(ti + (isB ? 19 : 3)) % deck2000.length];
+              drawRoundedImg(ctx, tim, tx - drawS * 0.5, ty - drawS * 0.5, drawS, 5);
+              if (isHit) {
+                ctx.strokeStyle = isB ? '#34d399' : '#fde047';
+                ctx.lineWidth = 2.4;
+                ctx.strokeRect(tx - drawS * 0.5, ty - drawS * 0.5, drawS, drawS);
+              }
+            }
+            ctx.restore();
+          }
+
+          // STAGE 5 (6700 -> 8850ms): Final 35 Close-Up Covers -> Spotlight -> #1 Morph
+          if (elapsed >= 6700) {
+            var in5 = Math.min(1, (elapsed - 6700) / 340);
+            var zp = Math.max(0, Math.min(1, (elapsed - 8050) / 720));
             var easeZ = easeOutCubic(zp);
-            var gridScale = (0.82 + 0.18 * easeOutCubic(in3)) * (1 + easeZ * 2.25);
-            var gridFade = (elapsed < 3180 ? in3 : 1) * Math.max(0, 1 - easeZ * 1.18);
+            var gridScale = (0.84 + 0.16 * easeOutCubic(in5)) * (1 + easeZ * 2.25);
+            var gridFade = (elapsed < 7000 ? in5 : 1) * Math.max(0, 1 - easeZ * 1.18);
 
             var padX = 12, padTop = 16, padBot = 16;
             var cols = 5, rows = 7;
@@ -1066,9 +1178,9 @@
               ctx.scale(gridScale, gridScale);
               ctx.translate(-w / 2, -h / 2);
 
-              var u = Math.max(0, Math.min(1, (elapsed - 3000) / 1280));
-              var spotX = 0.5 + 1.6 * Math.sin(u * Math.PI * 1.5) * (1 - u) + 1.5 * u + (2.0 - 1.5) * easeInOutCubic(u);
-              var spotY = 0.8 + 2.4 * Math.sin(u * Math.PI) * (1 - u) + 2.2 * u + (3.0 - 2.2) * easeInOutCubic(u);
+              var u = Math.max(0, Math.min(1, (elapsed - 6800) / 1220));
+              var spotX = 0.6 + 1.5 * Math.sin(u * Math.PI * 1.5) * (1 - u) + 1.4 * u + (2.0 - 1.4) * easeInOutCubic(u);
+              var spotY = 0.8 + 2.2 * Math.sin(u * Math.PI) * (1 - u) + 2.2 * u + (3.0 - 2.2) * easeInOutCubic(u);
               if (u >= 0.88) { spotX = 2.0; spotY = 3.0; }
 
               var sx = padX + (spotX + 0.5) * cellW;
@@ -1097,7 +1209,7 @@
                 var cx = padX + kc * cellW + cellW * 0.5;
                 var cy = padTop + kr * cellH + cellH * 0.5;
                 ctx.globalAlpha = 0.16 * gridFade;
-                drawRoundedImg(ctx, k === 17 ? top1Img : imgs[k % imgs.length], cx - tileSz * 0.46, cy - tileSz * 0.46, tileSz * 0.92, 4);
+                drawRoundedImg(ctx, k === 17 ? top1Img : deck35[k % deck35.length], cx - tileSz * 0.46, cy - tileSz * 0.46, tileSz * 0.92, 4);
               }
 
               if (litTiles.length > 1) litTiles.sort(function (a, b) { return a.glow - b.glow; });
@@ -1108,7 +1220,7 @@
                 var lcy = padTop + it.r * cellH + cellH * 0.5;
                 var drawSz = tileSz * (0.94 + 0.52 * it.glow);
                 ctx.globalAlpha = (0.16 + 0.84 * it.glow) * gridFade;
-                drawRoundedImg(ctx, it.i === 17 ? top1Img : imgs[it.i % imgs.length], lcx - drawSz * 0.5, lcy - drawSz * 0.5, drawSz, 5);
+                drawRoundedImg(ctx, it.i === 17 ? top1Img : deck35[it.i % deck35.length], lcx - drawSz * 0.5, lcy - drawSz * 0.5, drawSz, 5);
                 ctx.strokeStyle = 'rgba(255,255,255,' + (0.32 * it.glow * gridFade).toFixed(3) + ')';
                 ctx.lineWidth = 1.4;
                 ctx.strokeRect(lcx - drawSz * 0.5, lcy - drawSz * 0.5, drawSz, drawSz);
@@ -1116,7 +1228,7 @@
               ctx.restore();
             }
 
-            if (zp > 0 && elapsed < 5080) {
+            if (zp > 0 && elapsed < 8850) {
               var covEl = document.getElementById('hero-cov-btn');
               var cRect = covEl ? covEl.getBoundingClientRect() : null;
               var cvsRect = cvs.getBoundingClientRect();
@@ -1142,18 +1254,18 @@
             }
           }
 
-          if (elapsed < 5080) window._vidRafId = requestAnimationFrame(drawFrame);
+          if (elapsed < 8850) window._vidRafId = requestAnimationFrame(drawFrame);
           else ctx.clearRect(0, 0, w, h);
         }
         window._vidRafId = requestAnimationFrame(drawFrame);
 
         setTimeoutSafe(function () {
           if (revealKey) updateAudioDock(revealKey);
-        }, 4350);
+        }, 8050);
         setTimeoutSafe(function () {
           var c = document.getElementById('hero-cov-btn');
           if (c) { c.classList.add('zoomed'); setTimeoutSafe(function () { c.classList.add('settled'); }, 480); }
-        }, 4840);
+        }, 8560);
         setTimeoutSafe(function () {
           swirlEl.classList.add('top-center', 'visible');
           ['t-lbl', 't-title', 't-art'].forEach(function (id, idx) {
@@ -1162,16 +1274,16 @@
               if (e) e.classList.add('show');
             }, idx * 105);
           });
-        }, 4960);
+        }, 8680);
         setTimeoutSafe(function () {
           var pl = document.getElementById('t-plays-lbl'), pc = document.getElementById('wrap-plays-counter');
           if (pl) pl.classList.add('show');
           if (pc) { pc.classList.add('show'); triggerOdometer(pc); }
-        }, 5480);
+        }, 9200);
         setTimeoutSafe(function () {
           var fp = document.getElementById('t-fact-pill');
           if (fp) fp.classList.add('show');
-        }, 6750);
+        }, 10500);
 
         document.getElementById('hero-cov-btn').onclick = function (e) {
           e.stopPropagation();
@@ -1217,11 +1329,9 @@
             swirlEl.classList.add('visible');
             if (swirlBottomEl) swirlBottomEl.classList.add('visible');
             brandEl.style.color = '#34d399';
-            var archExtra = {
-              sp_2025: isEn() ? '2025 Highlight: <strong>Hold On Me</strong> by Oscar Stembridge (3,684×).' : '2025 Highlight: <strong>Hold On Me</strong> von Oscar Stembridge (3.684×).',
-              sp_2024: isEn() ? '2024 Highlight: <strong>Finlay Hartinger</strong> (3,274× played).' : '2024 Highlight: <strong>Finlay Hartinger</strong> (3.274× gespielt).',
-              sp_2023: isEn() ? '2023 Highlight: <strong>Catiso · Shiatsu</strong> (206 Min).' : '2023 Highlight: <strong>Catiso · Shiatsu</strong> (206 Min).'
-            }[curYear] || '';
+            var archExtra = isEn()
+              ? ('Ready to rewind ' + yrShort + '? Top songs, artists & hidden moments await.')
+              : ('Bereit für den Rückblick auf ' + yrShort + '? Top Songs, Artists & Highlights warten.');
             bodyEl.innerHTML = '' +
               '<p class="fade-up" style="font-family:var(--font-mono);font-size:11px;color:#34d399;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;">GAMINGPIG ARCHIV · ' + yrShort + '</p>' +
               '<div class="fade-up d1" style="width:140px;height:140px;border-radius:20px;overflow:hidden;margin:0 auto 14px;border:1px solid rgba(255,255,255,0.22);box-shadow:0 20px 50px rgba(0,0,0,0.65);"><img src="' + (pack.cover || '') + '" style="width:100%;height:100%;object-fit:cover;"></div>' +
@@ -1273,6 +1383,9 @@
           }
           if (curSlide === 3) {
             setPaused(true);
+            if (sonarEl) sonarEl.classList.add('visible');
+            burstEl.classList.add('visible');
+            swirlEl.classList.add('top-center', 'visible');
             brandEl.style.color = '#a5b4fc';
             var archOrds = ['1ST TOP ARTIST', '2ND TOP ARTIST', '3RD TOP ARTIST', '4TH TOP ARTIST', '5TH TOP ARTIST'];
             var archOrder = [];
@@ -1350,7 +1463,10 @@
           setPaused(true);
           var topAr = artists[0] || { name: top1.artist, cover: top1.cover, topTrack: top1.title, count: 1 };
           updateAudioDock(resolveKeyForArtist(topAr.name, curYear));
-          swirlEl.classList.add('visible');
+          if (sonarEl) sonarEl.classList.add('visible');
+          burstEl.classList.add('visible');
+          swirlEl.classList.add('top-center', 'visible');
+          if (swirlBottomEl) swirlBottomEl.classList.add('bottom-center', 'visible');
           brandEl.style.color = '#93c5fd';
           var archStarSvg = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 0 L14.6 9.4 L24 12 L14.6 14.6 L12 24 L9.4 14.6 L0 12 L9.4 9.4 Z" fill="#60a5fa" stroke="#fff" stroke-width="0.9"/></svg>';
           bodyEl.innerHTML = '' +
@@ -1639,6 +1755,9 @@
         // SLIDE 10 (KARTE 11): Trading Card Pack -> ALLE 5 TOP ARTISTS EINZELN (#5 -> #4 -> #3 -> #2 -> #1) · PAUSED!
         if (curSlide === 10) {
           setPaused(true);
+          if (sonarEl) sonarEl.classList.add('visible');
+          burstEl.classList.add('visible');
+          swirlEl.classList.add('top-center', 'visible');
           brandEl.style.color = '#a5b4fc';
           var artistDetails = [
             { audioKey: 'kian', rank: '#1', ord: '1ST TOP ARTIST', name: (artists[0] && artists[0].name) || 'VDSIS', cover: (artists[0] && artists[0].cover) || pack.cover, fan: '0.001%', global: '4', listeners: '171.727', outperformed: '171.723', first: 'Jan 1', tracksPlayed: '31', days: '312', power: '940', topSong: 'Der Junge mit dem A', topCover: (artists[0] && artists[0].cover) || pack.cover, badge: isEn() ? '💎 #4 OF 171,727 MONTHLY LISTENERS' : '💎 #4 VON 171.727 MONATL. HÖRERN' },
@@ -1724,7 +1843,10 @@
         if (curSlide === 11) {
           setPaused(true);
           var vdsis = artists[0] || { name: 'VDSIS', cover: pack.cover, topTrack: 'Der Junge mit dem A' };
-          swirlEl.classList.add('visible');
+          if (sonarEl) sonarEl.classList.add('visible');
+          burstEl.classList.add('visible');
+          swirlEl.classList.add('top-center', 'visible');
+          if (swirlBottomEl) swirlBottomEl.classList.add('bottom-center', 'visible');
           brandEl.style.color = '#93c5fd';
           var starSvg = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 0 L14.6 9.4 L24 12 L14.6 14.6 L12 24 L9.4 14.6 L0 12 L9.4 9.4 Z" fill="#60a5fa" stroke="#fff" stroke-width="0.9"/></svg>';
           bodyEl.innerHTML = '' +
@@ -1887,8 +2009,8 @@
           '</div>' +
           '<h1 style="font-size:28px;font-weight:900;color:#fff;line-height:1.1;margin-bottom:8px;">' + (isEn() ? "Gamingpig's " + yrShort + " Wrapped" : 'Gamingpigs ' + yrShort + ' Wrapped') + '</h1>' +
           '<p style="font-size:13px;color:#cbd5e1;max-width:290px;line-height:1.45;margin-bottom:20px;">' + (curYear === 'sp_2026'
-            ? (isEn() ? '307,149 minutes · 4,392 songs · 43 playlists · #1 Global Fan at Gus Jeffers & #4 at VDSIS.' : '307.149 Minuten · 4.392 Songs · 43 Playlists · #1 Global Fan bei Gus Jeffers & #4 bei VDSIS.')
-            : (pack.songCount || '100 Top Songs')) + '</p>' +
+            ? (isEn() ? 'Your 2026 music year in review — Top songs, top artists & hidden highlights.' : 'Dein musikalischer Jahresrückblick 2026 — Top Songs, Top Artists & versteckte Highlights.')
+            : (isEn() ? ('Your ' + yrShort + ' archive wrapped — ready to relive your top moments.') : ('Dein ' + yrShort + ' Archiv-Rückblick — bereit für deine Top-Momente.'))) + '</p>' +
           '<div style="display:flex;gap:6px;margin-bottom:18px;" id="start-yr-pills">' +
             ['sp_2026', 'sp_2025', 'sp_2024', 'sp_2023'].map(function (yr) {
               return '<button type="button" class="yr-btn ' + (yr === curYear ? 'active' : '') + '" data-syr="' + yr + '" style="padding:5px 11px;font-size:11px;">' + yr.replace('sp_', '') + '</button>';
@@ -1908,7 +2030,7 @@
 
         startScreenEl.onpointerdown = function () {
           if (!started && audioOn && bgmEl && bgmEl.paused) {
-            var introKey = curYear === 'sp_2023' ? 'shiatsu' : (curYear === 'sp_2024' ? 'wirsein' : 'skyhigh');
+            var introKey = curYear === 'sp_2023' ? 'closetoyou' : 'skyhigh';
             var m = TRACK_META[introKey] || TRACK_META.skyhigh;
             bgmEl.loop = true; bgmEl.volume = 0.28;
             if (lastAudioTrackId !== introKey) { lastAudioTrackId = introKey; bgmEl.src = m.url; }
