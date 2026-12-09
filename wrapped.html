@@ -197,14 +197,28 @@
     #tap-prev { left: 0; width: 28%; }
     #tap-next { right: 0; width: 72%; }
 
-    /* Slide Body */
+    /* Slide Body (Mobile-Safe Scroll) */
     #slide-body {
-      position: relative; z-index: 20; flex: 1;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; z-index: 20; flex: 1; min-height: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: safe center;
       padding: 6px 20px 14px; text-align: center;
+      overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none;
       pointer-events: none;
     }
+    #slide-body::-webkit-scrollbar { display: none; }
     #slide-body .interactive { pointer-events: auto; }
+    .share-pill {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+      padding: 7px 15px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.92); color: #090a0f;
+      font-size: 11.5px; font-weight: 900; text-decoration: none; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); transition: transform 0.15s ease;
+    }
+    .share-pill:active { transform: scale(0.96); }
+    #audio-dock {
+      position: relative; z-index: 34; padding: 0 14px 4px; display: none;
+    }
+    #audio-dock.open { display: block; }
 
     /* Footer */
     #story-footer {
@@ -447,6 +461,7 @@
             <button type="button" class="yr-btn" data-yr="sp_2023">2023</button>
           </div>
           <div style="display:flex;gap:4px;">
+            <button type="button" class="ctrl-btn" id="btn-audio-toggle" title="Spotify Audio Preview">🔇</button>
             <button type="button" class="ctrl-btn" id="btn-lang-toggle" title="Sprache">DE</button>
             <button type="button" class="ctrl-btn" id="btn-play-pause">⏸</button>
           </div>
@@ -454,6 +469,7 @@
       </div>
 
       <div id="slide-body"></div>
+      <div id="audio-dock"></div>
       <div id="detail-sheet"></div>
       <div id="start-screen"></div>
 
@@ -498,6 +514,45 @@
       var numEl = document.getElementById('slide-num-txt');
       var segRowEl = document.getElementById('seg-row');
       var langBtn = document.getElementById('btn-lang-toggle');
+      var audioDockEl = document.getElementById('audio-dock');
+      var audioBtn = document.getElementById('btn-audio-toggle');
+      var audioOn = false;
+      var lastAudioTrackId = '';
+
+      var SLIDE_TRACK_IDS = [
+        '1Gnx1vhghRUFTqW642oylg', // 0: Safer With You
+        '4S5cEg20PUL5SljJC59Rvg', // 1: Hold On Me
+        '1Gnx1vhghRUFTqW642oylg', // 2: Safer With You
+        '0Id4mflvticjdKDRkyEkWZ', // 3: Sky High
+        '0kPcCxxva0cxrmJLirDQKI', // 4: Du Fehlst Mir
+        '0V974mM8J4ghh0nSseFr9z', // 5: Light Me Up
+        '5L8C1PZGCpZf8STcN79H5j', // 6: Unforgettable
+        '4S5cEg20PUL5SljJC59Rvg', // 7: Hold On Me
+        '48HVybu7NmepXgJahZuYTd', // 8: Overrated
+        '5L8C1PZGCpZf8STcN79H5j', // 9: Unforgettable
+        '48HVybu7NmepXgJahZuYTd', // 10: Overrated
+        '1Gnx1vhghRUFTqW642oylg', // 11: VDSIS / Top Track
+        '4S5cEg20PUL5SljJC59Rvg'  // 12: Chronik
+      ];
+
+      function updateAudioDock(trackId) {
+        if (!audioDockEl) return;
+        if (!audioOn) {
+          audioDockEl.classList.remove('open');
+          audioDockEl.innerHTML = '';
+          lastAudioTrackId = '';
+          return;
+        }
+        var tid = trackId || SLIDE_TRACK_IDS[curSlide] || '1Gnx1vhghRUFTqW642oylg';
+        audioDockEl.classList.add('open');
+        if (lastAudioTrackId === tid) return;
+        lastAudioTrackId = tid;
+        audioDockEl.innerHTML = '<iframe style="border-radius:12px;" src="https://open.spotify.com/embed/track/' + tid + '?utm_source=generator&theme=0" width="100%" height="80" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
+      }
+
+      function sharePillHtml() {
+        return '<a href="index.html#sharecard-wrapped" class="share-pill interactive">🎨 ' + (isEn() ? 'Share this story' : 'Sharecard erstellen') + '</a>';
+      }
 
       function isEn() { return lang === 'en'; }
       function syncLangUi() {
@@ -826,21 +881,28 @@
         if (sonarEl) sonarEl.className = 'sonar-layer';
         burstEl.className = 'starburst-layer';
         brandEl.style.color = '#f26b7a';
+        var firstUrl = (top1 && top1.url) || '';
+        var firstTidM = firstUrl.match(/track\/([A-Za-z0-9]+)/);
+        updateAudioDock(isFull2026 ? null : (firstTidM ? firstTidM[1] : null));
 
         // ARCHIVE YEARS (2025, 2024, 2023)
         if (!isFull2026) {
           if (curSlide === 0) {
             swirlEl.classList.add('visible');
             brandEl.style.color = '#34d399';
+            var archExtra = {
+              sp_2025: isEn() ? '2025 Highlight: <strong>Hold On Me</strong> by Oscar Stembridge (3,684×).' : '2025 Highlight: <strong>Hold On Me</strong> von Oscar Stembridge (3.684×).',
+              sp_2024: isEn() ? '2024 Highlight: <strong>Finlay Hartinger</strong> (3,274× played).' : '2024 Highlight: <strong>Finlay Hartinger</strong> (3.274× gespielt).',
+              sp_2023: isEn() ? '2023 Highlight: <strong>Catiso · Shiatsu</strong> (#1 Track).' : '2023 Highlight: <strong>Catiso · Shiatsu</strong> (#1 Track).'
+            }[curYear] || '';
             bodyEl.innerHTML = '' +
               '<p class="fade-up" style="font-family:var(--font-mono);font-size:11px;color:#34d399;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;">GAMINGPIG ARCHIV · ' + yrShort + '</p>' +
               '<div class="fade-up d1" style="width:140px;height:140px;border-radius:20px;overflow:hidden;margin:0 auto 14px;border:1px solid rgba(255,255,255,0.22);box-shadow:0 20px 50px rgba(0,0,0,0.65);"><img src="' + (pack.cover || '') + '" style="width:100%;height:100%;object-fit:cover;"></div>' +
               '<h1 class="fade-up d1" style="font-size:32px;font-weight:900;letter-spacing:-0.03em;color:#fff;line-height:1.08;">Gamingpigs Wrapped ' + yrShort + '</h1>' +
               '<p class="fade-up d2" style="font-size:15px;font-weight:800;color:#6ee7b7;margin-top:8px;">' + (pack.songCount || '100 Top Songs') + '</p>' +
               '<div class="fade-up d3" style="margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);width:100%;font-size:12px;color:#cbd5e1;line-height:1.45;">' +
-                (isEn()
-                  ? ('For ' + yrShort + ', Gamingpig\'s official Top Songs playlist is archived. Full minute cards are captured for <strong>2026</strong>.')
-                  : ('Für ' + yrShort + ' sind Gamingpigs offizielle <strong>Top Songs</strong> archiviert. Die vollständigen Minuten-Karten sind für <strong>2026</strong> erfasst.')) +
+                archExtra + '<br><span style="opacity:0.8;">' +
+                (isEn() ? 'Official Top Songs playlist archived. Full minute cards are captured for <strong>2026</strong>.' : 'Offizielle Top-Songs-Playlist archiviert. Vollständige Minuten-Karten sind für <strong>2026</strong> erfasst.') + '</span>' +
               '</div>';
             return;
           }
@@ -990,9 +1052,21 @@
           return;
         }
 
-        // SLIDE 4 (KARTE 5): Gamingpigs Top 5 Songs
+        // SLIDE 4 (KARTE 5): Gamingpigs Top 5 & Top 20 Songs
         if (curSlide === 4) {
           brandEl.style.color = '#f26b7a';
+          var top20Full = tracks.concat([
+            { title: 'Dead Man Walking', artist: 'Oscar Stembridge', streams: '692 Streams', cover: (tracks[8] && tracks[8].cover) || pack.cover, url: 'https://open.spotify.com/track/44fmr0ohtGtHeJuwOFc1P4' },
+            { title: 'Newness', artist: 'Oskar Viniar', streams: '585 Streams', cover: pack.cover, url: pack.playlistUrl },
+            { title: 'Kian', artist: 'VDSIS, Milan, Artur, Tyler, Max460', streams: '449 Streams', cover: (artists[0] && artists[0].cover) || pack.cover, url: pack.playlistUrl },
+            { title: 'Sky High', artist: 'Elektronomia', streams: '436 Streams', cover: (tracks[2] && tracks[2].cover) || pack.cover, url: 'https://open.spotify.com/track/61k7xAKMsuvTf2j2YnieSi' },
+            { title: 'Fake Front', artist: 'Oscar Stembridge', streams: '403 Streams', cover: (tracks[8] && tracks[8].cover) || pack.cover, url: pack.playlistUrl },
+            { title: 'How Did We End Up Here?', artist: 'Oscar Stembridge', streams: '403 Streams', cover: (tracks[8] && tracks[8].cover) || pack.cover, url: pack.playlistUrl },
+            { title: 'True Love', artist: 'Gus Jeffers', streams: '403 Streams', cover: (tracks[5] && tracks[5].cover) || pack.cover, url: pack.playlistUrl },
+            { title: 'WHAT IF', artist: 'Oscar Stembridge', streams: '400 Streams', cover: (tracks[8] && tracks[8].cover) || pack.cover, url: pack.playlistUrl },
+            { title: 'Kein Wir', artist: 'MVX', streams: '397 Streams', cover: pack.cover, url: 'https://open.spotify.com/track/6E2jy1n8bWT9Mcd7LFQ8zF' },
+            { title: 'Elektrisk', artist: 'Marcus & Martinus, Katastrofe', streams: '395 Streams', cover: (tracks[6] && tracks[6].cover) || pack.cover, url: pack.playlistUrl }
+          ]).slice(0, 20);
           var notes = [
             isEn() ? '2,997 plays · #1 overall' : '2.997 Streams · #1 gesamt',
             isEn() ? '2,304 plays · 101× in one day' : '2.304 Streams · 101× an 1 Tag',
@@ -1000,19 +1074,36 @@
             '1.909 Streams',
             '1.817 Streams'
           ];
-          bodyEl.innerHTML = '' +
-            '<h2 class="fade-up" style="color:#f26b7a;font-size:22px;font-weight:900;margin-bottom:4px;">' + (isEn() ? "Gamingpig's Top Songs" : 'Gamingpigs Top Songs') + '</h2>' +
-            '<p class="fade-up" style="color:#fda4af;font-size:11px;margin-bottom:12px;">' + (isEn() ? '4,392 songs kept Gamingpig company' : '4.392 Songs begleiteten Gamingpig 2026') + '</p>' +
-            '<div style="width:100%;display:grid;gap:8px;">' +
-              tracks.slice(0, 5).map(function (tr, i) {
-                return '<a href="' + (tr.url || '#') + '" target="_blank" rel="noopener noreferrer" class="track-pill interactive fade-up" style="animation-delay:' + (i * 75) + 'ms;">' +
-                  '<span style="font-family:var(--font-mono);font-weight:900;font-size:13px;width:18px;color:' + (i === 0 ? '#f26b7a' : '#94a3b8') + ';">' + (i + 1) + '</span>' +
-                  '<img src="' + (tr.cover || '') + '" style="width:42px;height:42px;border-radius:8px;object-fit:cover;">' +
-                  '<div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + tr.title + '</div><div style="font-size:10.5px;color:#cbd5e1;">' + tr.artist + ' · ' + (notes[i] || '') + '</div></div>' +
-                  '<span style="color:#1db954;font-size:11px;font-weight:800;">↗</span>' +
-                '</a>';
-              }).join('') +
-            '</div>';
+          var showAll20 = false;
+          function renderTopSongsList() {
+            var list = showAll20 ? top20Full : top20Full.slice(0, 5);
+            bodyEl.innerHTML = '' +
+              '<h2 class="fade-up" style="color:#f26b7a;font-size:22px;font-weight:900;margin-bottom:4px;">' + (isEn() ? "Gamingpig's Top Songs" : 'Gamingpigs Top Songs') + '</h2>' +
+              '<p class="fade-up" style="color:#fda4af;font-size:11px;margin-bottom:10px;">' + (isEn() ? '4,392 songs kept Gamingpig company' : '4.392 Songs begleiteten Gamingpig 2026') + '</p>' +
+              '<div style="width:100%;display:grid;gap:7px;">' +
+                list.map(function (tr, i) {
+                  var sub = notes[i] || tr.streams || '';
+                  return '<a href="' + (tr.url || '#') + '" target="_blank" rel="noopener noreferrer" class="track-pill interactive fade-up" style="animation-delay:' + Math.min(i * 45, 360) + 'ms;padding:7px 10px;">' +
+                    '<span style="font-family:var(--font-mono);font-weight:900;font-size:12.5px;width:20px;color:' + (i === 0 ? '#f26b7a' : '#94a3b8') + ';">' + (i + 1) + '</span>' +
+                    '<img src="' + (tr.cover || '') + '" style="width:38px;height:38px;border-radius:7px;object-fit:cover;">' +
+                    '<div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + tr.title + '</div><div style="font-size:10px;color:#cbd5e1;">' + tr.artist + (sub ? ' · ' + sub : '') + '</div></div>' +
+                    '<span style="color:#1db954;font-size:11px;font-weight:800;">↗</span>' +
+                  '</a>';
+                }).join('') +
+              '</div>' +
+              '<div class="interactive" style="display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap;">' +
+                '<button type="button" id="btn-toggle-top20" class="ctrl-btn" style="padding:7px 14px;background:rgba(242,107,122,0.18);border-color:rgba(242,107,122,0.45);color:#fda4af;">' + (showAll20 ? (isEn() ? 'Show Top 5 only' : 'Nur Top 5 zeigen') : (isEn() ? 'Show Top 6–20 ▾' : 'Top 6–20 anzeigen ▾')) + '</button>' +
+                sharePillHtml() +
+              '</div>';
+            document.getElementById('btn-toggle-top20').onclick = function (e) {
+              e.stopPropagation();
+              showAll20 = !showAll20;
+              if (showAll20) setPaused(true);
+              renderTopSongsList();
+              bodyEl.scrollTop = 0;
+            };
+          }
+          renderTopSongsList();
           return;
         }
 
@@ -1255,7 +1346,8 @@
                 '</div>' +
               '</div>' +
             '</div>' +
-            '<p class="fade-up d2" style="font-size:11px;color:#93c5fd;margin-top:2px;">' + (isEn() ? 'Tap card to flip · tap ▶ to continue' : 'Karte antippen zum Umdrehen · ▶ für Weiter') + '</p>';
+            '<p class="fade-up d2" style="font-size:11px;color:#93c5fd;margin-top:2px;">' + (isEn() ? 'Tap card to flip · tap ▶ to continue' : 'Karte antippen zum Umdrehen · ▶ für Weiter') + '</p>' +
+            sharePillHtml();
           document.getElementById('vdsis-flip-card').onclick = function (e) { e.stopPropagation(); this.classList.toggle('flipped'); };
           return;
         }
@@ -1327,6 +1419,11 @@
       }, { passive: true });
 
       document.getElementById('btn-play-pause').addEventListener('click', function () { setPaused(!paused); });
+      if (audioBtn) audioBtn.addEventListener('click', function () {
+        audioOn = !audioOn;
+        audioBtn.textContent = audioOn ? '🔊' : '🔇';
+        updateAudioDock();
+      });
       if (langBtn) langBtn.addEventListener('click', function () {
         lang = (lang === 'de') ? 'en' : 'de';
         syncLangUi();
