@@ -301,18 +301,7 @@
       <div id="tap-next" title="Nächste Story"></div>
 
       <div id="story-chrome">
-        <div class="seg-row" id="seg-row">
-          <div class="seg-track" data-idx="0"><div class="seg-fill"></div></div>
-          <div class="seg-track" data-idx="1"><div class="seg-fill"></div></div>
-          <div class="seg-track" data-idx="2"><div class="seg-fill"></div></div>
-          <div class="seg-track" data-idx="3"><div class="seg-fill"></div></div>
-          <div class="seg-track" data-idx="4"><div class="seg-fill"></div></div>
-          <div class="seg-track" data-idx="5"><div class="seg-fill"></div></div>
-          <div class="seg-track" data-idx="6"><div class="seg-fill"></div></div>
-          <div class="seg-track" data-idx="7"><div class="seg-fill"></div></div>
-          <div class="seg-track" data-idx="8"><div class="seg-fill"></div></div>
-          <div class="seg-track" data-idx="9"><div class="seg-fill"></div></div>
-        </div>
+        <div class="seg-row" id="seg-row"></div>
         <div class="top-bar">
           <a href="index.html" class="back-btn">← Zurück</a>
           <div class="year-pills" id="year-pills">
@@ -350,6 +339,58 @@
       var slideElapsed = 0;
       var SLIDE_MS = 7800;
       var activeTimeouts = [];
+      var segRowEl = document.getElementById('seg-row');
+
+      function getSlideCountForYear(yr) {
+        var pack = WRAPPED[yr] || {};
+        return (yr === 'sp_2026' && pack.highlights) ? 10 : 5;
+      }
+
+      function rebuildSegments() {
+        totalSlides = getSlideCountForYear(curYear);
+        if (curSlide >= totalSlides) curSlide = 0;
+        segRowEl.style.gridTemplateColumns = 'repeat(' + totalSlides + ', 1fr)';
+        var html = '';
+        for (var i = 0; i < totalSlides; i++) {
+          html += '<div class="seg-track" data-idx="' + i + '"><div class="seg-fill"></div></div>';
+        }
+        segRowEl.innerHTML = html;
+        segRowEl.querySelectorAll('.seg-track').forEach(function (tr) {
+          tr.addEventListener('click', function () {
+            paused = false;
+            document.getElementById('btn-play-pause').textContent = '⏸';
+            goSlide(Number(tr.getAttribute('data-idx')));
+          });
+        });
+      }
+
+      function deriveArtistsFromTracks(tracks) {
+        var map = {};
+        var order = [];
+        (tracks || []).forEach(function (tr, idx) {
+          var mainArtist = String(tr.artist || '').split(',')[0].trim();
+          if (!mainArtist) return;
+          if (!map[mainArtist]) {
+            map[mainArtist] = { name: mainArtist, cover: tr.cover, topTrack: tr.title, count: 0, bestRank: idx + 1 };
+            order.push(mainArtist);
+          }
+          map[mainArtist].count += 1;
+        });
+        order.sort(function (a, b) {
+          if (map[b].count !== map[a].count) return map[b].count - map[a].count;
+          return map[a].bestRank - map[b].bestRank;
+        });
+        return order.slice(0, 5).map(function (name) {
+          var item = map[name];
+          return {
+            name: item.name,
+            cover: item.cover,
+            topTrack: item.topTrack,
+            count: item.count,
+            subtitle: item.count + (item.count === 1 ? ' Song' : ' Songs') + ' in deinen Top 10 · #1: ' + item.topTrack
+          };
+        });
+      }
 
       var shellEl = document.getElementById('story-shell');
       var bodyEl = document.getElementById('slide-body');
@@ -420,20 +461,124 @@
         if (numEl) numEl.textContent = (curSlide + 1) + ' / ' + totalSlides;
 
         var pack = WRAPPED[curYear] || WRAPPED.sp_2026 || {};
-        var hl = pack.highlights || { minutesListened: '307.149', listeningAge: '26', totalGenres: '342', totalSongs: '4.392', totalPlaylists: '43', topGenre: 'Electropop', topGenres: ['Electropop', 'EDM', 'German Pop', 'A Cappella', 'Pop Rock'], listeningPlace: 'Luxus-Dusche mit guter Akustik', audioTwin: 'Dietikon, Schweiz' };
-        var artists = pack.topArtists || [
-          { name: 'VDSIS', statBadge: '38.821 Min (0.001%)', globalRank: 'Global Fan #4', subtitle: '38.821 Min · Top 0.001% Fan · Global Fan #4', topTrack: 'Der Junge mit dem A', cover: pack.cover },
-          { name: 'Luca Casella', statBadge: '5.290 Plays (0.05%)', globalRank: 'Global Fan #5', subtitle: '5.290 Plays · Top 0.05% · Global Fan #5', topTrack: 'Safer With You', cover: (pack.tracks && pack.tracks[0] && pack.tracks[0].cover) || pack.cover },
-          { name: 'Marcus & Martinus', statBadge: '0.005%', globalRank: 'Global Fan #210', subtitle: 'Top 0.005% Fan · Global Fan #210 · Power 970/1000', topTrack: 'Unforgettable', cover: pack.cover },
-          { name: 'Oscar Stembridge', statBadge: '0.005%', globalRank: 'Global Fan #9', subtitle: '284 Tage · Top 0.005% · Global Fan #9 · Power 940/1000', topTrack: 'Hold On Me', cover: pack.cover },
-          { name: 'Gus Jeffers', statBadge: '0.005%', globalRank: 'Global Fan #1', subtitle: '281 Tage · Top 0.005% · Global Fan #1 · Power 961/1000', topTrack: 'Overrated', cover: pack.cover }
-        ];
+        var isFull2026 = (curYear === 'sp_2026' && !!pack.highlights);
+        var yrShort = curYear.replace('sp_', '');
+        var hl = pack.highlights || null;
+        var artists = pack.topArtists || deriveArtistsFromTracks(pack.tracks || []);
         var tracks = pack.tracks || [];
-        var top1 = tracks[0] || { title: 'Safer With You', artist: 'Luca Casella', streams: '2.997 Streams', cover: pack.cover, url: pack.playlistUrl };
+        var top1 = tracks[0] || { title: '—', artist: '—', cover: pack.cover, url: pack.playlistUrl };
 
         swirlEl.className = 'thermal-swirl';
         burstEl.className = 'starburst-layer';
         brandEl.style.color = '#f26b7a';
+
+        // ARCHIVE YEARS (2025, 2024, 2023) — keine gefakten 2026-Minuten/Stats anzeigen!
+        if (!isFull2026) {
+          if (curSlide === 0) {
+            swirlEl.classList.add('visible');
+            brandEl.style.color = '#34d399';
+            bodyEl.innerHTML = '' +
+              '<p class="fade-up" style="font-family:var(--font-mono);font-size:11px;color:#34d399;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;">SPOTIFY ARCHIV · ' + yrShort + '</p>' +
+              '<div class="fade-up d1" style="width:140px;height:140px;border-radius:20px;overflow:hidden;margin:0 auto 14px;border:1px solid rgba(255,255,255,0.22);box-shadow:0 20px 50px rgba(0,0,0,0.65);"><img src="' + (pack.cover || '') + '" style="width:100%;height:100%;object-fit:cover;"></div>' +
+              '<h1 class="fade-up d1" style="font-size:34px;font-weight:900;letter-spacing:-0.03em;color:#fff;line-height:1.08;">' + (pack.label || ('Wrapped ' + yrShort)) + '</h1>' +
+              '<p class="fade-up d2" style="font-size:15px;font-weight:800;color:#6ee7b7;margin-top:8px;">' + (pack.songCount || '100 Top Songs') + '</p>' +
+              '<div class="fade-up d3" style="margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);width:100%;font-size:12px;color:#cbd5e1;line-height:1.45;">' +
+                'Für ' + yrShort + ' sind in deinem Account die offiziellen <strong>Top-Songs</strong> archiviert. Die exakten Hörminuten-Karten von Spotify sind nur für <strong>2026</strong> vollständig erfasst.' +
+              '</div>';
+            return;
+          }
+
+          if (curSlide === 1) {
+            var coversArch = getAllCovers(pack).slice(0, 25);
+            var tilesArch = coversArch.map(function (u, i) { return '<div class="m-tile" data-mt="' + i + '"><img src="' + u + '" alt=""></div>'; }).join('');
+            bodyEl.innerHTML = '' +
+              '<div class="mosaic-grid" id="vid-mosaic">' + tilesArch + '</div>' +
+              '<div id="vid-hero" style="opacity:0;transition:opacity 0.4s ease;position:relative;z-index:18;">' +
+                '<div class="top-song-cover interactive" id="hero-cov-btn" style="cursor:pointer;"><img src="' + (top1.cover || '') + '" alt=""></div>' +
+                '<p id="t-lbl" style="opacity:0;color:#f26b7a;font-size:14px;font-weight:800;margin-bottom:4px;transition:opacity 0.35s;">My Top Song · ' + yrShort + '</p>' +
+                '<h2 id="t-title" style="opacity:0;color:#f26b7a;font-size:32px;font-weight:900;letter-spacing:-0.03em;line-height:1.1;transition:opacity 0.35s;">' + top1.title + '</h2>' +
+                '<p id="t-art" style="opacity:0;color:rgba(242,107,122,0.88);font-size:16px;font-weight:700;margin-top:4px;transition:opacity 0.35s;">' + top1.artist + '</p>' +
+                '<p id="t-plays-lbl" style="opacity:0;color:#cbd5e1;font-size:12px;font-weight:700;margin-top:14px;transition:opacity 0.35s;">Platz #1 in deiner „Your Top Songs ' + yrShort + '“ Playlist</p>' +
+              '</div>';
+            setTimeoutSafe(function () { [0, 1, 6, 7].forEach(function (i) { var e = document.querySelector('[data-mt="' + i + '"]'); if (e) e.classList.add('lit'); }); }, 80);
+            setTimeoutSafe(function () { [11, 12, 13, 16, 17, 18].forEach(function (i) { var e = document.querySelector('[data-mt="' + i + '"]'); if (e) e.classList.add('lit'); }); }, 460);
+            setTimeoutSafe(function () { var m = document.getElementById('vid-mosaic'), h = document.getElementById('vid-hero'); if (m) m.classList.add('fade-out'); if (h) h.style.opacity = '1'; }, 1050);
+            setTimeoutSafe(function () { swirlEl.classList.add('visible'); ['t-lbl', 't-title', 't-art', 't-plays-lbl'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.opacity = '1'; }); }, 1550);
+            document.getElementById('hero-cov-btn').onclick = function (e) {
+              e.stopPropagation();
+              openDetailSheet(top1.title, top1.artist + ' · #1 in ' + yrShort, top1.cover, 'Meistgehörter Track in deiner offiziellen Spotify Wrapped ' + yrShort + ' Playlist.', top1.url);
+            };
+            return;
+          }
+
+          if (curSlide === 2) {
+            brandEl.style.color = '#f26b7a';
+            bodyEl.innerHTML = '' +
+              '<h2 class="fade-up" style="color:#f26b7a;font-size:22px;font-weight:900;margin-bottom:14px;">My Top 5 Songs (' + yrShort + ')</h2>' +
+              '<div style="width:100%;display:grid;gap:8px;">' +
+                tracks.slice(0, 5).map(function (tr, i) {
+                  return '<a href="' + (tr.url || '#') + '" target="_blank" rel="noopener noreferrer" class="track-pill interactive fade-up" style="animation-delay:' + (i * 75) + 'ms;">' +
+                    '<span style="font-family:var(--font-mono);font-weight:900;font-size:13px;width:18px;color:' + (i === 0 ? '#f26b7a' : '#94a3b8') + ';">' + (i + 1) + '</span>' +
+                    '<img src="' + (tr.cover || '') + '" style="width:42px;height:42px;border-radius:8px;object-fit:cover;">' +
+                    '<div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + tr.title + '</div><div style="font-size:11px;color:#cbd5e1;">' + tr.artist + '</div></div>' +
+                    '<span style="color:#1db954;font-size:11px;font-weight:800;">↗</span>' +
+                  '</a>';
+                }).join('') +
+              '</div>';
+            return;
+          }
+
+          if (curSlide === 3) {
+            brandEl.style.color = '#a5b4fc';
+            var ranksOrdA = ['1ST', '2ND', '3RD', '4TH', '5TH'];
+            function makeArchCard(ar, idx) {
+              return '' +
+                '<div class="collector-card interactive" data-ar="' + idx + '" style="animation-delay:' + (idx * 95) + 'ms;">' +
+                  '<span class="c-vert">' + yrShort + ' WRAPPED · ' + (ranksOrdA[idx] || '') + '</span>' +
+                  '<div class="c-avatar"><img src="' + (ar.cover || '') + '" alt=""></div>' +
+                  '<div class="c-name">' + (ar.name || '') + '</div>' +
+                  '<div class="c-meta"><span>' + (ar.count || 1) + '× TOP 10</span><span>#' + (idx + 1) + '</span></div>' +
+                '</div>';
+            }
+            bodyEl.innerHTML = '' +
+              '<h2 class="fade-up" style="font-size:21px;font-weight:900;color:#e2e8f0;margin-bottom:4px;">Top Artists (' + yrShort + ')</h2>' +
+              '<p class="fade-up" style="font-size:10.5px;color:#94a3b8;margin-bottom:12px;">Basierend auf deinen Top-10-Tracks · Tippen für Details</p>' +
+              '<div class="cards-row-2">' + (artists[0] ? makeArchCard(artists[0], 0) : '') + (artists[1] ? makeArchCard(artists[1], 1) : '') + '</div>' +
+              '<div class="cards-row-3">' + [2, 3, 4].map(function (i) { return artists[i] ? makeArchCard(artists[i], i) : ''; }).join('') + '</div>';
+            document.querySelectorAll('.collector-card').forEach(function (el) {
+              el.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var a = artists[Number(el.getAttribute('data-ar'))];
+                if (a) openDetailSheet(a.name, a.subtitle || ('Top Artist ' + yrShort), a.cover, 'Top Track: ' + (a.topTrack || '—'), pack.playlistUrl);
+              });
+            });
+            return;
+          }
+
+          burstEl.classList.add('visible');
+          brandEl.style.color = '#1db954';
+          bodyEl.innerHTML = '' +
+            '<h2 class="fade-up" style="font-size:21px;font-weight:900;color:#e2e8f0;margin-bottom:10px;">Top 6 – 10 (' + yrShort + ')</h2>' +
+            '<div style="width:100%;display:grid;gap:7px;margin-bottom:14px;">' +
+              tracks.slice(5, 10).map(function (tr, i) {
+                return '<a href="' + (tr.url || '#') + '" target="_blank" rel="noopener noreferrer" class="track-pill interactive fade-up" style="animation-delay:' + (i * 65) + 'ms;padding:6px 10px;">' +
+                  '<span style="font-family:var(--font-mono);font-weight:900;font-size:12px;width:20px;color:#94a3b8;">' + (i + 6) + '</span>' +
+                  '<img src="' + (tr.cover || '') + '" style="width:36px;height:36px;border-radius:7px;object-fit:cover;">' +
+                  '<div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + tr.title + '</div><div style="font-size:10.5px;color:#cbd5e1;">' + tr.artist + '</div></div>' +
+                  '<span style="color:#1db954;font-size:11px;font-weight:800;">↗</span>' +
+                '</a>';
+              }).join('') +
+            '</div>' +
+            '<a href="' + (pack.playlistUrl || '#') + '" target="_blank" rel="noopener noreferrer" class="cta-btn interactive fade-up d2" style="background:#1db954;color:#051409;text-decoration:none;margin-bottom:8px;">Offizielle ' + yrShort + ' Playlist öffnen ↗</a>' +
+            '<button type="button" class="cta-btn interactive fade-up d3" id="btn-back-2026" style="background:rgba(255,255,255,0.10);color:#fff;">Zurück zu Wrapped 2026</button>';
+          var b26 = document.getElementById('btn-back-2026');
+          if (b26) b26.onclick = function (e) {
+            e.stopPropagation();
+            var btn26 = document.querySelector('#year-pills .yr-btn[data-yr="sp_2026"]');
+            if (btn26) btn26.click();
+          };
+          return;
+        }
 
         // SLIDE 0: Hörzeit + Weltweites Perzentil (Top 0.01% / 99,99% outperformt)
         if (curSlide === 0) {
@@ -731,6 +876,7 @@
           curYear = b.getAttribute('data-yr');
           document.querySelectorAll('#year-pills .yr-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
           paused = false; document.getElementById('btn-play-pause').textContent = '⏸';
+          rebuildSegments();
           goSlide(0);
         });
       });
@@ -741,6 +887,7 @@
         else if (e.key === ' ') { e.preventDefault(); paused = !paused; document.getElementById('btn-play-pause').textContent = paused ? '▶' : '⏸'; }
       });
 
+      rebuildSegments();
       goSlide(0);
       startLoop();
     })();
