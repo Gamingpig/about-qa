@@ -461,7 +461,7 @@
             <button type="button" class="yr-btn" data-yr="sp_2023">2023</button>
           </div>
           <div style="display:flex;gap:4px;">
-            <button type="button" class="ctrl-btn" id="btn-audio-toggle" title="Spotify Audio Preview">🔇</button>
+            <button type="button" class="ctrl-btn" id="btn-audio-toggle" title="Spotify Audio Preview">🔊</button>
             <button type="button" class="ctrl-btn" id="btn-lang-toggle" title="Sprache">DE</button>
             <button type="button" class="ctrl-btn" id="btn-play-pause">⏸</button>
           </div>
@@ -469,7 +469,7 @@
       </div>
 
       <div id="slide-body"></div>
-      <div id="audio-dock"></div>
+      <audio id="wrapped-bgm" loop preload="auto" style="display:none;"></audio>
       <div id="detail-sheet"></div>
       <div id="start-screen"></div>
 
@@ -514,10 +514,21 @@
       var numEl = document.getElementById('slide-num-txt');
       var segRowEl = document.getElementById('seg-row');
       var langBtn = document.getElementById('btn-lang-toggle');
-      var audioDockEl = document.getElementById('audio-dock');
+      var bgmEl = document.getElementById('wrapped-bgm');
       var audioBtn = document.getElementById('btn-audio-toggle');
-      var audioOn = false;
+      var audioOn = true;
       var lastAudioTrackId = '';
+
+      var PREVIEW_URLS = {
+        '1Gnx1vhghRUFTqW642oylg': 'https://p.scdn.co/mp3-preview/ccf08a368e70c2d077a91e028adbd0e6c69f8483',
+        '0kPcCxxva0cxrmJLirDQKI': 'https://p.scdn.co/mp3-preview/24f2ed6da9a178d23407ada25cfbac9799d80399',
+        '0Id4mflvticjdKDRkyEkWZ': 'https://p.scdn.co/mp3-preview/9b4a9381ecdb7f1edc58ef367a2ed5ad16a62ebf',
+        '0V974mM8J4ghh0nSseFr9z': 'https://p.scdn.co/mp3-preview/a6dd10d92de54da9e3b8111db0eda15ef284a7af',
+        '48HVybu7NmepXgJahZuYTd': 'https://p.scdn.co/mp3-preview/98a3491ac359a9c844ead297f1995d74092b70c8',
+        '5L8C1PZGCpZf8STcN79H5j': 'https://p.scdn.co/mp3-preview/b0f8146b036f3b5ef6d5abf877dea327bfe6c606',
+        '4S5cEg20PUL5SljJC59Rvg': 'https://p.scdn.co/mp3-preview/c55c361d14c8ea052307ca4231ce6f6917a681bb',
+        '0eWmckh5yefvjUsuUyb1Sf': 'https://p.scdn.co/mp3-preview/ec9a7b2258120d0928b7ba79563bbf834ab2673b'
+      };
 
       var SLIDE_TRACK_IDS = [
         '1Gnx1vhghRUFTqW642oylg', // 0: Safer With You
@@ -536,18 +547,24 @@
       ];
 
       function updateAudioDock(trackId) {
-        if (!audioDockEl) return;
+        if (!bgmEl) return;
         if (!audioOn) {
-          audioDockEl.classList.remove('open');
-          audioDockEl.innerHTML = '';
-          lastAudioTrackId = '';
+          bgmEl.pause();
           return;
         }
         var tid = trackId || SLIDE_TRACK_IDS[curSlide] || '1Gnx1vhghRUFTqW642oylg';
-        audioDockEl.classList.add('open');
-        if (lastAudioTrackId === tid) return;
-        lastAudioTrackId = tid;
-        audioDockEl.innerHTML = '<iframe style="border-radius:12px;" src="https://open.spotify.com/embed/track/' + tid + '?utm_source=generator&theme=0" width="100%" height="80" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
+        var url = PREVIEW_URLS[tid] || PREVIEW_URLS['1Gnx1vhghRUFTqW642oylg'];
+        bgmEl.loop = true;
+        bgmEl.volume = 0.55;
+        if (lastAudioTrackId !== tid && url) {
+          lastAudioTrackId = tid;
+          bgmEl.src = url;
+          bgmEl.currentTime = 0;
+        }
+        if (started && bgmEl.paused) {
+          var pr = bgmEl.play();
+          if (pr && pr.catch) pr.catch(function () {});
+        }
       }
 
       function sharePillHtml() {
@@ -1487,6 +1504,7 @@
           started = true;
           startScreenEl.classList.add('hidden');
           goSlide(0);
+          updateAudioDock();
           startLoop();
         };
       }
