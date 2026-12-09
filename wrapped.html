@@ -625,25 +625,51 @@
         });
       }
 
+      var fadeTimer = null;
+      function fadeBgmVolume(targetVol, durMs, doneCb) {
+        if (!bgmEl) { if (doneCb) doneCb(); return; }
+        if (fadeTimer) clearInterval(fadeTimer);
+        var startVol = bgmEl.volume || 0;
+        var steps = 8, step = 0;
+        fadeTimer = setInterval(function () {
+          step++;
+          var p = step / steps;
+          bgmEl.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * p));
+          if (step >= steps) { clearInterval(fadeTimer); fadeTimer = null; if (doneCb) doneCb(); }
+        }, Math.max(18, Math.round((durMs || 220) / steps)));
+      }
+
       function updateAudioDock(trackKey) {
         if (!bgmEl) return;
         var key = trackKey || SLIDE_TRACK_KEYS[curSlide] || 'safer';
         var meta = TRACK_META[key] || TRACK_META.safer;
         updateNowPlayingPill(meta.label);
         if (!audioOn) {
-          bgmEl.pause();
+          fadeBgmVolume(0, 180, function () { bgmEl.pause(); });
           return;
         }
         bgmEl.loop = true;
-        bgmEl.volume = 0.55;
         if (lastAudioTrackId !== key && meta.url) {
-          lastAudioTrackId = key;
-          bgmEl.src = meta.url;
-          bgmEl.currentTime = 0;
-        }
-        if (started && bgmEl.paused) {
-          var pr = bgmEl.play();
-          if (pr && pr.catch) pr.catch(function () {});
+          var switchNow = function () {
+            lastAudioTrackId = key;
+            bgmEl.src = meta.url;
+            bgmEl.currentTime = 0;
+            bgmEl.volume = 0.05;
+            if (started) {
+              var pr = bgmEl.play();
+              if (pr && pr.catch) pr.catch(function () {});
+              fadeBgmVolume(0.55, 240);
+            }
+          };
+          if (started && !bgmEl.paused && lastAudioTrackId) fadeBgmVolume(0.02, 160, switchNow);
+          else switchNow();
+        } else if (started && bgmEl.paused) {
+          bgmEl.volume = 0.05;
+          var pr2 = bgmEl.play();
+          if (pr2 && pr2.catch) pr2.catch(function () {});
+          fadeBgmVolume(0.55, 220);
+        } else if (started && bgmEl.volume < 0.5) {
+          fadeBgmVolume(0.55, 220);
         }
       }
 
@@ -1556,6 +1582,14 @@
         });
       });
       document.addEventListener('keydown', function (e) {
+        if (!started) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            var sb = document.getElementById('btn-start-wrapped');
+            if (sb) sb.click();
+          }
+          return;
+        }
         if (e.key === 'ArrowRight') goSlide(curSlide + 1);
         else if (e.key === 'ArrowLeft') goSlide(curSlide - 1);
         else if (e.key === 'Escape') sheetEl.classList.remove('open');
@@ -1620,7 +1654,15 @@
       preloadAllCovers();
       syncLangUi();
       rebuildSegments();
-      renderStartScreen();
+      var deepSlide = parseInt(new URLSearchParams(window.location.search).get('slide') || '', 10);
+      if (!isNaN(deepSlide) && deepSlide >= 1 && deepSlide <= totalSlides) {
+        started = true;
+        startScreenEl.classList.add('hidden');
+        goSlide(deepSlide - 1);
+        startLoop();
+      } else {
+        renderStartScreen();
+      }
     })();
   </script>
 </body>
