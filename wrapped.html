@@ -577,7 +577,15 @@
         'kian': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview112/v4/6b/5c/4b/6b5c4bd1-f05e-310e-d0fb-6cd18c5b5f8f/mzaf_7159519070293297119.plus.aac.p.m4a', label: 'Kian · VDSIS, Milan, Artur, Tyler, Max460' },
         'hei': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d2/35/1f/d2351fe5-f9ef-3260-9176-b0f13548493f/mzaf_11475698821865998354.plus.aac.p.m4a', label: 'Hei · Marcus & Martinus' },
         'shiatsu': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/90/b4/66/90b4664b-e862-c43d-10a3-a0b4e6a3cb69/mzaf_14579476569471475704.plus.aac.p.m4a', label: 'Shiatsu · Catiso' },
-        'wirsein': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8b/4a/dc/8b4adc65-4cf5-9aed-0f94-eacf8deb458f/mzaf_11602174027178532333.plus.aac.p.m4a', label: 'Wir sein · Finlay Hartinger' }
+        'wirsein': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8b/4a/dc/8b4adc65-4cf5-9aed-0f94-eacf8deb458f/mzaf_11602174027178532333.plus.aac.p.m4a', label: 'Wir sein · Finlay Hartinger' },
+        'laufrad': { url: 'https://p.scdn.co/mp3-preview/6e99114319d0011ba6a7de59865b21fe9c411363', label: 'Laufrad (Remix) · Josef, MartinBepunkt' },
+        'vivalavida': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2d/55/20/2d552045-9fed-4ba0-72d8-757bc9d41e14/mzaf_8544203761067706236.plus.aac.p.m4a', label: 'Viva La Vida (Live) · Bjarne, Alexandra, Anabel O.' },
+        'imblue': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4c/b7/d9/4cb7d9de-5dfc-d605-f163-a848d0e7a763/mzaf_7293043127968232156.plus.aac.p.m4a', label: "I'm Blue · Kush Kush" },
+        'middleofthenight': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9e/c6/c5/9ec6c5ce-022d-8bbd-0de1-534d8362fe11/mzaf_12030472432441091994.plus.aac.p.m4a', label: 'MIDDLE OF THE NIGHT · Elley Duhé' },
+        'nekozilla': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8b/a2/5f/8ba25fc1-1b25-e9e1-8527-1e7a3ace387e/mzaf_3050614237313727951.plus.aac.p.m4a', label: 'Nekozilla · Different Heaven' },
+        'wellerman': { url: 'https://p.scdn.co/mp3-preview/529de9e0de9ed37703f702994b161d8df1400567', label: "Wellerman · Vienna Boys' Choir" },
+        'znikam': { url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/95/ae/1b/95ae1b1e-592c-cc45-e0aa-67bfe953eb34/mzaf_383878062838942633.plus.aac.p.m4a', label: 'Znikam · Gibbs, DOPEHOUSE' },
+        'pijemy': { url: 'https://p.scdn.co/mp3-preview/1dc0802cbcb3247a4c42ad1bbdba0262796d064a', label: 'Pijemy Za Lepszy Czas · Smolasty' }
       };
 
       function resolveKeyForArtist(name, yr) {
@@ -590,6 +598,14 @@
         if (n.indexOf('finlay') !== -1) return 'wirsein';
         if (n.indexOf('catiso') !== -1) return 'shiatsu';
         if (n.indexOf('elektronomia') !== -1) return 'skyhigh';
+        if (n.indexOf('josef') !== -1) return 'laufrad';
+        if (n.indexOf('bjarne') !== -1) return 'vivalavida';
+        if (n.indexOf('kush') !== -1) return 'imblue';
+        if (n.indexOf('elley') !== -1) return 'middleofthenight';
+        if (n.indexOf('different') !== -1) return 'nekozilla';
+        if (n.indexOf('vienna') !== -1) return 'wellerman';
+        if (n.indexOf('gibbs') !== -1) return 'znikam';
+        if (n.indexOf('smolasty') !== -1) return 'pijemy';
         return yr === 'sp_2023' ? 'shiatsu' : (yr === 'sp_2024' ? 'wirsein' : (yr === 'sp_2025' ? 'holdonme' : 'skyhigh'));
       }
 
@@ -1012,15 +1028,17 @@
         var archAudioKey = (archSlideKeys[curYear] && archSlideKeys[curYear][curSlide]) || 'skyhigh';
         updateAudioDock(isFull2026 ? null : archAudioKey);
 
-        // ARCHIVE YEARS (2025, 2024, 2023)
+        // ARCHIVE YEARS (2025, 2024, 2023) — exakt selbe Logik wie 2026!
         if (!isFull2026) {
           if (curSlide === 0) {
+            if (sonarEl) sonarEl.classList.add('visible');
             swirlEl.classList.add('visible');
+            if (swirlBottomEl) swirlBottomEl.classList.add('visible');
             brandEl.style.color = '#34d399';
             var archExtra = {
               sp_2025: isEn() ? '2025 Highlight: <strong>Hold On Me</strong> by Oscar Stembridge (3,684×).' : '2025 Highlight: <strong>Hold On Me</strong> von Oscar Stembridge (3.684×).',
               sp_2024: isEn() ? '2024 Highlight: <strong>Finlay Hartinger</strong> (3,274× played).' : '2024 Highlight: <strong>Finlay Hartinger</strong> (3.274× gespielt).',
-              sp_2023: isEn() ? '2023 Highlight: <strong>Catiso · Shiatsu</strong> (#1 Track).' : '2023 Highlight: <strong>Catiso · Shiatsu</strong> (#1 Track).'
+              sp_2023: isEn() ? '2023 Highlight: <strong>Catiso · Shiatsu</strong> (206 Min).' : '2023 Highlight: <strong>Catiso · Shiatsu</strong> (206 Min).'
             }[curYear] || '';
             bodyEl.innerHTML = '' +
               '<p class="fade-up" style="font-family:var(--font-mono);font-size:11px;color:#34d399;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;">GAMINGPIG ARCHIV · ' + yrShort + '</p>' +
@@ -1036,72 +1054,140 @@
           if (curSlide === 1) { runSmoothTopSongChoreo(pack, top1, yrShort, false); return; }
           if (curSlide === 2) {
             brandEl.style.color = '#f26b7a';
-            bodyEl.innerHTML = '' +
-              '<h2 class="fade-up" style="color:#f26b7a;font-size:21px;font-weight:900;margin-bottom:14px;">' + (isEn() ? "Gamingpig's Top 5 (" + yrShort + ")" : 'Gamingpigs Top 5 (' + yrShort + ')') + '</h2>' +
-              '<div style="width:100%;display:grid;gap:8px;">' +
-                tracks.slice(0, 5).map(function (tr, i) {
-                  return '<a href="' + (tr.url || '#') + '" target="_blank" rel="noopener noreferrer" class="track-pill interactive fade-up" style="animation-delay:' + (i * 75) + 'ms;">' +
-                    '<span style="font-family:var(--font-mono);font-weight:900;font-size:13px;width:18px;color:' + (i === 0 ? '#f26b7a' : '#94a3b8') + ';">' + (i + 1) + '</span>' +
-                    '<img src="' + (tr.cover || '') + '" style="width:42px;height:42px;border-radius:8px;object-fit:cover;">' +
-                    '<div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + tr.title + '</div><div style="font-size:11px;color:#cbd5e1;">' + tr.artist + '</div></div>' +
-                    '<span style="color:#1db954;font-size:11px;font-weight:800;">↗</span>' +
-                  '</a>';
-                }).join('') +
-              '</div>';
+            var archShowAll = false;
+            function renderArchTopSongs() {
+              var list = archShowAll ? tracks.slice(0, 10) : tracks.slice(0, 5);
+              bodyEl.innerHTML = '' +
+                '<h2 class="fade-up" style="color:#f26b7a;font-size:21px;font-weight:900;margin-bottom:10px;">' + (isEn() ? "Gamingpig's Top Songs (" + yrShort + ")" : 'Gamingpigs Top Songs (' + yrShort + ')') + '</h2>' +
+                '<div style="width:100%;display:grid;gap:7px;">' +
+                  list.map(function (tr, i) {
+                    return '<a href="' + (tr.url || '#') + '" target="_blank" rel="noopener noreferrer" class="track-pill interactive fade-up" style="animation-delay:' + Math.min(i * 50, 320) + 'ms;padding:7px 10px;">' +
+                      '<span style="font-family:var(--font-mono);font-weight:900;font-size:12.5px;width:20px;color:' + (i === 0 ? '#f26b7a' : '#94a3b8') + ';">' + (i + 1) + '</span>' +
+                      '<img src="' + (tr.cover || '') + '" style="width:38px;height:38px;border-radius:7px;object-fit:cover;">' +
+                      '<div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + tr.title + '</div><div style="font-size:10.5px;color:#cbd5e1;">' + tr.artist + '</div></div>' +
+                      '<span style="color:#1db954;font-size:11px;font-weight:800;">↗</span>' +
+                    '</a>';
+                  }).join('') +
+                '</div>' +
+                '<div class="interactive" style="display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap;">' +
+                  '<button type="button" id="btn-arch-top10" class="ctrl-btn" style="padding:7px 14px;background:rgba(242,107,122,0.18);border-color:rgba(242,107,122,0.45);color:#fda4af;">' + (archShowAll ? (isEn() ? 'Show Top 5 only' : 'Nur Top 5 zeigen') : (isEn() ? 'Show Top 6–10 ▾' : 'Top 6–10 anzeigen ▾')) + '</button>' +
+                  sharePillHtml() +
+                '</div>';
+              document.getElementById('btn-arch-top10').onclick = function (e) {
+                e.stopPropagation();
+                archShowAll = !archShowAll;
+                if (archShowAll) setPaused(true);
+                renderArchTopSongs();
+                bodyEl.scrollTop = 0;
+              };
+            }
+            renderArchTopSongs();
             return;
           }
           if (curSlide === 3) {
             setPaused(true);
             brandEl.style.color = '#a5b4fc';
-            var aIdx = 0;
-            function renderArchArtist() {
-              var ar = artists[aIdx] || { name: '—', cover: pack.cover, count: 1, topTrack: '—' };
+            var archOrds = ['1ST TOP ARTIST', '2ND TOP ARTIST', '3RD TOP ARTIST', '4TH TOP ARTIST', '5TH TOP ARTIST'];
+            var archOrder = [];
+            for (var oi = Math.min(4, artists.length - 1); oi >= 0; oi--) archOrder.push(oi);
+            var archPos = 0;
+            var archPackOpened = false;
+
+            function renderArchPackOrCard() {
+              if (!archPackOpened) {
+                bodyEl.innerHTML = '' +
+                  '<div class="foil-pack interactive" id="arch-rip-pack">' +
+                    '<span class="c-vert" style="font-size:9px;right:7px;top:16px;color:#0f172a;">' + yrShort + ' WRAPPED</span>' +
+                    '<div style="font-size:38px;font-weight:900;line-height:0.96;letter-spacing:-0.04em;margin-top:16px;">' + (isEn() ? "Gamingpig's<br>Top 5<br>Artists" : 'Gamingpigs<br>Top 5<br>Artists') + '</div>' +
+                    '<div style="position:absolute;bottom:16px;left:20px;right:30px;display:flex;justify-content:space-between;font-size:9.5px;font-weight:900;border-top:1px solid rgba(15,23,42,0.3);padding-top:8px;"><span>TRADING CARD PACK</span><span>' + yrShort + '</span></div>' +
+                  '</div>' +
+                  '<p class="fade-up" style="font-size:12px;color:#cbd5e1;font-weight:700;">' + (isEn() ? 'Tap to rip open · waiting for Gamingpig' : 'Tippen zum Aufreißen · pausiert bis zum Antippen') + '</p>';
+                document.getElementById('arch-rip-pack').onclick = function (e) {
+                  e.stopPropagation();
+                  archPackOpened = true;
+                  renderArchPackOrCard();
+                };
+                return;
+              }
+              var rankIdx = archOrder[archPos];
+              var ar = artists[rankIdx] || { name: '—', cover: pack.cover, count: 1, topTrack: '—' };
+              var isLastArch = (archPos === archOrder.length - 1);
               updateAudioDock(resolveKeyForArtist(ar.name, curYear));
               bodyEl.innerHTML = '' +
-                '<p style="font-size:12px;font-weight:800;color:#a5b4fc;margin-bottom:8px;">' + (isEn() ? "Gamingpig's Top Artists" : 'Gamingpigs Top Artists') + ' (' + yrShort + ') · #' + (aIdx + 1) + '</p>' +
+                '<div style="font-size:15px;font-weight:900;color:#e0e7ff;margin-bottom:3px;">#' + (rankIdx + 1) + ' · ' + ar.name + '</div>' +
+                '<div style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(165,180,252,0.16);border:1px solid rgba(165,180,252,0.42);color:#c7d2fe;font-size:10px;font-weight:900;margin-bottom:8px;">' + (ar.count || 1) + '× IN TOP 10 · ' + yrShort + '</div>' +
                 '<div class="flip-scene interactive">' +
                   '<div class="flip-card" id="arch-flip">' +
                     '<div class="flip-face">' +
-                      '<span class="c-vert">' + yrShort + ' WRAPPED · #' + (aIdx + 1) + '</span>' +
-                      '<div style="width:136px;height:136px;border-radius:999px;overflow:hidden;margin:4px auto 14px;border:2px solid rgba(255,255,255,0.78);"><img src="' + (ar.cover || '') + '" style="width:100%;height:100%;object-fit:cover;"></div>' +
-                      '<div style="font-size:24px;font-weight:900;margin-bottom:12px;">' + ar.name + '</div>' +
-                      '<div class="c-meta"><span>TOP 10 TRACKS: ' + (ar.count || 1) + '×</span><span>#1: ' + (ar.topTrack || '—') + '</span></div>' +
+                      '<span class="c-vert">' + yrShort + ' WRAPPED · ' + (archOrds[rankIdx] || '') + '</span>' +
+                      '<div style="width:136px;height:136px;border-radius:999px;overflow:hidden;margin:2px auto 14px;border:2px solid rgba(255,255,255,0.78);box-shadow:0 12px 26px rgba(0,0,0,0.4);"><img src="' + (ar.cover || '') + '" style="width:100%;height:100%;object-fit:cover;"></div>' +
+                      '<div style="font-size:24px;font-weight:900;letter-spacing:-0.02em;line-height:1.08;margin-bottom:10px;">' + ar.name + '</div>' +
+                      '<div class="c-meta" style="font-size:10px;padding-top:8px;">' +
+                        '<div><div style="font-size:7.5px;opacity:0.8;">TOP 10 TRACKS</div><div style="font-size:15px;font-weight:900;">' + (ar.count || 1) + '×</div></div>' +
+                        '<div><div style="font-size:7.5px;opacity:0.8;">RANK</div><div style="font-size:15px;font-weight:900;' + (rankIdx === 0 ? 'color:#fde047;' : '') + '">#' + (rankIdx + 1) + '</div></div>' +
+                      '</div>' +
                     '</div>' +
                     '<div class="flip-face flip-back">' +
-                      '<span class="c-vert">' + yrShort + ' WRAPPED</span>' +
-                      '<div style="font-size:22px;font-weight:900;margin-bottom:14px;">' + ar.name + '</div>' +
-                      '<p style="font-size:13px;color:#e0e7ff;line-height:1.5;">' + ar.subtitle + '</p>' +
+                      '<span class="c-vert">' + yrShort + ' WRAPPED · ' + (archOrds[rankIdx] || '') + '</span>' +
+                      '<div style="font-size:22px;font-weight:900;line-height:1.08;margin-bottom:14px;">' + ar.name + '</div>' +
+                      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 8px;border-top:1px solid rgba(255,255,255,0.4);padding-top:10px;margin-bottom:14px;">' +
+                        '<div><div style="font-size:7.5px;opacity:0.8;">YEAR</div><div style="font-size:15px;font-weight:900;">' + yrShort + '</div></div>' +
+                        '<div><div style="font-size:7.5px;opacity:0.8;">ARTIST RANK</div><div style="font-size:15px;font-weight:900;">#' + (rankIdx + 1) + '</div></div>' +
+                        '<div><div style="font-size:7.5px;opacity:0.8;">TOP 10 HITS</div><div style="font-size:15px;font-weight:900;">' + (ar.count || 1) + '</div></div>' +
+                        '<div><div style="font-size:7.5px;opacity:0.8;">WRAPPED</div><div style="font-size:15px;font-weight:900;">TOP 100</div></div>' +
+                      '</div>' +
+                      '<div style="display:flex;align-items:center;gap:9px;border-top:1px solid rgba(255,255,255,0.4);padding-top:10px;">' +
+                        '<img src="' + (ar.cover || '') + '" style="width:36px;height:36px;border-radius:6px;object-fit:cover;">' +
+                        '<div><div style="font-size:7.5px;opacity:0.8;">#1 SONG</div><div style="font-size:12px;font-weight:900;">' + (ar.topTrack || '—') + '</div></div>' +
+                      '</div>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
-                '<div class="interactive" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px;">' +
+                '<div class="interactive" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px;">' +
                   '<button type="button" class="ctrl-btn" id="ap-prev">◀</button>' +
-                  '<span style="font-size:11px;color:#94a3b8;">' + (aIdx + 1) + ' / ' + artists.length + '</span>' +
-                  '<button type="button" class="ctrl-btn" id="ap-next">▶</button>' +
-                '</div>';
+                  '<div style="display:flex;gap:5px;">' + archOrder.map(function (_, i) { return '<span style="width:7px;height:7px;border-radius:999px;background:' + (i === archPos ? '#fff' : 'rgba(255,255,255,0.28)') + ';"></span>'; }).join('') + '</div>' +
+                  '<button type="button" class="ctrl-btn" id="ap-next">' + (isLastArch ? (isEn() ? '#1 Spotlight ▶' : 'Zu #1 Spotlight ▶') : '▶') + '</button>' +
+                '</div>' +
+                '<p style="font-size:10.5px;color:#94a3b8;margin-top:5px;">' + (isEn() ? 'Tap card to flip · arrows for next artist' : 'Karte antippen zum Umdrehen · Pfeile für nächsten Artist') + '</p>';
               document.getElementById('arch-flip').onclick = function (e) { e.stopPropagation(); this.classList.toggle('flipped'); };
-              document.getElementById('ap-prev').onclick = function (e) { e.stopPropagation(); aIdx = (aIdx - 1 + artists.length) % artists.length; renderArchArtist(); };
-              document.getElementById('ap-next').onclick = function (e) { e.stopPropagation(); aIdx = (aIdx + 1) % artists.length; renderArchArtist(); };
+              document.getElementById('ap-prev').onclick = function (e) { e.stopPropagation(); archPos = (archPos - 1 + archOrder.length) % archOrder.length; renderArchPackOrCard(); };
+              document.getElementById('ap-next').onclick = function (e) {
+                e.stopPropagation();
+                if (isLastArch) goSlide(4);
+                else { archPos += 1; renderArchPackOrCard(); }
+              };
             }
-            renderArchArtist();
+            renderArchPackOrCard();
             return;
           }
-          burstEl.classList.add('visible');
-          brandEl.style.color = '#1db954';
+          setPaused(true);
+          var topAr = artists[0] || { name: top1.artist, cover: top1.cover, topTrack: top1.title, count: 1 };
+          updateAudioDock(resolveKeyForArtist(topAr.name, curYear));
+          swirlEl.classList.add('visible');
+          brandEl.style.color = '#93c5fd';
+          var archStarSvg = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 0 L14.6 9.4 L24 12 L14.6 14.6 L12 24 L9.4 14.6 L0 12 L9.4 9.4 Z" fill="#60a5fa" stroke="#fff" stroke-width="0.9"/></svg>';
           bodyEl.innerHTML = '' +
-            '<h2 class="fade-up" style="font-size:21px;font-weight:900;color:#e2e8f0;margin-bottom:10px;">Top 6 – 10 (' + yrShort + ')</h2>' +
-            '<div style="width:100%;display:grid;gap:7px;margin-bottom:14px;">' +
-              tracks.slice(5, 10).map(function (tr, i) {
-                return '<a href="' + (tr.url || '#') + '" target="_blank" rel="noopener noreferrer" class="track-pill interactive fade-up" style="animation-delay:' + (i * 65) + 'ms;padding:6px 10px;">' +
-                  '<span style="font-family:var(--font-mono);font-weight:900;font-size:12px;width:20px;color:#94a3b8;">' + (i + 6) + '</span>' +
-                  '<img src="' + (tr.cover || '') + '" style="width:36px;height:36px;border-radius:7px;object-fit:cover;">' +
-                  '<div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + tr.title + '</div><div style="font-size:10.5px;color:#cbd5e1;">' + tr.artist + '</div></div>' +
-                  '<span style="color:#1db954;font-size:11px;font-weight:800;">↗</span>' +
-                '</a>';
-              }).join('') +
+            '<p class="fade-up" style="font-size:18px;font-weight:900;color:#93c5fd;margin-bottom:4px;">' + (isEn() ? "👑 Gamingpig's #1 Artist (" + yrShort + ")" : '👑 Gamingpigs #1 Artist (' + yrShort + ')') + '</p>' +
+            '<div class="flip-scene interactive" style="height:290px;margin-bottom:10px;">' +
+              '<span class="sparkle-star" style="left:-14px;top:12px;animation-delay:0s;">' + archStarSvg + '</span>' +
+              '<span class="sparkle-star" style="right:-12px;top:6px;animation-delay:0.4s;">' + archStarSvg + '</span>' +
+              '<div class="flip-card vdsis-tilt" id="arch-top1-flip">' +
+                '<div class="flip-face">' +
+                  '<span class="c-vert">' + yrShort + ' WRAPPED · 1ST TOP ARTIST</span>' +
+                  '<div style="width:124px;height:124px;border-radius:999px;overflow:hidden;margin:2px auto 12px;border:2px solid rgba(255,255,255,0.8);"><img src="' + (topAr.cover || '') + '" style="width:100%;height:100%;object-fit:cover;"></div>' +
+                  '<div style="font-size:25px;font-weight:900;margin-bottom:10px;">' + topAr.name + '</div>' +
+                  '<div class="c-meta"><span>TOP 10 TRACKS: ' + (topAr.count || 1) + '×</span><span>#1: ' + (topAr.topTrack || top1.title) + '</span></div>' +
+                '</div>' +
+                '<div class="flip-face flip-back">' +
+                  '<span class="c-vert">' + yrShort + ' WRAPPED · 1ST TOP ARTIST</span>' +
+                  '<div style="font-size:22px;font-weight:900;margin-bottom:12px;">' + topAr.name + '</div>' +
+                  '<p style="font-size:12.5px;color:#e0e7ff;line-height:1.5;">' + (topAr.subtitle || '') + '</p>' +
+                '</div>' +
+              '</div>' +
             '</div>' +
             '<a href="' + (pack.playlistUrl || '#') + '" target="_blank" rel="noopener noreferrer" class="cta-btn interactive fade-up d2" style="background:#1db954;color:#051409;text-decoration:none;margin-bottom:8px;">' + (isEn() ? 'Open Official ' + yrShort + ' Playlist ↗' : 'Offizielle ' + yrShort + ' Playlist öffnen ↗') + '</a>' +
             '<button type="button" class="cta-btn interactive fade-up d3" id="btn-back-2026" style="background:rgba(255,255,255,0.10);color:#fff;">' + (isEn() ? 'Back to Wrapped 2026' : 'Zurück zu Wrapped 2026') + '</button>';
+          document.getElementById('arch-top1-flip').onclick = function (e) { e.stopPropagation(); this.classList.toggle('flipped'); };
           var b26 = document.getElementById('btn-back-2026');
           if (b26) b26.onclick = function (e) { e.stopPropagation(); var b = document.querySelector('#year-pills .yr-btn[data-yr="sp_2026"]'); if (b) b.click(); };
           return;
