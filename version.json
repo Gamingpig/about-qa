@@ -1,8 +1,8 @@
 {
-  "version": "24.245.126",
-  "buildTime": "2026-12-09T07:17:00.000Z",
+  "version": "24.245.127",
+  "buildTime": "2026-12-09T07:20:00.000Z",
   "shortNotes": [
-    "QA Update-Banner Root-Cause-Fix: ONBOARDING_VERSION & QA-Status-Badges auf v24.245.126 synchronisiert",
-    "Vollständige 8-Slide Spotify Wrapped 2026 Experience (wrapped.html) & 8 Wrapped-26 Sharecards aktiv"
+    "Chrome Saved-Tab & Cache-Trap Fix: Alte Service-Worker-Caches werden beim Klick auf „Aktualisieren“ restlos geleert",
+    "QA Preview: Vollständige 8-Slide Wrapped-App (wrapped.html) & 8 Wrapped-26 Sharecards aktiv"
   ]
 }
