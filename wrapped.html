@@ -1859,6 +1859,7 @@
         };
       }
 
+      var trackedMetricsMemory = Object.create(null);
       function trackWrappedMetric(key, scope, storageKey) {
         try {
           var host = (window.location.hostname || '').toLowerCase();
@@ -1866,18 +1867,41 @@
           if (window.location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || path.indexOf('about-qa') !== -1) {
             return;
           }
-          var store = scope === 'local' ? window.localStorage : window.sessionStorage;
-          if (store && store.getItem(storageKey)) return;
-          if (store) store.setItem(storageKey, String(Date.now()));
-          fetch('https://abacus.jasoncameron.dev/hit/gamingpig-wrapped-v1/' + encodeURIComponent(key), {
-            method: 'GET',
-            mode: 'cors',
-            cache: 'no-store'
-          }).catch(function () {});
+          if (trackedMetricsMemory[key]) return;
+          var store = null;
+          if (scope === 'local' || scope === 'session') {
+            try {
+              store = scope === 'local' ? window.localStorage : window.sessionStorage;
+              if (store && store.getItem(storageKey)) return;
+            } catch (_) {
+              store = null;
+            }
+          }
+          trackedMetricsMemory[key] = 1;
+          var hitUrl = 'https://abacus.jasoncameron.dev/hit/gamingpig-wrapped-v1/' + encodeURIComponent(key);
+          var sendHit = function (attempt) {
+            fetch(hitUrl, {
+              method: 'GET',
+              mode: 'cors',
+              cache: 'no-store',
+              keepalive: true
+            }).then(function (res) {
+              if (res && res.ok) {
+                if (store && storageKey) {
+                  try { store.setItem(storageKey, String(Date.now())); } catch (_) {}
+                }
+              } else if (attempt < 1) {
+                setTimeout(function () { sendHit(attempt + 1); }, 1500);
+              }
+            }).catch(function () {
+              if (attempt < 1) setTimeout(function () { sendHit(attempt + 1); }, 1500);
+            });
+          };
+          sendHit(0);
         } catch (e) {}
       }
 
-      trackWrappedMetric('opens', 'session', 'gp_wrapped_open_hit');
+      trackWrappedMetric('opens', 'none', 'gp_wrapped_open_hit');
       trackWrappedMetric('unique', 'local', 'gp_wrapped_unique_hit');
 
       preloadAllCovers();
