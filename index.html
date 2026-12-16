@@ -20347,7 +20347,11 @@ html.gp-android:not(.dark) #ui-controls {
                             infoStatusEl.style.color = '#f59e0b';
                         }
                         showUpdatePrompt('Version v' + (liveVer || 'neu') + ' verfügbar!', liveVer, notes);
-                        if (typeof checkLiveVersionForUpdateScreen === 'function') checkLiveVersionForUpdateScreen();
+                        if (typeof window.launchLiveUpdateInstaller === 'function') {
+                            window.launchLiveUpdateInstaller('live_reload', liveVer || undefined);
+                        } else if (typeof checkLiveVersionForUpdateScreen === 'function') {
+                            checkLiveVersionForUpdateScreen();
+                        }
                         if (userInitiated && typeof showSystemToast === 'function') {
                             showSystemToast('⚡ Update v' + (liveVer || 'neu') + ' gefunden!', 'info');
                         }
