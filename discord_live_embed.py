@@ -195,9 +195,11 @@ def send_or_edit_discord_embed(payload, message_id=None):
                 print("[INFO] Gespeicherte Nachricht nicht gefunden, erstelle eine neue...")
                 message_id = None
             else:
-                print(f"[WARN] PATCH fehlgeschlagen mit Status {e.code}")
+                print(f"[WARN] PATCH fehlgeschlagen mit Status {e.code} – überspringe POST um Spam zu vermeiden")
+                return message_id
         except Exception as e:
-            print(f"[WARN] PATCH Netzwerkfehler: {e}")
+            print(f"[WARN] PATCH Netzwerkfehler: {e} – überspringe POST um Spam zu vermeiden")
+            return message_id
 
     # Neue Nachricht erstellen (mit ?wait=true, um die neue message_id zu erhalten)
     create_url = DISCORD_WEBHOOK_URL + ("&" if "?" in DISCORD_WEBHOOK_URL else "?") + "wait=true"
@@ -252,8 +254,10 @@ def main():
                 # Nur updaten wenn sich Track, Status oder Fortschritt relevant geändert haben
                 if current_sig != last_track_signature:
                     payload = build_discord_embed(data)
-                    message_id = send_or_edit_discord_embed(payload, message_id)
-                    last_track_signature = current_sig
+                    new_message_id = send_or_edit_discord_embed(payload, message_id)
+                    if new_message_id:
+                        message_id = new_message_id
+                        last_track_signature = current_sig
                     title = track.get("title") or "Offline"
                     print(f"[{time.strftime('%H:%M:%S')}] Live Embed aktualisiert: {title}")
 

@@ -7,6 +7,11 @@
     diesem Repo Release Notes erzeugen. Bei jeder inhaltlichen
     Änderung bitte hier oben einen neuen Eintrag ergänzen:
     [BUGFIX] oder [PERFORMANCE] oder [FEATURE] als Tag, dann kurz
+    [SECURITY/FIX] Release v24.245.132 · 2026-12-16: Sicherheits-Update (XSS-Schutz, Secret- & Tooling-Bereinigung), Wrapped/SW-Härtung & Barrierefreiheit
+      - XSS-Schutz in index.html (Terminal-Befehlsausgabe & Artist-Modal-Bio) sowie in push-admin.html (Roadmap-Editor & Wishes-Moderation).
+      - Fremdes Inline-Edit-Tooling-Skript aus index.html, push-admin.html und status.html entfernt; hartcodierte Push-Secrets aus Scripts in GitHub Secrets verlagert.
+      - Wrapped Audio-Engine (Safari currentTime-Schutz, Fade-Race-Fix, Background-Pause), Service Worker (wrapped.html Precache, immutable CSS) & Arcade Restart-Cooldown verbessert.
+      - Barrierefreiheit: Pinch-to-Zoom auf index.html & arcade.html wieder aktiviert, ARIA-Labels & Keyboard-Fokus für Wrapped-Steuerung ergänzt.
     [BUGFIX/CANVAS] Release v24.245.102 · 2026-11-24: Spotify Canvas Quadrat & Hintergrund-Synchronisation, Self-Healing Watchdog & ReadyState-Schutz
       - Synchronisation im Cover-Quadrat (#canvas-media-video) repariert: Verhindert, dass Canvas nur im Hintergrund läuft, während das Album-Quadrat auf dem Standbild stehen bleibt.
       - ReadyState-Schutz in lockVideoPair() & resyncAllCanvasVideos(): Verhindert kontinuierliche Seek-Abbrüche und Endlos-Puffer-Schleifen, indem erst ab readyState >= 2 synchronisiert wird.
@@ -3414,7 +3419,7 @@
     <script src="./js/services/push-registration.dac93cbcb3758c9f.js"></script>
     <script src="./js/core/storage.e856be99df567fd2.js"></script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <!-- v24.225.36: Verbindungen früh aufbauen (Canvas-Video, Canvas-API-Proxy, Cover-CDN).
          Spart beim ersten Canvas-Lookup rund 200-400ms TLS/DNS-Handshake. -->
     <link rel="preconnect" href="https://canvaz.scdn.co" crossorigin>
@@ -3448,7 +3453,7 @@
             _visitCount++;
             AppStorage.setItem('app_visit_count', String(_visitCount));
             // 🛡️ INSTANT ONBOARDING SHIELD
-            const _currVer = window.ONBOARDING_VERSION = 'v24.245.131 · 2026-12-09';
+            const _currVer = window.ONBOARDING_VERSION = 'v24.245.132 · 2026-12-16';
             const _installedVer = AppStorage.getItem('site_version_installed');
             if (_installedVer !== _currVer) {
                 AppStorage.setItem('site_version_installed', _currVer);
@@ -9983,7 +9988,7 @@ html.gp-android:not(.dark) #ui-controls {
           <div class="gp-upd-halo"></div>
           <div class="gp-upd-logo"><img src="icon-192.png" alt="Gamingpig"></div>
         </div>
-        <div class="gp-upd-pill" id="gp-upd-top-pill">Update verfügbar · v24.245.131</div>
+        <div class="gp-upd-pill" id="gp-upd-top-pill">Update verfügbar · v24.245.132</div>
         <h2 id="gp-upd-top-title" style="font-size:22px;font-weight:800;margin-bottom:8px;letter-spacing:-0.02em;">Neues Update bereit</h2>
         <p id="gp-upd-top-msg" style="font-size:13.5px;color:#cbd5e1;line-height:1.6;">Die neue Version steht bereit. Dein Gerät, Grafik &amp; Verbindung werden automatisch erkannt und optimal eingestellt.</p>
         <div id="gp-upd-notes-preview" class="gp-upd-notes" style="display:none;"></div>
@@ -10214,7 +10219,7 @@ html.gp-android:not(.dark) #ui-controls {
           },
           {
             id: '24_245_127',
-            version: 'v24.245.131',
+            version: 'v24.245.132',
             key: 'gp_live_update_seen_24_245_127',
             title: 'Chrome Saved-Tab & Cache-Trap Fix',
             desc: 'Aktualisieren-Button & Updater leeren alte SW-Caches vollständig und erzwingen per Cache-Buster immer den frischen Build',
@@ -10598,7 +10603,7 @@ html.gp-android:not(.dark) #ui-controls {
           }
         };
 
-        var LOADED_SITE_VERSION = '24.245.131';
+        var LOADED_SITE_VERSION = '24.245.132';
         function cmpVer(a, b) {
           var pa = String(a || '').replace(/^v/, '').split('.').map(Number);
           var pb = String(b || '').replace(/^v/, '').split('.').map(Number);
@@ -10761,7 +10766,7 @@ html.gp-android:not(.dark) #ui-controls {
     <div id="footer-expandable-menu" class="hidden fixed z-[95] p-3.5 rounded-2xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-xl w-[315px] xxs:w-[340px] sm:w-[370px] max-w-[calc(100vw-1.5rem)] text-xs space-y-2.5" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between px-1 pb-1.5 border-b border-white/10 gap-2">
             <span id="footer-menu-title" data-i18n="footer_menu_title" class="font-bold text-slate-400 text-[10px] uppercase tracking-wider truncate">Navigation &amp; Rechtliches</span>
-            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.131</span>
+            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.132</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-left">
             <button onclick="openEpicWhatsNewTour(false); toggleFooterMenu(false)" id="footer-whats-new-btn" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 text-slate-200 hover:text-white font-medium flex items-center gap-2 transition-all active:scale-[0.98]">
@@ -10795,7 +10800,7 @@ html.gp-android:not(.dark) #ui-controls {
     <div id="footer-bubble" class="fixed z-[91] inline-flex items-center justify-center gap-1.5 sm:gap-3 px-3 sm:px-6 rounded-full bg-slate-900/85 backdrop-blur-xl border border-white/15 shadow-xl text-[10px] xs:text-xs sm:text-sm text-slate-300 select-none opacity-0 pointer-events-none">
         <span id="footer-established" onclick="handleFooterEstablishedTap()" title="© 2026 Gamingpig" class="font-bold tracking-tight text-slate-300 whitespace-nowrap cursor-pointer hover:text-white transition-colors">© 2026 GAMINGPIG</span>
         <span class="text-white/20 select-none">•</span>
-        <span id="footer-version-label" onclick="handleVersionEasterTap()" title="Version v24.245.131 (Live)" class="font-mono font-bold text-cyan-400 whitespace-nowrap cursor-pointer hover:underline">v24.245.131</span>
+        <span id="footer-version-label" onclick="handleVersionEasterTap()" title="Version v24.245.132 (Live)" class="font-mono font-bold text-cyan-400 whitespace-nowrap cursor-pointer hover:underline">v24.245.132</span>
         <span class="text-white/20 select-none">•</span>
         <button id="footer-menu-toggle-btn" onclick="toggleFooterMenu()" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1 sm:gap-1.5 transition-all px-1.5 sm:px-2 py-1 rounded-full hover:bg-white/10 active:scale-95 whitespace-nowrap cursor-pointer" aria-expanded="false" aria-label="Mehr Menü öffnen">
             <span id="footer-more-label">Mehr</span>
@@ -12634,7 +12639,7 @@ html.gp-android:not(.dark) #ui-controls {
                         <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-lg shrink-0">📱</div>
                         <div class="min-w-0">
                             <div class="text-xs sm:text-sm font-bold text-slate-100">System-Update</div>
-                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.131</div>
+                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.132</div>
                         </div>
                     </div>
                     <span id="settings-update-status-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold whitespace-nowrap shrink-0">Aktuell ✓</span>
@@ -13110,7 +13115,7 @@ html.gp-android:not(.dark) #ui-controls {
             <div class="settings-item p-3.5 rounded-2xl bg-slate-800/60 border border-white/10 space-y-3">
                 <div class="flex items-center justify-between py-1 border-b border-white/5">
                     <span class="text-xs text-slate-400">Website-Version</span>
-                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.131</span>
+                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.132</span>
                 </div>
                 <!-- 7-Tap Target Build-Nummer! -->
                 <div id="settings-build-number-row" onclick="handleBuildNumberTap()" class="flex items-center justify-between py-2 px-2.5 -mx-1 rounded-xl hover:bg-slate-700/50 cursor-pointer transition-colors active:scale-98 select-none border border-transparent hover:border-white/5" title="7x schnell tippen für Entwickleroptionen">
@@ -13121,7 +13126,7 @@ html.gp-android:not(.dark) #ui-controls {
                         </div>
                         <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.09-127 (Produktion)</div>
                     </div>
-                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.131</span>
+                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.132</span>
                 </div>
                 <div class="flex items-center justify-between py-1 border-t border-white/5">
                     <span class="text-xs text-slate-400">PWA &amp; Offline-Cache</span>
@@ -13201,7 +13206,7 @@ html.gp-android:not(.dark) #ui-controls {
         </div>
     </div>
     <!-- Version Label -->
-    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.131</p>
+    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.132</p>
 </div>
 <!-- ========================================================= -->
 <!-- 🕹️ CYBER ARCADE & EASTER EGG VAULT (16 GAMES & SECRETS)     -->
@@ -13454,7 +13459,7 @@ html.gp-android:not(.dark) #ui-controls {
             <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-2">
                 <span>💡 Tipp: Du kannst Spiele auch über die Tastatur oder Suchleiste (⌘K) starten.</span>
                 <div class="flex items-center gap-3">
-                    <span class="text-pink-400 font-mono">v24.245.131</span>
+                    <span class="text-pink-400 font-mono">v24.245.132</span>
                 </div>
             </div>
         </div>
@@ -19838,7 +19843,7 @@ html.gp-android:not(.dark) #ui-controls {
             function updateSettingsSystemUpdateUI(pending) {
                 const currentVer = String(window.ONBOARDING_VERSION || '').split(/[·•]/)[0].replace(/^v/, '').trim();
                 const currEl = document.getElementById('settings-update-current-ver');
-                if (currEl) currEl.textContent = 'Installiert: v' + (currentVer || '24.245.131');
+                if (currEl) currEl.textContent = 'Installiert: v' + (currentVer || '24.245.132');
                 // Veraltete vorgemerkte Updates (Version <= installierte Version) sofort aus dem
                 // Speicher verwerfen, damit kein "Warten auf vX.X.X" mehr angezeigt wird.
                 const currentNum = typeof parseVersionNum === 'function' ? parseVersionNum(currentVer) : 0;
@@ -20341,14 +20346,14 @@ html.gp-android:not(.dark) #ui-controls {
                         updateSettingsSystemUpdateUI(null);
                         const infoStatusEl = document.getElementById('settings-update-status');
                         if (infoStatusEl) {
-                            infoStatusEl.innerText = 'Dein System ist aktuell (v' + (currentVer || '24.245.131') + ')';
+                            infoStatusEl.innerText = 'Dein System ist aktuell (v' + (currentVer || '24.245.132') + ')';
                             infoStatusEl.style.color = '#10b981';
                         }
                         if (userInitiated) {
                             if (typeof showSystemToast === 'function') {
-                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.131') + ')');
+                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.132') + ')');
                             } else if (typeof toast === 'function') {
-                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.131') + ')');
+                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.132') + ')');
                             }
                         }
                     }
@@ -22389,6 +22394,18 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.132", date: "16. Dezember 2026", type: "fix", items: {
+                de: [
+                    "🛡️ Sicherheits-Update (XSS-Schutz): Terminal-Befehle, Artist-Modal & Admin-Roadmap-Editor werden jetzt vollständig HTML-escaped",
+                    "🧹 Produktions-Härtung: Externe Inline-Edit-Tooling-Skripte entfernt, hartcodierte Push-Secrets in GitHub Secrets verlagert & Legacy-Release-Cron deaktiviert",
+                    "🎧 Wrapped, Service Worker & Barrierefreiheit: Safari-Audio-Fix, Background-Pause, Pinch-to-Zoom wieder aktiv & Arcade Restart-Cooldown"
+                ],
+                en: [
+                    "🛡️ Security Update (XSS Protection): Terminal commands, Artist Modal & Admin Roadmap editor are now fully HTML-escaped",
+                    "🧹 Production Hardening: Removed external inline-edit tooling scripts, moved hardcoded push secrets to GitHub Secrets & disabled legacy release cron",
+                    "🎧 Wrapped, Service Worker & Accessibility: Safari audio fix, background pause, pinch-to-zoom re-enabled & Arcade restart cooldown"
+                ]
+        }},
         { version: "v24.245.131", date: "09. Dezember 2026", type: "feature", items: {
                 de: [
                     "🎨 Extra Wrapped 2026 Sharecard Studio im Sharecard-Menü: Alle 5 Top Artists einzeln (inkl. Monthly Listeners & Global-Fan-Rang), Hörzeit, Top Song, Playlists & Sound Status in 5 Themes endlos neu generierbar"
@@ -27792,7 +27809,8 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 closeHackerTerminal();
                 return;
             } else {
-                resp.innerHTML = `<span class="text-rose-400">Befehl '${cmd}' nicht erkannt. Tippe <b class="text-white">help</b> für Hilfe.</span>`;
+                const safeCmd = String(cmd).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+                resp.innerHTML = `<span class="text-rose-400">Befehl '${safeCmd}' nicht erkannt. Tippe <b class="text-white">help</b> für Hilfe.</span>`;
             }
             output.appendChild(resp);
             output.scrollTop = output.scrollHeight;
@@ -29668,7 +29686,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.131',
+                    version: '24.245.132',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',
@@ -37013,7 +37031,10 @@ window.setLyricsStyle = function(style) {
             if (nameEl) nameEl.innerText = artistName;
 
             const bioEl = document.getElementById('artist-modal-bio');
-            if (bioEl) bioEl.innerHTML = '<span class="text-slate-400 italic">Lade verifizierte Informationen über ' + artistName + '...</span>';
+            if (bioEl) {
+                const safeArtist = String(artistName).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+                bioEl.innerHTML = '<span class="text-slate-400 italic">Lade verifizierte Informationen über ' + safeArtist + '...</span>';
+            }
 
             const metaEl = document.getElementById('artist-modal-meta');
             if (metaEl) metaEl.innerText = '';
@@ -38522,7 +38543,7 @@ window.setLyricsStyle = function(style) {
                 if ('caches' in window) {
                     const keys = await caches.keys().catch(() => []);
                     for (const k of keys) {
-                        if (!k.includes(typeof SW_VERSION !== 'undefined' ? SW_VERSION : '24.245.131')) {
+                        if (!k.includes(typeof SW_VERSION !== 'undefined' ? SW_VERSION : '24.245.132')) {
                             await caches.delete(k).catch(() => {});
                         }
                     }
@@ -38537,300 +38558,6 @@ window.setLyricsStyle = function(style) {
             }
         };
         })();
-</script>
-<script data-pplx-inline-edit>
-(function () {
-  if (window === window.top) return;
-  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://perplexity.localhost","http://localhost:1420","http://127.0.0.1:1420","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
-  const MAX_FONT_BYTES = 500 * 1024;
-  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
-  let scrollForwarding = false;
-  let scrollRaf = 0;
-  let trustedTopOrigin = null;
-  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
-  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
-  // across multiple labels.
-  function matchesAllowedOrigin(origin) {
-    if (!origin) return false;
-    for (const entry of allowedParentOrigins) {
-      if (!entry.includes("*")) {
-        if (entry === origin) return true;
-        continue;
-      }
-      const pattern = new RegExp(
-        "^" +
-          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
-          "$",
-      );
-      if (pattern.test(origin)) return true;
-    }
-    return false;
-  }
-  // Trust decision: when the sender is same-origin-visible (event.origin is a
-  // real origin like https://www.perplexity.ai) we trust event.origin directly.
-  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
-  // broker's stamped `parentOrigin` to identify the top window. The fallback
-  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
-  // on the response path (see postToTrustedTop) to ensure replies can't be
-  // delivered to anyone but the actual top window of that claimed origin.
-  function getTrustedParentOrigin(event) {
-    const forwardedParentOrigin =
-      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
-    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
-    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
-  }
-  // All responses go to window.top with targetOrigin = the allowlisted origin.
-  // An attacker that iframes us inside their own null-origin broker can claim
-  // any parentOrigin they like, but the browser will drop the reply whenever
-  // the real top's origin doesn't match — so the screenshot never leaves.
-  function postToTrustedTop(message) {
-    if (!trustedTopOrigin) return;
-    try {
-      window.top.postMessage(message, trustedTopOrigin);
-    } catch (_error) {}
-  }
-  function inlineAll(original, clone) {
-    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
-    try {
-      const computedStyle = getComputedStyle(original);
-      // cssText on a computed style is the serialized declaration in modern
-      // Chromium/Safari — a single read beats enumerating ~400 longhand
-      // properties. Firefox returns "" here, so we fall back on empty.
-      const serialized = computedStyle.cssText;
-      if (serialized) {
-        clone.style.cssText = serialized;
-      } else {
-        const parts = new Array(computedStyle.length);
-        for (let index = 0; index < computedStyle.length; index += 1) {
-          const property = computedStyle[index];
-          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
-        }
-        clone.style.cssText = parts.join("");
-      }
-    } catch (_error) {}
-    const originalChildren = original.children;
-    const clonedChildren = clone.children;
-    for (
-      let index = 0;
-      index < originalChildren.length && index < clonedChildren.length;
-      index += 1
-    ) {
-      inlineAll(originalChildren[index], clonedChildren[index]);
-    }
-  }
-  function extractFontUrl(srcValue) {
-    const matches = [
-      ...srcValue.matchAll(
-        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
-      ),
-    ];
-    if (matches.length === 0) return null;
-    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
-    if (woff2) return woff2[1];
-    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
-    if (woff) return woff[1];
-    return matches[0][1];
-  }
-  // Cache resolved font URL -> data URI across captures. Fonts on a page
-  // essentially never change, and a batch run emits multiple captures back to
-  // back — without this we'd refetch + re-base64 every time.
-  const fontDataUriCache = new Map();
-  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
-  async function fetchAsDataUri(url) {
-    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
-    let dataUri = null;
-    try {
-      const response = await fetch(url, { mode: "cors", credentials: "omit" });
-      if (response.ok) {
-        const blob = await response.blob();
-        if (blob.size <= MAX_FONT_BYTES) {
-          dataUri = await new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onloadend = () =>
-              resolve(typeof reader.result === "string" ? reader.result : null);
-            reader.onerror = () => resolve(null);
-            reader.readAsDataURL(blob);
-          });
-        }
-      }
-    } catch (_error) {
-      dataUri = null;
-    }
-    fontDataUriCache.set(url, dataUri);
-    return dataUri;
-  }
-  function collectFontFaceRuleTexts() {
-    const rules = [];
-    for (const sheet of document.styleSheets) {
-      let cssRules;
-      try {
-        cssRules = sheet.cssRules;
-      } catch (_error) {
-        continue;
-      }
-      if (!cssRules) continue;
-      for (const rule of cssRules) {
-        const cssText = rule.cssText || "";
-        if (cssText.startsWith("@font-face")) rules.push(cssText);
-      }
-    }
-    return rules;
-  }
-  async function buildInlinedFontCss() {
-    const ruleTexts = collectFontFaceRuleTexts();
-    if (ruleTexts.length === 0) return null;
-    const resolved = ruleTexts.map((cssText) => {
-      if (!SRC_DECLARATION_RE.test(cssText)) return null;
-      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
-      if (!srcMatch) return null;
-      const url = extractFontUrl(srcMatch[1]);
-      if (!url) return null;
-      try {
-        return { cssText, url: new URL(url, document.baseURI).href };
-      } catch (_error) {
-        return null;
-      }
-    });
-    const dataUris = await Promise.all(
-      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
-    );
-    const inlined = [];
-    let totalBytes = 0;
-    for (let index = 0; index < resolved.length; index += 1) {
-      const entry = resolved[index];
-      const dataUri = dataUris[index];
-      if (!entry || !dataUri) continue;
-      const approxBytes = dataUri.length * 0.75;
-      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
-      totalBytes += approxBytes;
-      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
-    }
-    return inlined.length > 0 ? inlined.join("\n") : null;
-  }
-  function stripExternal(clone) {
-    const images = clone.querySelectorAll("img");
-    for (let index = 0; index < images.length; index += 1) {
-      const src = images[index].getAttribute("src");
-      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
-    }
-    const elements = clone.querySelectorAll("*");
-    for (let index = 0; index < elements.length; index += 1) {
-      const style = elements[index].style.cssText;
-      if (style && style.includes("url(")) {
-        elements[index].style.cssText = style.replace(
-          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
-          "none",
-        );
-      }
-    }
-  }
-  function emitScroll() {
-    scrollRaf = 0;
-    if (!scrollForwarding) return;
-    postToTrustedTop({
-      type: "INLINE_EDIT_SCROLL",
-      scrollX: window.scrollX,
-      scrollY: window.scrollY,
-    });
-  }
-  window.addEventListener(
-    "scroll",
-    function () {
-      if (!scrollForwarding || scrollRaf) return;
-      scrollRaf = requestAnimationFrame(emitScroll);
-    },
-    { passive: true, capture: true },
-  );
-  async function handleCaptureRequest(event) {
-    const requestId = event.data.requestId;
-    const scrollX = window.scrollX;
-    const scrollY = window.scrollY;
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    function postResult(dataUrl) {
-      postToTrustedTop({
-        type: "INLINE_EDIT_SCREENSHOT_RESULT",
-        requestId,
-        dataUrl,
-        scrollX,
-        scrollY,
-      });
-    }
-    try {
-      // Wait for any pending web fonts to resolve so both inline metrics and
-      // the @font-face inlining below see the same loaded faces.
-      if (document.fonts && document.fonts.ready) {
-        try {
-          await document.fonts.ready;
-        } catch (_error) {}
-      }
-      const clone = document.documentElement.cloneNode(true);
-      inlineAll(document.documentElement, clone);
-      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
-      for (let index = 0; index < removedNodes.length; index += 1) {
-        removedNodes[index].remove();
-      }
-      stripExternal(clone);
-      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
-      // can resolve them — external font URLs aren't fetched during
-      // foreignObject rendering, which would otherwise force a fallback face
-      // and change text metrics.
-      const inlinedFontCss = await buildInlinedFontCss();
-      if (inlinedFontCss) {
-        const styleEl = document.createElement("style");
-        styleEl.textContent = inlinedFontCss;
-        const head = clone.querySelector("head");
-        if (head) head.appendChild(styleEl);
-        else clone.insertBefore(styleEl, clone.firstChild);
-      }
-      const html = new XMLSerializer().serializeToString(clone);
-      const svg =
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
-        '<foreignObject width="100%" height="100%">' +
-        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
-        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
-        html +
-        "</div></div></foreignObject></svg>";
-      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-      const image = new Image();
-      image.onload = function () {
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        canvas.getContext("2d").drawImage(image, 0, 0);
-        postResult(canvas.toDataURL("image/png"));
-      };
-      image.onerror = function () {
-        postResult(null);
-      };
-      image.src = svgUrl;
-    } catch (_error) {
-      postResult(null);
-    }
-  }
-  window.addEventListener("message", function (event) {
-    if (!event.data) return;
-    // Only accept messages from the direct parent frame. Blocks sibling /
-    // unrelated-window postMessage senders that could otherwise reach us.
-    if (event.source !== window.parent) return;
-    const trustedParentOrigin = getTrustedParentOrigin(event);
-    if (!trustedParentOrigin) return;
-    trustedTopOrigin = trustedParentOrigin;
-    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
-      scrollForwarding = true;
-      emitScroll();
-      return;
-    }
-    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
-      scrollForwarding = false;
-      if (scrollRaf) cancelAnimationFrame(scrollRaf);
-      scrollRaf = 0;
-      return;
-    }
-    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
-    handleCaptureRequest(event);
-  });
-})();
 </script>
 
 

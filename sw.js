@@ -7,7 +7,7 @@
 // - Kontrollierte Übernahme: Nutzer-gesteuerte Aktivierung via Update-Center
 // ==============================================================================
 
-const SW_VERSION = "24.245.127";
+const SW_VERSION = "24.245.132";
 const CURRENT_CACHE_VERSION = `gamingpig-cache-v${SW_VERSION}`;
 const CACHE_NAME = CURRENT_CACHE_VERSION;
 
@@ -15,16 +15,17 @@ const CACHE_NAME = CURRENT_CACHE_VERSION;
 const PRECACHE_URLS = [
     "./",
     "./index.html",
+    "./wrapped.html",
     "./spatial-audio.html",
     "./arcade.html",
     "./status.html",
     "./release.html",
-    "./release-admin.html",
     "./release-v24-115.html",
     "./privacy.html",
     "./impressum.html",
     "./roadmap.html",
     "./js/core/storage.e856be99df567fd2.js",
+    "./js/core/push-config.js",
     "./js/core/push-config.c9a9d21e3077b97f.js",
     "./js/services/push-registration.dac93cbcb3758c9f.js",
     "./js/roadmap-protocol.0d283f073353011c.js",
@@ -209,7 +210,7 @@ self.addEventListener("fetch", (event) => {
         let cache;
         try { cache = await caches.open(CACHE_NAME); }
         catch (_) { return fetch(event.request).catch(() => new Response('Offline', { status: 503 })); }
-        const immutable = /\.[a-f0-9]{16}\.js$/.test(url.pathname);
+        const immutable = /\.[a-f0-9]{16}\.(js|css)$/.test(url.pathname);
         const cached = await cache.match(event.request) || (immutable ? await caches.match(event.request) : null);
         if (immutable && cached) return cached;
         const network = (async () => {
