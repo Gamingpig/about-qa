@@ -3461,7 +3461,7 @@
             _visitCount++;
             AppStorage.setItem('app_visit_count', String(_visitCount));
             // 🛡️ INSTANT ONBOARDING SHIELD
-            const _currVer = window.ONBOARDING_VERSION = 'v24.245.138 · 2026-12-17';
+            const _currVer = window.ONBOARDING_VERSION = 'v24.245.139 · 2026-12-17';
             const _installedVer = AppStorage.getItem('site_version_installed');
             if (_installedVer !== _currVer) {
                 AppStorage.setItem('site_version_installed', _currVer);
@@ -3971,8 +3971,8 @@ html:not(.dark) #interactive-quest-hud [id^="quest-status-"] {
             }
         }
     </script>
-    <!-- [DISABLED FOR RUST-WASM GLASS] <link rel="stylesheet" href="assets/rust-glass-web.css?v=v24.245.138" data-gp-rust-glass="true"> -->
-    <script defer src="js/rust-glass-web.js?v=v24.245.138"></script>
+    <!-- [DISABLED FOR RUST-WASM GLASS] <link rel="stylesheet" href="assets/rust-glass-web.css?v=v24.245.139" data-gp-rust-glass="true"> -->
+    <script defer src="js/rust-glass-web.js?v=v24.245.139"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;800&display=swap');
         :root {
@@ -5045,8 +5045,10 @@ html.gp-desktop #standby-track-art-wrap {
     animation: gpTrackTextSwap 0.68s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
+/* [DISABLED FOR RUST-WASM GLASS]
 :is(html.gp-android, html.gp-mobile) :is(.glass-card, #header-section, #footer-bubble, #footer-expandable-menu)::before { display: none !important; }
 :is(html.gp-android, html.gp-mobile) :is(.glass-card:not(#back-to-top), #header-section, #footer-bubble, #footer-expandable-menu)::after { display: none !important; }
+*/
 .dark body.liquid-glass-active :is(.glass-card, #header-section, #footer-bubble, #footer-expandable-menu)::before {
     background: radial-gradient(
         circle 350px at var(--mouse-x, 50%) var(--mouse-y, 50%),
@@ -9512,7 +9514,8 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
    2. 'fluid' (Fluid Glass Safe): Hardware-safe translucent gradients, specular borders, zero nested blurs, static aura.
    3. 'auto' (Standard): Automatically selects 'shield' on Android/Pixel/Touch devices for guaranteed stability.
    ========================================================= */
-/* --- 1. Universal Protection: Zero live backdrop blurs on Android, Pixel and Touch devices --- */
+/* [DISABLED FOR RUST-WASM GLASS]
+/ * --- 1. Universal Protection: Zero live backdrop blurs on Android, Pixel and Touch devices --- * /
 :is(html.gp-android, html.gp-mobile, html.gp-pixel, html.glass-strat-shield) :is(
   .glass-card, #main-music-card, #mini-player-toggle, .modal-content,
   #tutorial-box, #language-picker-box, #sharecard-picker-box, #command-palette,
@@ -9523,7 +9526,7 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-/* Also ensure body.liquid-glass-active NEVER forces backdrop-filter on Android, Pixel or Shield strategy */
+/ * Also ensure body.liquid-glass-active NEVER forces backdrop-filter on Android, Pixel or Shield strategy * /
 :is(html.gp-android, html.gp-mobile, html.gp-pixel, html.glass-strat-shield) body.liquid-glass-active :is(
   .glass-card, #main-music-card, #mini-player-toggle, .modal-content,
   #tutorial-box, #language-picker-box, #sharecard-picker-box, #command-palette,
@@ -9534,7 +9537,7 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-/* Double-ID high specificity safety net */
+/ * Double-ID high specificity safety net * /
 :is(html.gp-android, html.gp-mobile, html.gp-pixel, html.glass-strat-shield) #main-music-card#main-music-card,
 :is(html.gp-android, html.gp-mobile, html.gp-pixel, html.glass-strat-shield) #mini-player-toggle#mini-player-toggle,
 :is(html.gp-android, html.gp-mobile, html.gp-pixel, html.glass-strat-shield) #tutorial-box#tutorial-box,
@@ -9546,7 +9549,7 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-/* --- 2. Liquid Glass on mobile: Authentic specular frosted glass without GPU shader passes --- */
+/ * --- 2. Liquid Glass on mobile: Authentic specular frosted glass without GPU shader passes --- * /
 :is(html.gp-android, html.gp-mobile, html.gp-pixel) body.liquid-glass-active :is(.glass-card:not(#main-music-card), #header-section, #footer-bubble, #footer-expandable-menu, #mini-player-toggle, #kart-mini-toggle, #back-to-top) {
   background: linear-gradient(135deg, rgba(30, 41, 59, 0.82) 0%, rgba(15, 23, 42, 0.86) 45%, rgba(15, 23, 42, 0.90) 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.22) !important;
@@ -9560,6 +9563,8 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
   box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06), inset 0 1.5px 2px rgba(255, 255, 255, 0.95) !important;
   color: #0f172a !important;
 }
+
+*/
 /* --- 3. Settings Menus: 100% Solid Frosted Base (0 GPU backdrop invalidations) --- */
 :is(html.gp-android, html.gp-mobile, html.gp-pixel, html.glass-strat-shield) #global-settings-menu#global-settings-menu,
 :is(html.gp-android, html.gp-mobile, html.gp-pixel, html.glass-strat-shield) #lyrics-settings-menu#lyrics-settings-menu {
@@ -10012,7 +10017,7 @@ html.gp-android:not(.dark) #ui-controls {
           <div class="gp-upd-halo"></div>
           <div class="gp-upd-logo"><img src="icon-192.png" alt="Gamingpig"></div>
         </div>
-        <div class="gp-upd-pill" id="gp-upd-top-pill">Update verfügbar · v24.245.138</div>
+        <div class="gp-upd-pill" id="gp-upd-top-pill">Update verfügbar · v24.245.139</div>
         <h2 id="gp-upd-top-title" style="font-size:22px;font-weight:800;margin-bottom:8px;letter-spacing:-0.02em;">Neues Update bereit</h2>
         <p id="gp-upd-top-msg" style="font-size:13.5px;color:#cbd5e1;line-height:1.6;">Die neue Version steht bereit. Dein Gerät, Grafik &amp; Verbindung werden automatisch erkannt und optimal eingestellt.</p>
         <div id="gp-upd-notes-preview" class="gp-upd-notes" style="display:none;"></div>
@@ -10301,6 +10306,15 @@ html.gp-android:not(.dark) #ui-controls {
             key: 'gp_live_update_seen_24_245_138',
             title: 'Kristallklares Apple Liquid Glass & Kontrollzentrum-Fix',
             desc: 'Kontrollzentrum (#ui-controls) oben rechts repariert & Blur auf kristallklare 3px Apple-Clear-Optik in Rust WASM umgestellt',
+            durationMs: 20000,
+            slowDurationMs: 28000
+          },
+          {
+            id: '24_245_139',
+            version: 'v24.245.139',
+            key: 'gp_live_update_seen_24_245_139',
+            title: 'Mobile = Desktop Apple Liquid Glass',
+            desc: 'Mobile & Android nutzen jetzt exakt dasselbe kristallklare Apple Liquid Glass aus Rust WASM wie Desktop',
             durationMs: 20000,
             slowDurationMs: 28000
           }
@@ -10681,7 +10695,7 @@ html.gp-android:not(.dark) #ui-controls {
           }
         };
 
-        var LOADED_SITE_VERSION = '24.245.138';
+        var LOADED_SITE_VERSION = '24.245.139';
         function cmpVer(a, b) {
           var pa = String(a || '').replace(/^v/, '').split('.').map(Number);
           var pb = String(b || '').replace(/^v/, '').split('.').map(Number);
@@ -10844,7 +10858,7 @@ html.gp-android:not(.dark) #ui-controls {
     <div id="footer-expandable-menu" class="hidden fixed z-[95] p-3.5 rounded-2xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-xl w-[315px] xxs:w-[340px] sm:w-[370px] max-w-[calc(100vw-1.5rem)] text-xs space-y-2.5" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between px-1 pb-1.5 border-b border-white/10 gap-2">
             <span id="footer-menu-title" data-i18n="footer_menu_title" class="font-bold text-slate-400 text-[10px] uppercase tracking-wider truncate">Navigation &amp; Rechtliches</span>
-            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.138</span>
+            <span id="footer-menu-hint" class="text-[9px] text-pink-400 font-mono font-bold shrink-0 whitespace-nowrap">v24.245.139</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-left">
             <button onclick="openEpicWhatsNewTour(false); toggleFooterMenu(false)" id="footer-whats-new-btn" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 text-slate-200 hover:text-white font-medium flex items-center gap-2 transition-all active:scale-[0.98]">
@@ -10878,7 +10892,7 @@ html.gp-android:not(.dark) #ui-controls {
     <div id="footer-bubble" class="fixed z-[91] inline-flex items-center justify-center gap-1.5 sm:gap-3 px-3 sm:px-6 rounded-full bg-slate-900/85 backdrop-blur-xl border border-white/15 shadow-xl text-[10px] xs:text-xs sm:text-sm text-slate-300 select-none opacity-0 pointer-events-none">
         <span id="footer-established" onclick="handleFooterEstablishedTap()" title="© 2026 Gamingpig" class="font-bold tracking-tight text-slate-300 whitespace-nowrap cursor-pointer hover:text-white transition-colors">© 2026 GAMINGPIG</span>
         <span class="text-white/20 select-none">•</span>
-        <span id="footer-version-label" onclick="handleVersionEasterTap()" title="Version v24.245.138 (Live)" class="font-mono font-bold text-cyan-400 whitespace-nowrap cursor-pointer hover:underline">v24.245.138</span>
+        <span id="footer-version-label" onclick="handleVersionEasterTap()" title="Version v24.245.139 (Live)" class="font-mono font-bold text-cyan-400 whitespace-nowrap cursor-pointer hover:underline">v24.245.139</span>
         <span class="text-white/20 select-none">•</span>
         <button id="footer-menu-toggle-btn" onclick="toggleFooterMenu()" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1 sm:gap-1.5 transition-all px-1.5 sm:px-2 py-1 rounded-full hover:bg-white/10 active:scale-95 whitespace-nowrap cursor-pointer" aria-expanded="false" aria-label="Mehr Menü öffnen">
             <span id="footer-more-label">Mehr</span>
@@ -12717,7 +12731,7 @@ html.gp-android:not(.dark) #ui-controls {
                         <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-lg shrink-0">📱</div>
                         <div class="min-w-0">
                             <div class="text-xs sm:text-sm font-bold text-slate-100">System-Update</div>
-                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.138</div>
+                            <div id="settings-update-current-ver" class="text-xs text-slate-400 font-mono truncate">Installiert: v24.245.139</div>
                         </div>
                     </div>
                     <span id="settings-update-status-pill" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold whitespace-nowrap shrink-0">Aktuell ✓</span>
@@ -13193,7 +13207,7 @@ html.gp-android:not(.dark) #ui-controls {
             <div class="settings-item p-3.5 rounded-2xl bg-slate-800/60 border border-white/10 space-y-3">
                 <div class="flex items-center justify-between py-1 border-b border-white/5">
                     <span class="text-xs text-slate-400">Website-Version</span>
-                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.138</span>
+                    <span id="settings-info-version-val" class="text-xs font-mono font-bold text-slate-200">v24.245.139</span>
                 </div>
                 <!-- 7-Tap Target Build-Nummer! -->
                 <div id="settings-build-number-row" onclick="handleBuildNumberTap()" class="flex items-center justify-between py-2 px-2.5 -mx-1 rounded-xl hover:bg-slate-700/50 cursor-pointer transition-colors active:scale-98 select-none border border-transparent hover:border-white/5" title="7x schnell tippen für Entwickleroptionen">
@@ -13204,7 +13218,7 @@ html.gp-android:not(.dark) #ui-controls {
                         </div>
                         <div class="text-[11px] text-slate-400 font-mono">GP-2026.12.09-127 (Produktion)</div>
                     </div>
-                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.138</span>
+                    <span id="settings-build-dev-badge" class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-mono font-bold">v24.245.139</span>
                 </div>
                 <div class="flex items-center justify-between py-1 border-t border-white/5">
                     <span class="text-xs text-slate-400">PWA &amp; Offline-Cache</span>
@@ -13284,7 +13298,7 @@ html.gp-android:not(.dark) #ui-controls {
         </div>
     </div>
     <!-- Version Label -->
-    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.138</p>
+    <p id="settings-version-label" class="text-center text-xs text-slate-500 px-2 py-1 font-mono select-all shrink-0">v24.245.139</p>
 </div>
 <!-- ========================================================= -->
 <!-- 🕹️ CYBER ARCADE & EASTER EGG VAULT (16 GAMES & SECRETS)     -->
@@ -13537,7 +13551,7 @@ html.gp-android:not(.dark) #ui-controls {
             <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-2">
                 <span>💡 Tipp: Du kannst Spiele auch über die Tastatur oder Suchleiste (⌘K) starten.</span>
                 <div class="flex items-center gap-3">
-                    <span class="text-pink-400 font-mono">v24.245.138</span>
+                    <span class="text-pink-400 font-mono">v24.245.139</span>
                 </div>
             </div>
         </div>
@@ -19921,7 +19935,7 @@ html.gp-android:not(.dark) #ui-controls {
             function updateSettingsSystemUpdateUI(pending) {
                 const currentVer = String(window.ONBOARDING_VERSION || '').split(/[·•]/)[0].replace(/^v/, '').trim();
                 const currEl = document.getElementById('settings-update-current-ver');
-                if (currEl) currEl.textContent = 'Installiert: v' + (currentVer || '24.245.138');
+                if (currEl) currEl.textContent = 'Installiert: v' + (currentVer || '24.245.139');
                 // Veraltete vorgemerkte Updates (Version <= installierte Version) sofort aus dem
                 // Speicher verwerfen, damit kein "Warten auf vX.X.X" mehr angezeigt wird.
                 const currentNum = typeof parseVersionNum === 'function' ? parseVersionNum(currentVer) : 0;
@@ -20428,14 +20442,14 @@ html.gp-android:not(.dark) #ui-controls {
                         updateSettingsSystemUpdateUI(null);
                         const infoStatusEl = document.getElementById('settings-update-status');
                         if (infoStatusEl) {
-                            infoStatusEl.innerText = 'Dein System ist aktuell (v' + (currentVer || '24.245.138') + ')';
+                            infoStatusEl.innerText = 'Dein System ist aktuell (v' + (currentVer || '24.245.139') + ')';
                             infoStatusEl.style.color = '#10b981';
                         }
                         if (userInitiated) {
                             if (typeof showSystemToast === 'function') {
-                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.138') + ')');
+                                showSystemToast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.139') + ')');
                             } else if (typeof toast === 'function') {
-                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.138') + ')');
+                                toast('🟢 System ist auf dem neuesten Stand (v' + (currentVer || '24.245.139') + ')');
                             }
                         }
                     }
@@ -22476,6 +22490,14 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.139", date: "17. Dezember 2026", type: "feature", items: {
+                de: [
+                    "📱 Mobile & Android Liquid Glass: Sieht jetzt exakt genauso kristallklar aus wie auf Desktop (3px Blur, 0.022 Alpha & Apple Specular-Bevel aus Rust WASM)"
+                ],
+                en: [
+                    "📱 Mobile & Android Liquid Glass: Now matches Desktop with the exact same crystal-clear Apple look from Rust WASM"
+                ]
+        }},
         { version: "v24.245.138", date: "17. Dezember 2026", type: "fix", items: {
                 de: [
                     "💎 Kristallklares Apple Clear Liquid Glass: Blur auf scharfe 3px reduziert (kein milchiges Verschwimmen mehr) direkt aus Rust WASM",
@@ -29822,7 +29844,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.138',
+                    version: '24.245.139',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',
@@ -38679,7 +38701,7 @@ window.setLyricsStyle = function(style) {
                 if ('caches' in window) {
                     const keys = await caches.keys().catch(() => []);
                     for (const k of keys) {
-                        if (!k.includes(typeof SW_VERSION !== 'undefined' ? SW_VERSION : '24.245.138')) {
+                        if (!k.includes(typeof SW_VERSION !== 'undefined' ? SW_VERSION : '24.245.139')) {
                             await caches.delete(k).catch(() => {});
                         }
                     }

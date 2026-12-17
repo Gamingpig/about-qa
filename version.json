@@ -1,8 +1,8 @@
 {
-  "version": "24.245.138",
-  "buildTime": "2026-12-17T11:32:00.000Z",
+  "version": "24.245.139",
+  "buildTime": "2026-12-17T11:38:00.000Z",
   "shortNotes": [
-    "💎 Kristallklares Apple Clear Liquid Glass (blur(3px) statt blurry 12px) direkt aus Rust WASM",
-    "🎛️ Kontrollzentrum (#ui-controls) oben rechts inkl. Icons & Aufklapp-Animation repariert"
+    "📱 Mobile & Android Liquid Glass: Identischer kristallklarer Apple-Look (3px Blur, 0.022 Alpha, Specular-Bevel) wie auf Desktop",
+    "🧹 Mobile-Blur-Blocker & 0.90-Alpha-Overrides sauber auskommentiert"
   ]
 }
