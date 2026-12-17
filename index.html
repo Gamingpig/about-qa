@@ -78,7 +78,7 @@
             _visitCount++;
             AppStorage.setItem('app_visit_count', String(_visitCount));
             // 🛡️ INSTANT ONBOARDING SHIELD
-            const _currVer = window.ONBOARDING_VERSION = 'v24.245.155 · 2026-12-17';
+            const _currVer = window.ONBOARDING_VERSION = 'v24.245.156 · 2026-12-17';
             const _installedVer = AppStorage.getItem('site_version_installed');
             if (_installedVer !== _currVer) {
                 AppStorage.setItem('site_version_installed', _currVer);
@@ -589,8 +589,8 @@ html:not(.dark) #interactive-quest-hud [id^="quest-status-"] {
         }
     </script>
     <!-- [DISABLED FOR RUST-WASM GLASS] <link rel="stylesheet" href="assets/rust-glass-web.css?v=v24.245.143" data-gp-rust-glass="true"> -->
-    <script src="js/data/app-bundles.js?v=24.245.155"></script>
-    <script defer src="js/rust-glass-web.js?v=v24.245.155"></script>
+    <script src="js/data/app-bundles.js?v=24.245.156"></script>
+    <script defer src="js/rust-glass-web.js?v=v24.245.156"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;800&display=swap');
         :root {
@@ -7059,6 +7059,15 @@ html.gp-android:not(.dark) #ui-controls {
             desc: 'Low-End-Schalter Sync, natives VSYNC-Pacing, Dynamic Island Spotlight, CSP-Schutz & persistenter Update-Screen',
             durationMs: 18000,
             slowDurationMs: 26000
+          },
+          {
+            id: '24_245_156',
+            version: 'v24.245.156',
+            key: 'gp_live_update_seen_24_245_156',
+            title: 'Rust-WASM Lyrics-Timing Engine',
+            desc: 'Neu kompiliertes rust-glass-engine.wasm mit nativen Rust-Funktionen für Wort-Fortschritt, Silben-Status & Hold-Scale',
+            durationMs: 18000,
+            slowDurationMs: 26000
           }
         ];
 
@@ -7437,7 +7446,7 @@ html.gp-android:not(.dark) #ui-controls {
           }
         };
 
-        var LOADED_SITE_VERSION = '24.245.155';
+        var LOADED_SITE_VERSION = '24.245.156';
         function cmpVer(a, b) {
           var pa = String(a || '').replace(/^v/, '').split('.').map(Number);
           var pb = String(b || '').replace(/^v/, '').split('.').map(Number);
@@ -17575,6 +17584,14 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.156", date: "17. Dezember 2026", type: "performance", items: {
+                de: [
+                    "🦀 Rust-WebAssembly Lyrics-Engine: Wort-Fortschritt, Silben-Status und Hold-Scale werden jetzt direkt im neu kompilierten rust-glass-engine.wasm berechnet"
+                ],
+                en: [
+                    "🦀 Rust WebAssembly Lyrics Engine: Word progress, character state and hold-scale are now computed directly in the newly compiled rust-glass-engine.wasm"
+                ]
+        }},
         { version: "v24.245.155", date: "17. Dezember 2026", type: "feature", items: {
                 de: [
                     "⚡ Low-End-/Spar-Modus Logik & Control-Center-Sync korrigiert (AN = Spar-Modus aktiv, AUS = 60 FPS)",
@@ -25041,7 +25058,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.155',
+                    version: '24.245.156',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',
@@ -28523,16 +28540,20 @@ window.setLyricsStyle = function(style) {
                         }
                     }
                 } else {
+                    const wasmEx = window.__GP_RUST_WASM_EXPORTS__;
                     if (word.state !== 'active') {
                         word.state = 'active';
                         if (wSpan) {
-                            wSpan.style.setProperty('--word-hold-scale', word.holdScale);
+                            const scaleVal = (wasmEx && wasmEx.rg_lyric_hold_scale) ? wasmEx.rg_lyric_hold_scale(word.duration || 0).toFixed(3) : word.holdScale;
+                            wSpan.style.setProperty('--word-hold-scale', scaleVal);
                             wSpan.classList.add('word-active');
                             wSpan.classList.remove('word-passed');
                         }
                     }
                     const wordElapsed = adjustedMs - word.startMs;
-                    const wordProgress = word.duration > 0 ? Math.min(1, Math.max(0, wordElapsed / word.duration)) : 1;
+                    const wordProgress = (wasmEx && wasmEx.rg_lyric_word_progress)
+                        ? wasmEx.rg_lyric_word_progress(wordElapsed, word.duration || 0)
+                        : (word.duration > 0 ? Math.min(1, Math.max(0, wordElapsed / word.duration)) : 1);
                     const isLowEndMode = document.body.classList.contains('low-end');
                     const styleNeedsFill = (typeof currentLyricsStyle === 'string' && (currentLyricsStyle === 'fill' || currentLyricsStyle === 'karaoke' || (isLowEndMode && (currentLyricsStyle === 'applemusic' || currentLyricsStyle === 'applemusicpro'))));
                     if (styleNeedsFill) {
@@ -28548,7 +28569,10 @@ window.setLyricsStyle = function(style) {
                             const charObj = word.chars[c];
                             if (!charObj.el) continue;
                             let state = 'none';
-                            if (wordProgress === 0) {
+                            if (wasmEx && wasmEx.rg_lyric_char_state) {
+                                const code = wasmEx.rg_lyric_char_state(wordProgress, charObj.startRatio, charObj.endRatio);
+                                state = code === 2 ? 'passed' : (code === 1 ? 'active' : 'none');
+                            } else if (wordProgress === 0) {
                                 state = 'none';
                             } else if (wordProgress >= charObj.endRatio) {
                                 state = 'passed';

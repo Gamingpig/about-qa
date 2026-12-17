@@ -429,13 +429,14 @@
     }
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.149';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.156';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })
   ).then(function (res) {
     wasm = res.instance.exports;
     window.__GP_RUST_GLASS_WASM__ = true;
+    window.__GP_RUST_WASM_EXPORTS__ = wasm;
     window.syncRustGlassTint = syncOptics;
     injectRustCss(wasm);
     syncOptics();

@@ -930,3 +930,31 @@ pub extern "C" fn rg_switch_rubber(pos: f32, max_pos: f32) -> f32 {
         pos
     }
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_lyric_word_progress(elapsed_ms: f32, duration_ms: f32) -> f32 {
+    if duration_ms <= 0.0 {
+        return 1.0;
+    }
+    clamp_f32(elapsed_ms / duration_ms, 0.0, 1.0)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_lyric_char_state(word_progress: f32, start_ratio: f32, end_ratio: f32) -> i32 {
+    if word_progress <= 0.0 {
+        0
+    } else if word_progress >= end_ratio {
+        2
+    } else if word_progress >= start_ratio {
+        1
+    } else {
+        0
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_lyric_hold_scale(duration_ms: f32) -> f32 {
+    let t = clamp_f32((duration_ms - 180.0) / 720.0, 0.0, 1.0);
+    let eased = t * t * (3.0 - 2.0 * t);
+    1.04 + eased * 0.12
+}
