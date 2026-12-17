@@ -1,7 +1,7 @@
 {
-  "version": "24.245.157",
-  "buildTime": "2026-12-17T20:03:00.000Z",
+  "version": "24.245.158",
+  "buildTime": "2026-12-17T20:12:00.000Z",
   "shortNotes": [
-    "⚡ Instant First-Paint: Non-blocking Fonts & defer-Skripte, sofortige Boot-Shell statt leerem Bildschirm & dynamischer Rust-WASM Boot-Status"
+    "🛠️ Hotfix: Ladereihenfolge von app-bundles.js korrigiert (behebt leeren/weißen Bildschirm)"
   ]
 }

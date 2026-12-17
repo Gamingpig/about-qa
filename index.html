@@ -78,7 +78,7 @@
             _visitCount++;
             AppStorage.setItem('app_visit_count', String(_visitCount));
             // 🛡️ INSTANT ONBOARDING SHIELD
-            const _currVer = window.ONBOARDING_VERSION = 'v24.245.157 · 2026-12-17';
+            const _currVer = window.ONBOARDING_VERSION = 'v24.245.158 · 2026-12-17';
             const _installedVer = AppStorage.getItem('site_version_installed');
             if (_installedVer !== _currVer) {
                 AppStorage.setItem('site_version_installed', _currVer);
@@ -589,8 +589,8 @@ html:not(.dark) #interactive-quest-hud [id^="quest-status-"] {
         }
     </script>
     <!-- [DISABLED FOR RUST-WASM GLASS] <link rel="stylesheet" href="assets/rust-glass-web.css?v=v24.245.143" data-gp-rust-glass="true"> -->
-    <script defer src="js/data/app-bundles.js?v=24.245.157"></script>
-    <script defer src="js/rust-glass-web.js?v=v24.245.157"></script>
+    <script src="js/data/app-bundles.js?v=24.245.158"></script>
+    <script defer src="js/rust-glass-web.js?v=v24.245.158"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;800&display=swap" media="print" onload="this.media='all'">
@@ -7094,6 +7094,15 @@ html.gp-android:not(.dark) #ui-controls {
             desc: 'Non-blocking Fonts & Scripts (defer), Instant-Boot-Shell gegen leeren Ladebildschirm & dynamischer Rust-WASM Boot-Status',
             durationMs: 18000,
             slowDurationMs: 26000
+          },
+          {
+            id: '24_245_158',
+            version: 'v24.245.158',
+            key: 'gp_live_update_seen_24_245_158',
+            title: 'Hotfix: app-bundles.js Ladereihenfolge',
+            desc: 'app-bundles.js wieder synchron vor Inline-Skripten geladen, damit translations immer definiert ist',
+            durationMs: 15000,
+            slowDurationMs: 22000
           }
         ];
 
@@ -7472,7 +7481,7 @@ html.gp-android:not(.dark) #ui-controls {
           }
         };
 
-        var LOADED_SITE_VERSION = '24.245.157';
+        var LOADED_SITE_VERSION = '24.245.158';
         function cmpVer(a, b) {
           var pa = String(a || '').replace(/^v/, '').split('.').map(Number);
           var pb = String(b || '').replace(/^v/, '').split('.').map(Number);
@@ -17610,6 +17619,14 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.158", date: "17. Dezember 2026", type: "fix", items: {
+                de: [
+                    "🛠️ Hotfix: Ladereihenfolge von app-bundles.js korrigiert (kein weißer Bildschirm / ReferenceError mehr)"
+                ],
+                en: [
+                    "🛠️ Hotfix: Fixed app-bundles.js script load order (resolves blank screen / ReferenceError)"
+                ]
+        }},
         { version: "v24.245.157", date: "17. Dezember 2026", type: "performance", items: {
                 de: [
                     "⚡ Instant First-Paint: Render-blockierende Fonts & Daten-Skripte auf defer/async umgestellt plus sofortige Boot-Shell statt leerem Ladebildschirm",
@@ -25094,7 +25111,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.157',
+                    version: '24.245.158',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',
