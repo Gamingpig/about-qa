@@ -1,7 +1,7 @@
 {
-  "version": "24.245.156",
-  "buildTime": "2026-12-17T19:58:00.000Z",
+  "version": "24.245.157",
+  "buildTime": "2026-12-17T20:03:00.000Z",
   "shortNotes": [
-    "🦀 Rust-WASM Lyrics-Timing Engine: Neu kompiliertes rust-glass-engine.wasm übernimmt Wort-Fortschritt, Silben-Status & Hold-Scale"
+    "⚡ Instant First-Paint: Non-blocking Fonts & defer-Skripte, sofortige Boot-Shell statt leerem Bildschirm & dynamischer Rust-WASM Boot-Status"
   ]
 }

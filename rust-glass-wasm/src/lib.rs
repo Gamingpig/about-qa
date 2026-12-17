@@ -958,3 +958,56 @@ pub extern "C" fn rg_lyric_hold_scale(duration_ms: f32) -> f32 {
     let eased = t * t * (3.0 - 2.0 * t);
     1.04 + eased * 0.12
 }
+
+struct BootCell(UnsafeCell<[u8; 96]>);
+unsafe impl Sync for BootCell {}
+static BOOT_BUF: BootCell = BootCell(UnsafeCell::new([0; 96]));
+struct LenCell(UnsafeCell<usize>);
+unsafe impl Sync for LenCell {}
+static BOOT_LEN_CELL: LenCell = LenCell(UnsafeCell::new(0));
+
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_build_boot_status(is_dark: i32, ver_major: i32, ver_minor: i32, ver_patch: i32) -> usize {
+    fn push_bytes(buf: &mut [u8; 96], pos: &mut usize, src: &[u8]) {
+        for &b in src {
+            if *pos < buf.len() {
+                buf[*pos] = b;
+                *pos += 1;
+            }
+        }
+    }
+    fn push_num(buf: &mut [u8; 96], pos: &mut usize, mut n: i32) {
+        if n <= 0 {
+            push_bytes(buf, pos, b"0");
+            return;
+        }
+        let mut tmp = [0u8; 12];
+        let mut i = 0usize;
+        while n > 0 && i < tmp.len() {
+            tmp[i] = b'0' + (n % 10) as u8;
+            n /= 10;
+            i += 1;
+        }
+        while i > 0 {
+            i -= 1;
+            push_bytes(buf, pos, &[tmp[i]]);
+        }
+    }
+    unsafe {
+        let buf = &mut *BOOT_BUF.0.get();
+        let mut pos = 0usize;
+        push_bytes(buf, &mut pos, if is_dark != 0 { b"WASM Ready \xC2\xB7 v" } else { b"WASM Light \xC2\xB7 v" });
+        push_num(buf, &mut pos, ver_major);
+        push_bytes(buf, &mut pos, b".");
+        push_num(buf, &mut pos, ver_minor);
+        push_bytes(buf, &mut pos, b".");
+        push_num(buf, &mut pos, ver_patch);
+        *BOOT_LEN_CELL.0.get() = pos;
+        buf.as_ptr() as usize
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_get_boot_status_len() -> usize {
+    unsafe { *BOOT_LEN_CELL.0.get() }
+}

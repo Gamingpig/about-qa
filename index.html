@@ -52,10 +52,10 @@
     <link rel="preconnect" href="https://api.allorigins.win" crossorigin>
     <link rel="dns-prefetch" href="https://i.scdn.co">
     <title>Gamingpig | Portfolio</title>
-    <script src="js/read-aloud-service.1fc24873f319082e.js"></script>
+    <script defer src="js/read-aloud-service.1fc24873f319082e.js"></script>
     <script src="js/i18n-manager.56dbdc7cc518ed8b.js"></script>
     <script src="js/core/update-manager.js"></script>
-<script src="js/features/wrapped-data.js"></script>
+<script defer src="js/features/wrapped-data.js"></script>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -78,7 +78,7 @@
             _visitCount++;
             AppStorage.setItem('app_visit_count', String(_visitCount));
             // 🛡️ INSTANT ONBOARDING SHIELD
-            const _currVer = window.ONBOARDING_VERSION = 'v24.245.156 · 2026-12-17';
+            const _currVer = window.ONBOARDING_VERSION = 'v24.245.157 · 2026-12-17';
             const _installedVer = AppStorage.getItem('site_version_installed');
             if (_installedVer !== _currVer) {
                 AppStorage.setItem('site_version_installed', _currVer);
@@ -589,10 +589,12 @@ html:not(.dark) #interactive-quest-hud [id^="quest-status-"] {
         }
     </script>
     <!-- [DISABLED FOR RUST-WASM GLASS] <link rel="stylesheet" href="assets/rust-glass-web.css?v=v24.245.143" data-gp-rust-glass="true"> -->
-    <script src="js/data/app-bundles.js?v=24.245.156"></script>
-    <script defer src="js/rust-glass-web.js?v=v24.245.156"></script>
+    <script defer src="js/data/app-bundles.js?v=24.245.157"></script>
+    <script defer src="js/rust-glass-web.js?v=v24.245.157"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;800&display=swap" media="print" onload="this.media='all'">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;800&display=swap');
         :root {
             /* Global Animation Engine Tokens */
             --anim-duration: 250ms;
@@ -6608,10 +6610,25 @@ html.gp-android:not(.dark) #ui-controls {
   border-top: 1px solid rgba(255,255,255,0.22) !important;
 }
 </style>
-    <script src="./js/services/kartingService.js"></script>
+    <script defer src="./js/services/kartingService.js"></script>
     <script src="./js/core/rollout-gate.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen selection:bg-blue-500/30 overflow-x-hidden">
+    <div id="gp-instant-shell" style="position:fixed;inset:0;z-index:99990;background:#020617;color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:system-ui,-apple-system,sans-serif;transition:opacity .22s ease;pointer-events:none;">
+        <img src="icon-192.png" alt="Gamingpig" width="56" height="56" style="border-radius:16px;box-shadow:0 10px 30px rgba(59,130,246,0.25);">
+        <div style="font-size:15px;font-weight:800;letter-spacing:-0.01em;">Gamingpig</div>
+        <div id="gp-instant-shell-badge" style="font-size:11px;font-family:ui-monospace,monospace;color:#94a3b8;">Wird geladen…</div>
+    </div>
+    <script>
+      (function(){
+        var sh=document.getElementById('gp-instant-shell');
+        if(!sh)return;
+        function hideShell(){if(!sh||sh.dataset.done)return;sh.dataset.done='1';sh.style.opacity='0';setTimeout(function(){if(sh&&sh.parentNode)sh.parentNode.removeChild(sh);},260);}
+        if(document.readyState==='interactive'||document.readyState==='complete'){setTimeout(hideShell,80);}
+        else{document.addEventListener('DOMContentLoaded',function(){setTimeout(hideShell,80);});window.addEventListener('load',hideShell);}
+        setTimeout(hideShell,2500);
+      })();
+    </script>
     <!-- ========================================================= -->
     <!-- 🚀 LIQUID GLASS UPDATE INSTALLER & ADAPTIVE CALIBRATION   -->
     <!-- ========================================================= -->
@@ -7068,6 +7085,15 @@ html.gp-android:not(.dark) #ui-controls {
             desc: 'Neu kompiliertes rust-glass-engine.wasm mit nativen Rust-Funktionen für Wort-Fortschritt, Silben-Status & Hold-Scale',
             durationMs: 18000,
             slowDurationMs: 26000
+          },
+          {
+            id: '24_245_157',
+            version: 'v24.245.157',
+            key: 'gp_live_update_seen_24_245_157',
+            title: 'Instant First-Paint & Boot-Optimierung',
+            desc: 'Non-blocking Fonts & Scripts (defer), Instant-Boot-Shell gegen leeren Ladebildschirm & dynamischer Rust-WASM Boot-Status',
+            durationMs: 18000,
+            slowDurationMs: 26000
           }
         ];
 
@@ -7446,7 +7472,7 @@ html.gp-android:not(.dark) #ui-controls {
           }
         };
 
-        var LOADED_SITE_VERSION = '24.245.156';
+        var LOADED_SITE_VERSION = '24.245.157';
         function cmpVer(a, b) {
           var pa = String(a || '').replace(/^v/, '').split('.').map(Number);
           var pb = String(b || '').replace(/^v/, '').split('.').map(Number);
@@ -17584,6 +17610,16 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.157", date: "17. Dezember 2026", type: "performance", items: {
+                de: [
+                    "⚡ Instant First-Paint: Render-blockierende Fonts & Daten-Skripte auf defer/async umgestellt plus sofortige Boot-Shell statt leerem Ladebildschirm",
+                    "🦀 Rust-WASM Boot-Helper: Dynamische Status-String-Generierung direkt in rust-glass-engine.wasm"
+                ],
+                en: [
+                    "⚡ Instant First-Paint: Switched render-blocking fonts & data scripts to defer/async plus instant boot shell instead of blank loading screen",
+                    "🦀 Rust WASM Boot Helper: Dynamic status string assembly directly in rust-glass-engine.wasm"
+                ]
+        }},
         { version: "v24.245.156", date: "17. Dezember 2026", type: "performance", items: {
                 de: [
                     "🦀 Rust-WebAssembly Lyrics-Engine: Wort-Fortschritt, Silben-Status und Hold-Scale werden jetzt direkt im neu kompilierten rust-glass-engine.wasm berechnet"
@@ -25058,7 +25094,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.156',
+                    version: '24.245.157',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',
