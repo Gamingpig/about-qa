@@ -1,21 +1,23 @@
 //! Rust-Glass WebAssembly Optical, Style & Spring Physics Engine
-//! Ported from rust-glass 0.4.0 (animation.rs, material.rs, gpu/glass.wgsl).
-//! Generates nearly-transparent Apple Liquid Glass CSS directly in Rust WASM
-//! and computes spring physics + cover-tinted optics at native speed.
+//! Modeled after Apple iOS 26 / macOS Tahoe Liquid Glass + rust-glass 0.4.0:
+//! - Crystal-clear translucent lensing (0.025 dark / 0.08 light)
+//! - Dynamic rotating specular rim highlight (--rg-angle) + chromatic edge dispersion
+//! - Cover-tinted refraction shadow (--rg-shadow-tint) & 0% idle CPU spring physics
 
 use core::cell::UnsafeCell;
 
 static APPLE_GLASS_CSS: &str = r#"
 :root {
-  --rg-rim-alpha: 0.56;
-  --rg-rim-base: 0.20;
-  --rg-dark-edge: 0.28;
+  --rg-rim-alpha: 0.64;
+  --rg-rim-base: 0.24;
+  --rg-dark-edge: 0.26;
   --rg-shadow-tint: 99, 102, 241;
-  --rg-shadow-alpha: 0.24;
-  --rg-dispersion: 0.30;
+  --rg-shadow-alpha: 0.26;
+  --rg-dispersion: 0.34;
+  --rg-angle: 135deg;
 }
 
-/* Nearly-transparent Apple Liquid Glass (dark & light) - zero opaque fill */
+/* Authentic Apple Liquid Glass: crystal-clear, luminous, zero muddy opaque fill */
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
   #header-section,
   #main-music-card,
@@ -30,19 +32,20 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) 
   .glass-stage,
   .glass-panel
 ) {
-  background: rgba(255, 255, 255, 0.032) !important;
-  background-color: rgba(255, 255, 255, 0.032) !important;
-  backdrop-filter: blur(18px) saturate(1.85) brightness(1.06) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(1.85) brightness(1.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+  background-color: rgba(255, 255, 255, 0.025) !important;
+  backdrop-filter: blur(12px) saturate(1.95) contrast(1.08) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.95) contrast(1.08) brightness(1.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
   box-shadow:
-    0 20px 46px -22px rgba(0, 0, 0, 0.58),
-    0 12px 32px -16px rgba(var(--rg-shadow-tint), var(--rg-shadow-alpha)),
+    0 22px 48px -20px rgba(0, 0, 0, 0.55),
+    0 12px 32px -14px rgba(var(--rg-shadow-tint), var(--rg-shadow-alpha)),
     0 0 0 1px rgba(0, 0, 0, var(--rg-dark-edge)),
     inset 0 1.5px 1px rgba(255, 255, 255, var(--rg-rim-alpha)),
     inset 1.5px 0 1px rgba(255, 255, 255, var(--rg-rim-base)),
-    inset 0 -1.5px 1px rgba(155, 215, 255, 0.22),
-    inset -1px 0 1px rgba(255, 255, 255, 0.12) !important;
+    inset 0 -1.5px 1px rgba(170, 225, 255, 0.28),
+    inset -1px 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 0 24px rgba(255, 255, 255, 0.03) !important;
 }
 
 html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
@@ -59,14 +62,15 @@ html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.sta
   .glass-stage,
   .glass-panel
 ) {
-  background: rgba(255, 255, 255, 0.09) !important;
-  background-color: rgba(255, 255, 255, 0.09) !important;
-  border: 1px solid rgba(255, 255, 255, 0.45) !important;
-  --rg-rim-alpha: 0.85;
-  --rg-dark-edge: 0.08;
+  background: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.52) !important;
+  --rg-rim-alpha: 0.90;
+  --rg-dark-edge: 0.06;
   --rg-shadow-alpha: 0.14;
 }
 
+/* Apple Curved Bevel + Chromatic Edge Dispersion (center 100% clear) */
 @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
   html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end):not(.gp-android-lowend) :is(
     #header-section,
@@ -86,12 +90,12 @@ html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.sta
     pointer-events: none;
     z-index: 25;
     background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.78) 0%,
-      rgba(255, 145, 180, var(--rg-dispersion)) 18%,
+      var(--rg-angle, 135deg),
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(255, 140, 185, var(--rg-dispersion)) 16%,
       rgba(255, 255, 255, 0.08) 46%,
-      rgba(105, 220, 255, var(--rg-dispersion)) 80%,
-      rgba(255, 255, 255, 0.42) 100%
+      rgba(105, 225, 255, var(--rg-dispersion)) 80%,
+      rgba(255, 255, 255, 0.52) 100%
     );
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
@@ -99,6 +103,7 @@ html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.sta
     mask-composite: exclude;
   }
 
+  /* Dynamic Apple Caustic Highlight following pointer spring */
   html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end):not(.gp-android-lowend) :is(
     #header-section,
     #main-music-card,
@@ -114,9 +119,9 @@ html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.sta
     z-index: 2;
     opacity: var(--rg-glow, 0);
     background: radial-gradient(
-      300px circle at var(--rg-gx, 50%) var(--rg-gy, 50%),
-      rgba(255, 255, 255, 0.14) 0%,
-      rgba(var(--rg-shadow-tint), 0.10) 35%,
+      280px circle at var(--rg-gx, 50%) var(--rg-gy, 50%),
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(var(--rg-shadow-tint), 0.11) 36%,
       transparent 72%
     );
     mix-blend-mode: screen;
@@ -143,6 +148,7 @@ struct State {
     vel_y: f32,
     rim_alpha: f32,
     shadow_alpha: f32,
+    angle_deg: f32,
 }
 
 struct SyncState(UnsafeCell<State>);
@@ -153,13 +159,31 @@ static STATE: SyncState = SyncState(UnsafeCell::new(State {
     cur_y: 50.0,
     vel_x: 0.0,
     vel_y: 0.0,
-    rim_alpha: 0.56,
-    shadow_alpha: 0.24,
+    rim_alpha: 0.64,
+    shadow_alpha: 0.26,
+    angle_deg: 135.0,
 }));
 
 #[inline(always)]
 fn clamp_f32(v: f32, lo: f32, hi: f32) -> f32 {
     if v < lo { lo } else if v > hi { hi } else { v }
+}
+
+/// Fast atan2 approximation in degrees for dynamic Apple specular rim angle
+#[inline(always)]
+fn atan2_deg(y: f32, x: f32) -> f32 {
+    let ax = if x < 0.0 { -x } else { x };
+    let ay = if y < 0.0 { -y } else { y };
+    let mn = if ax < ay { ax } else { ay };
+    let mx = if ax > ay { ax } else { ay };
+    if mx < 1e-5 { return 135.0; }
+    let a = mn / mx;
+    let s = a * a;
+    let mut r = ((-0.0464964749 * s + 0.15931422) * s - 0.327622764) * s * a + a;
+    if ay > ax { r = 1.5707963 - r; }
+    if x < 0.0 { r = 3.1415927 - r; }
+    if y < 0.0 { r = -r; }
+    r * 57.29578
 }
 
 #[unsafe(no_mangle)]
@@ -180,6 +204,7 @@ pub extern "C" fn rg_spring_reset(x: f32, y: f32) {
         s.cur_y = clamp_f32(y, 0.0, 100.0);
         s.vel_x = 0.0;
         s.vel_y = 0.0;
+        s.angle_deg = atan2_deg(s.cur_y - 50.0, s.cur_x - 50.0) + 180.0;
     }
 }
 
@@ -196,6 +221,7 @@ pub extern "C" fn rg_spring_step(target_x: f32, target_y: f32, stiffness: f32, d
         s.vel_y += ay * dt_c;
         s.cur_x = clamp_f32(s.cur_x + s.vel_x * dt_c, 0.0, 100.0);
         s.cur_y = clamp_f32(s.cur_y + s.vel_y * dt_c, 0.0, 100.0);
+        s.angle_deg = atan2_deg(s.cur_y - 50.0, s.cur_x - 50.0) + 180.0;
 
         let dx = if tx > s.cur_x { tx - s.cur_x } else { s.cur_x - tx };
         let dy = if ty > s.cur_y { ty - s.cur_y } else { s.cur_y - ty };
@@ -224,6 +250,11 @@ pub extern "C" fn rg_get_y() -> f32 {
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn rg_get_angle() -> f32 {
+    unsafe { (*STATE.0.get()).angle_deg }
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn rg_compute_optics(r: f32, g: f32, b: f32, is_dark: i32) {
     let rn = clamp_f32(r / 255.0, 0.0, 1.0);
     let gn = clamp_f32(g / 255.0, 0.0, 1.0);
@@ -233,10 +264,10 @@ pub extern "C" fn rg_compute_optics(r: f32, g: f32, b: f32, is_dark: i32) {
     unsafe {
         let s = &mut *STATE.0.get();
         if is_dark != 0 {
-            s.rim_alpha = clamp_f32(0.46 + (1.0 - luma) * 0.18, 0.42, 0.64);
-            s.shadow_alpha = clamp_f32(0.18 + luma * 0.14, 0.16, 0.32);
+            s.rim_alpha = clamp_f32(0.52 + (1.0 - luma) * 0.20, 0.48, 0.74);
+            s.shadow_alpha = clamp_f32(0.20 + luma * 0.14, 0.18, 0.34);
         } else {
-            s.rim_alpha = clamp_f32(0.72 + luma * 0.18, 0.68, 0.90);
+            s.rim_alpha = clamp_f32(0.78 + luma * 0.18, 0.72, 0.94);
             s.shadow_alpha = clamp_f32(0.10 + luma * 0.10, 0.08, 0.22);
         }
     }

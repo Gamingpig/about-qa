@@ -1,9 +1,8 @@
 {
-  "version": "24.245.136",
-  "buildTime": "2026-12-17T11:25:00.000Z",
+  "version": "24.245.137",
+  "buildTime": "2026-12-17T11:30:00.000Z",
   "shortNotes": [
-    "🦀 100% Rust WebAssembly Liquid Glass (rust-glass-engine.wasm): Sämtliches Glas-CSS, Optik & Spring-Physik laufen direkt in Rust WASM",
-    "💎 Nahezu transparentes Apple Liquid Glass (0.032 Alpha) – Album-Cover & Hintergrund strahlen kristallklar durch",
-    "🧹 Alle alten CSS/JS Liquid-Glass-Regeln sauber auskommentiert"
+    "🍎 Echtes Apple iOS 26 Liquid Glass in Rust WASM (0.025 Alpha, dynamisch rotierendes Specular-Rim-Light & chromatische Dispersion)",
+    "🧹 Alle verbleibenden opaken CSS-Altlasten & Blur-Blocker sauber auskommentiert"
   ]
 }

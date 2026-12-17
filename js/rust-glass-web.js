@@ -49,10 +49,11 @@
     var moving = wasm.rg_spring_step(targetX, targetY, 260, 26, dt) === 1;
     activeEl.style.setProperty('--rg-gx', wasm.rg_get_x().toFixed(2) + '%');
     activeEl.style.setProperty('--rg-gy', wasm.rg_get_y().toFixed(2) + '%');
+    activeEl.style.setProperty('--rg-angle', wasm.rg_get_angle().toFixed(1) + 'deg');
     rafId = moving ? requestAnimationFrame(step) : 0;
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.136';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.137';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })
