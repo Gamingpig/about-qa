@@ -194,15 +194,64 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
 #ui-controls #ui-controls-toggle,
 #ui-controls #ui-controls-items button {
   border-radius: 9999px !important;
-  background: rgba(255, 255, 255, 0.055) !important;
-  background-color: rgba(255, 255, 255, 0.055) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  background-color: rgba(255, 255, 255, 0.04) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
   box-shadow:
     0 4px 12px -4px rgba(0, 0, 0, 0.38),
-    inset 0 1.25px 0 rgba(255, 255, 255, 0.56),
-    inset 0 -1px 0 rgba(170, 225, 255, 0.16) !important;
+    inset 0 1.25px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(170, 225, 255, 0.12) !important;
+}
+
+/* Control Center State Clarity: OFF (dimmed clear glass) vs ON (illuminated tinted iOS 26 capsule + dot) */
+#ui-controls #ui-controls-items button.rg-cc-off {
+  background: rgba(255, 255, 255, 0.03) !important;
+  background-color: rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+#ui-controls #ui-controls-items button.rg-cc-off svg {
+  opacity: 0.48;
+  filter: grayscale(0.35);
+  transition: opacity 0.22s ease, filter 0.22s ease;
+}
+
+#ui-controls #ui-controls-items button.rg-cc-on {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(var(--rg-cc-accent, 56, 189, 248), 0.26) 100%
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.68) !important;
+  box-shadow:
+    0 6px 18px -4px rgba(0, 0, 0, 0.45),
+    0 0 18px -2px rgba(var(--rg-cc-accent, 56, 189, 248), 0.55),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.88),
+    inset 0 -1.5px 1px rgba(var(--rg-cc-accent, 56, 189, 248), 0.42) !important;
+}
+
+#ui-controls #ui-controls-items button.rg-cc-on svg {
+  opacity: 1;
+  color: rgb(var(--rg-cc-icon, 255, 255, 255)) !important;
+  filter: drop-shadow(0 0 6px rgba(var(--rg-cc-accent, 56, 189, 248), 0.72));
+  transition: opacity 0.22s ease, filter 0.22s ease, color 0.22s ease;
+}
+
+#ui-controls #ui-controls-items button.rg-cc-on::before {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  transform: translateX(-50%);
+  background: rgb(var(--rg-cc-icon, 255, 255, 255));
+  box-shadow: 0 0 6px rgba(var(--rg-cc-accent, 56, 189, 248), 0.95);
+  pointer-events: none;
+  z-index: 4;
 }
 
 #ui-controls.is-open,

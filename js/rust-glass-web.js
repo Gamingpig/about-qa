@@ -391,7 +391,45 @@
     window.addEventListener('pointercancel', releaseGel, { passive: true });
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.147';
+  function initControlCenterStates() {
+    var specs = [
+      { id: 'liquid-glass-toggle', accent: '56, 189, 248', icon: '103, 232, 249', check: function () { return document.body.classList.contains('liquid-glass-active'); } },
+      { id: 'tutorial-start-btn', accent: '168, 85, 247', icon: '216, 180, 254', check: function () { return document.body.classList.contains('tutorial-mode'); } },
+      { id: 'layout-toggle-btn', accent: '99, 102, 241', icon: '165, 180, 252', check: function () { var p = readStore('gp_layout_pref') || readStore('layoutPreference'); return p === 'desktop' || p === 'mobile'; } },
+      { id: 'standby-toggle', accent: '249, 115, 22', icon: '253, 186, 116', check: function () { return document.body.classList.contains('standby-mode'); } },
+      { id: 'settings-global-toggle', accent: '236, 72, 153', icon: '249, 168, 212', check: function () { var m = document.getElementById('settings-modal'); return !!(m && !m.classList.contains('hidden')); } },
+      { id: 'perf-toggle', accent: '52, 211, 153', icon: '110, 231, 183', check: function () { return !document.body.classList.contains('low-end'); } },
+      { id: 'theme-toggle', accent: '250, 204, 21', icon: '253, 224, 71', check: function () { return document.documentElement.classList.contains('dark'); } }
+    ];
+
+    function syncCC() {
+      specs.forEach(function (s) {
+        var btn = document.getElementById(s.id);
+        if (!btn) return;
+        var on = !!s.check();
+        btn.classList.toggle('rg-cc-on', on);
+        btn.classList.toggle('rg-cc-off', !on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.style.setProperty('--rg-cc-accent', s.accent);
+        btn.style.setProperty('--rg-cc-icon', s.icon);
+      });
+    }
+
+    syncCC();
+    var uiCtrl = document.getElementById('ui-controls');
+    if (uiCtrl) {
+      uiCtrl.addEventListener('click', function () { setTimeout(syncCC, 35); }, { passive: true });
+    }
+    if (typeof MutationObserver === 'function') {
+      var obs = new MutationObserver(syncCC);
+      obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      var sm = document.getElementById('settings-modal');
+      if (sm) obs.observe(sm, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  var url = 'js/rust-glass-engine.wasm?v=24.245.149';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })
@@ -404,6 +442,7 @@
     initSegmentedDroplets();
     initDraggableSwitches();
     initGelPush();
+    initControlCenterStates();
     setInterval(function () { if (!document.hidden) syncOptics(); }, 2500);
 
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

@@ -29,6 +29,7 @@
 ---
 
 ## Aktuelle Einträge
+- **[FEATURE/GLASS] Release v24.245.149 · 2026-12-17:** Control Center AN/AUS-Erkennung (`.rg-cc-on` / `.rg-cc-off` in `rust-glass-wasm` & `initControlCenterStates()` in `js/rust-glass-web.js`): Aktive Control-Center-Buttons leuchten farbig getönt mit Specular-Glow und Statuspunkt, ausgeschaltete bleiben gedimmt/transparent.
 - **[BUGFIX/GLASS] Release v24.245.148 · 2026-12-17:** Schalter-Logik & State-Sync Fix in `js/rust-glass-web.js`: Korrekte Storage-Keys (`gp_song_change_animation`, `uiSoundEnabled`, `hapticEnabled` über `readStore`/AppStorage), Verhinderung des Doppel-Toggles durch natives `click`-Bubbling auf `.rg-ios-switch` sowie kein Toggle mehr bei `pointercancel`.
 - **[BUGFIX/GLASS] Release v24.245.147 · 2026-12-17:** Karten-X-Buttons Fix in `rust-glass-wasm` & `rust-glass-web.js`: `.absolute`/`.fixed`/Close-Buttons erhalten kein `position: relative`, `overflow: hidden` oder `:active`/`gel-push` `transform`-Override mehr, sodass sie exakt in ihren Ecken bleiben.
 - **[BUGFIX/GLASS] Release v24.245.146 · 2026-12-17:** iOS 26 Schalter-Layout- & State-Fix: `col-span-2` für Performance-, Sound- & Haptik-Schalter, `.rg-has-switch` (`inline-flex justify-between overflow: visible`) damit die 1.30× Glas-Linse beim Ziehen nicht abgeschnitten wird, `.rg-switch-label`-Gruppierung und `MutationObserver` gegen `innerText`-Überschreibungen.
