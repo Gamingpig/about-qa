@@ -1,0 +1,161 @@
+/* ==========================================================================
+   Rust-Glass Optical Web Engine (ported from rust-glass 0.4.0 glass.wgsl & material.rs)
+   - Rim light + rim_base + dark_edge + inner_glow + inner_shadow
+   - Chromatic edge dispersion (Red bends further than Blue at curved bevels)
+   - Tinted refraction shadow (--rg-shadow-tint synced to live Ambilight/cover color)
+   - Pointer/Touch press-glow (--rg-gx, --rg-gy, --rg-glow) with zero idle CPU
+   - Automatic Eco/Low-End/Reduced-Motion/Reduced-Transparency throttling
+   ========================================================================== */
+
+:root {
+  --rg-rim-alpha: 0.42;
+  --rg-rim-base: 0.14;
+  --rg-dark-edge: 0.28;
+  --rg-dispersion-alpha: 0.24;
+  --rg-shadow-tint: 99, 102, 241;
+  --rg-shadow-alpha: 0.22;
+  --rg-blur: 24px;
+  --rg-sat: 1.55;
+}
+
+/* Shared surface hooks for both body.liquid-glass-active (index) and html.gp-glass (subpages) */
+:is(body.liquid-glass-active, html.gp-glass body):not(.standby-mode) :is(
+  #header-section,
+  #main-music-card,
+  #mini-player-toggle,
+  #kart-mini-toggle,
+  #footer-bubble,
+  #footer-expandable-menu,
+  #back-to-top,
+  #global-settings-menu,
+  #lyrics-settings-menu,
+  #dynamic-island,
+  .glass-card,
+  .glow-card,
+  .glass-stage,
+  .glass-panel,
+  .modal-content
+) {
+  --rg-gx: 50%;
+  --rg-gy: 50%;
+  --rg-glow: 0;
+  position: relative;
+  backdrop-filter: blur(var(--rg-blur)) saturate(var(--rg-sat));
+  -webkit-backdrop-filter: blur(var(--rg-blur)) saturate(var(--rg-sat));
+  box-shadow:
+    0 22px 48px -26px rgba(0, 0, 0, 0.72),
+    0 12px 34px -18px rgba(var(--rg-shadow-tint), var(--rg-shadow-alpha)),
+    0 0 0 1px rgba(0, 0, 0, var(--rg-dark-edge)),
+    inset 0 1.25px 0 rgba(255, 255, 255, var(--rg-rim-alpha)),
+    inset 1px 0 0 rgba(255, 255, 255, var(--rg-rim-base)),
+    inset 0 -1px 0 rgba(120, 185, 255, 0.16),
+    inset 0 0 22px rgba(255, 255, 255, 0.035) !important;
+}
+
+/* Curved bevel + chromatic dispersion ring (Red/Amber outer bend, Cyan/Blue inner bend) */
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  :is(body.liquid-glass-active, html.gp-glass body):not(.standby-mode):not(.low-end):not(.gp-android-lowend) :is(
+    #header-section,
+    #main-music-card,
+    #mini-player-toggle,
+    #footer-bubble,
+    #footer-expandable-menu,
+    #global-settings-menu,
+    #lyrics-settings-menu,
+    #dynamic-island,
+    .glass-card,
+    .glow-card,
+    .glass-panel
+  )::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.25px;
+    pointer-events: none;
+    z-index: 2;
+    background:
+      linear-gradient(
+        138deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(255, 130, 150, var(--rg-dispersion-alpha)) 18%,
+        rgba(255, 255, 255, 0.08) 48%,
+        rgba(96, 210, 255, var(--rg-dispersion-alpha)) 82%,
+        rgba(255, 255, 255, 0.28) 100%
+      );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  /* Pointer/Touch press-glow (rust-glass glow_pos / glow_radius) */
+  :is(body.liquid-glass-active, html.gp-glass body):not(.standby-mode):not(.low-end):not(.gp-android-lowend) :is(
+    #main-music-card,
+    #mini-player-toggle,
+    #footer-bubble,
+    #footer-expandable-menu,
+    .glass-card,
+    .glow-card,
+    .glass-panel
+  )::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    opacity: var(--rg-glow, 0);
+    background: radial-gradient(
+      260px circle at var(--rg-gx, 50%) var(--rg-gy, 50%),
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(var(--rg-shadow-tint), 0.10) 35%,
+      transparent 72%
+    );
+    transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Light mode calibration (matches rust-glass light_range) */
+html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body):not(.standby-mode) :is(
+  #header-section,
+  #main-music-card,
+  #mini-player-toggle,
+  #kart-mini-toggle,
+  #footer-bubble,
+  #footer-expandable-menu,
+  #back-to-top,
+  .glass-card,
+  .glow-card,
+  .glass-panel
+) {
+  --rg-rim-alpha: 0.72;
+  --rg-rim-base: 0.32;
+  --rg-dark-edge: 0.08;
+  --rg-shadow-alpha: 0.14;
+}
+
+/* Automatic quality scaling on low-end / Android / reduced-motion / reduced-transparency */
+:is(html.gp-android-lowend, body.low-end) {
+  --rg-blur: 10px;
+  --rg-sat: 1.2;
+  --rg-dispersion-alpha: 0.08;
+  --rg-shadow-alpha: 0.10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(body.liquid-glass-active, html.gp-glass body) *::after {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --rg-blur: 0px;
+    --rg-dispersion-alpha: 0;
+  }
+}
