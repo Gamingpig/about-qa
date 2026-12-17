@@ -7,7 +7,7 @@
 <head>
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.tailwindcss.com https://api.deezer.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data: https:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';">
     <style id="gp-dark-boot-bg">html { background-color: #020617; color: #f8fafc; } body:not(.liquid-glass-active) { background-color: #020617; } body.liquid-glass-active { background-color: transparent !important; }</style>
-    <link rel="preload" href="js/rust-glass-engine.wasm?v=24.245.161" as="fetch" crossorigin>
+    <link rel="preload" href="js/rust-glass-engine.wasm?v=24.245.162" as="fetch" crossorigin>
     <script>/* Android & Pixel Liquid Glass Multi-Strategy Guard — executes before CSS renders */
     (function(){try{
         var ua = navigator.userAgent || '';
@@ -80,7 +80,7 @@
             _visitCount++;
             AppStorage.setItem('app_visit_count', String(_visitCount));
             // 🛡️ INSTANT ONBOARDING SHIELD
-            const _currVer = window.ONBOARDING_VERSION = 'v24.245.161 · 2026-12-17';
+            const _currVer = window.ONBOARDING_VERSION = 'v24.245.162 · 2026-12-17';
             const _installedVer = AppStorage.getItem('site_version_installed');
             if (_installedVer !== _currVer) {
                 AppStorage.setItem('site_version_installed', _currVer);
@@ -591,8 +591,8 @@ html:not(.dark) #interactive-quest-hud [id^="quest-status-"] {
         }
     </script>
     <!-- [DISABLED FOR RUST-WASM GLASS] <link rel="stylesheet" href="assets/rust-glass-web.css?v=v24.245.143" data-gp-rust-glass="true"> -->
-    <script src="js/data/app-bundles.js?v=24.245.161"></script>
-    <script defer src="js/rust-glass-web.js?v=v24.245.161"></script>
+    <script src="js/data/app-bundles.js?v=24.245.162"></script>
+    <script defer src="js/rust-glass-web.js?v=v24.245.162"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;800&display=swap" media="print" onload="this.media='all'">
@@ -7134,6 +7134,15 @@ html.gp-android:not(.dark) #ui-controls {
             desc: '1,5 MB JS in cachebares defer-Bundle (js/app-main.js) ausgelagert & Service-Worker Sofort-Start aktiviert',
             durationMs: 16000,
             slowDurationMs: 24000
+          },
+          {
+            id: '24_245_162',
+            version: 'v24.245.162',
+            key: 'gp_live_update_seen_24_245_162',
+            title: 'SW-Cache & Tailwind-Sofortstart',
+            desc: 'Alle JS/WASM-Kernmodule + Tailwind CDN im Service-Worker-Cache, 700ms Network-Race & Update-Banner-Sync',
+            durationMs: 16000,
+            slowDurationMs: 24000
           }
         ];
 
@@ -7512,7 +7521,7 @@ html.gp-android:not(.dark) #ui-controls {
           }
         };
 
-        var LOADED_SITE_VERSION = '24.245.161';
+        var LOADED_SITE_VERSION = '24.245.162';
         function cmpVer(a, b) {
           var pa = String(a || '').replace(/^v/, '').split('.').map(Number);
           var pb = String(b || '').replace(/^v/, '').split('.').map(Number);
@@ -10735,7 +10744,7 @@ html.gp-android:not(.dark) #ui-controls {
         </div>
     </div>
 </div>
-    <script defer src="js/app-main.js?v=24.245.161"></script>
+    <script defer src="js/app-main.js?v=24.245.162"></script>
 <script>
         // PIXEL THERMAL WATCHDOG: Schont Tensor-GPU und Akku auf Google Pixel & Mobilgeräten
         (function setupThermalGuard() {

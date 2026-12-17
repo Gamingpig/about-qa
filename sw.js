@@ -7,7 +7,7 @@
 // - Kontrollierte Übernahme: Nutzer-gesteuerte Aktivierung via Update-Center
 // ==============================================================================
 
-const SW_VERSION = "24.245.161";
+const SW_VERSION = "24.245.162";
 const CURRENT_CACHE_VERSION = `gamingpig-cache-v${SW_VERSION}`;
 const CACHE_NAME = CURRENT_CACHE_VERSION;
 
@@ -16,6 +16,18 @@ const PRECACHE_URLS = [
     "./",
     "./index.html",
     "./js/app-main.js",
+    "./js/data/app-bundles.js",
+    "./js/rust-glass-web.js",
+    "./js/rust-glass-engine.wasm",
+    "./js/core/push-config.js",
+    "./js/services/push-registration.dac93cbcb3758c9f.js",
+    "./js/core/storage.e856be99df567fd2.js",
+    "./js/i18n-manager.56dbdc7cc518ed8b.js",
+    "./js/core/update-manager.js",
+    "./js/read-aloud-service.1fc24873f319082e.js",
+    "./js/features/wrapped-data.js",
+    "./js/services/kartingService.js",
+    "./js/core/rollout-gate.js",
     "./wrapped.html",
     "./spatial-audio.html",
     "./arcade.html",
@@ -198,7 +210,8 @@ self.addEventListener("fetch", (event) => {
 
     // 1. Live APIs, Musik-Streams & externe Ressourcen (Spotify, stats.fm, Discord, Apple, etc.)
     // -> IMMER direkt aus dem Netzwerk, niemals aus altem statischen Cache
-    if (!isSameOrigin || url.pathname.includes("/api/") || url.searchParams.has("api") ||
+    const isTailwindCdn = (url.hostname === "cdn.tailwindcss.com");
+    if ((!isSameOrigin && !isTailwindCdn) || url.pathname.includes("/api/") || url.searchParams.has("api") ||
         url.pathname.endsWith(".mp4") || url.pathname.endsWith(".cnvs.mp4") ||
         url.hostname.includes("scdn.co") || url.hostname.includes("jina.ai") ||
         url.hostname.includes("stats.fm") || url.hostname.includes("deezer.com")) {
@@ -208,7 +221,7 @@ self.addEventListener("fetch", (event) => {
     // Network-first for documents/scripts: never serve stale JS before checking the release.
     // Other local assets use the same bounded cache; live data is not cached.
     if (url.pathname.includes('/data/') || url.searchParams.has('api')) return;
-    const cacheable = isNavigation || ['script', 'style', 'image', 'font', 'manifest'].includes(event.request.destination);
+    const cacheable = isNavigation || isTailwindCdn || ['script', 'style', 'image', 'font', 'manifest'].includes(event.request.destination);
     if (!cacheable) return;
     event.respondWith((async () => {
         let cache;
@@ -217,9 +230,13 @@ self.addEventListener("fetch", (event) => {
         const immutable = /\.[a-f0-9]{16}\.(js|css)$/.test(url.pathname);
         const cached = await cache.match(event.request) || (immutable ? await caches.match(event.request) : null);
         if (immutable && cached) return cached;
+        if (isTailwindCdn && cached) {
+            event.waitUntil(fetch(event.request).then(r => r.ok ? cache.put(event.request, r.clone()) : null).catch(() => {}));
+            return cached;
+        }
         const network = (async () => {
         try {
-            const fetchOptions = isNavigation ? { cache: 'reload' } : { cache: 'no-cache' };
+            const fetchOptions = isNavigation ? { cache: 'no-cache' } : { cache: 'no-cache' };
             const response = await fetch(event.request, fetchOptions);
             if (response.ok) {
                 const copy = response.clone();
@@ -243,7 +260,14 @@ self.addEventListener("fetch", (event) => {
             return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
         }
         })();
-        if (cached && event.request.destination !== 'script') {
+        if (isNavigation && cached) {
+            // Fast 700ms network race: fresh HTML when fast, instant cache on slow mobile network
+            return Promise.race([
+                network,
+                new Promise(resolve => setTimeout(() => resolve(cached), 700))
+            ]);
+        }
+        if (cached && !isNavigation && event.request.destination !== 'script') {
             event.waitUntil(network.then(() => {}));
             return cached;
         }

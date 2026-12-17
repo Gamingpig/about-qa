@@ -1,7 +1,7 @@
 {
-  "version": "24.245.161",
-  "buildTime": "2026-12-17T20:43:00.000Z",
+  "version": "24.245.162",
+  "buildTime": "2026-12-17T20:56:00.000Z",
   "shortNotes": [
-    "🚀 Echte Startzeit-Optimierung: index.html um 66% verkleinert (1,5 MB JS nach js/app-main.js mit defer ausgelagert) & Service-Worker Stale-While-Revalidate für Sofort-Start"
+    "⚡ SW-Cache & Tailwind-Sofortstart: Alle JS/WASM-Module + Tailwind CDN gecacht, 700ms Network-Race & Update-Banner-Sync"
   ]
 }
