@@ -4,6 +4,11 @@
   window.__GP_RUST_GLASS_INIT__ = true;
 
   var REDUCED_KEY = 'gp_reduced_transparency';
+  function syncSwitchVisual(btn, isOn) {
+    var sw = btn && btn.querySelector ? btn.querySelector('.rg-ios-switch') : null;
+    if (sw) sw.classList.toggle('is-on', !!isOn);
+  }
+
   function applyReducedTransparencyState(enabled) {
     document.documentElement.classList.toggle('gp-reduced-transparency', !!enabled);
     var btn = document.getElementById('btn-toggle-reduced-transparency');
@@ -13,6 +18,7 @@
       btn.classList.toggle('border-cyan-400/60', !!enabled);
       btn.classList.toggle('bg-cyan-500/20', !!enabled);
       btn.classList.toggle('text-cyan-200', !!enabled);
+      syncSwitchVisual(btn, enabled);
     }
   }
 
@@ -80,7 +86,176 @@
     rafId = moving ? requestAnimationFrame(step) : 0;
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.142';
+  // Draggable Liquid Glass Droplet for segmented controls (iOS 26 Phone/WhatsApp tab style)
+  function initSegmentedDroplets() {
+    var tracks = document.querySelectorAll('#audience-hub .grid, #pixel-guard-card .grid, [role="tablist"]');
+    tracks.forEach(function (track) {
+      if (track.__rgInit) return;
+      var items = Array.prototype.slice.call(track.querySelectorAll('button'));
+      if (items.length < 2) return;
+      track.__rgInit = true;
+      track.classList.add('rg-seg-track');
+
+      var blob = document.createElement('div');
+      blob.className = 'rg-lens-blob';
+      blob.style.opacity = '0';
+      track.insertBefore(blob, track.firstChild);
+
+      var bRaf = 0, bLast = 0, tx = 0, ty = 0, tw = 0, th = 0, dragging = false, hoverItem = null;
+
+      function itemRect(el) {
+        return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+      }
+
+      function stepBlob(now) {
+        if (!wasm) { bRaf = 0; return; }
+        var dt = bLast ? Math.min((now - bLast) / 1000, 0.05) : 0.016;
+        bLast = now;
+        var moving = wasm.rg_blob_step(tx, ty, tw, th, dt) === 1;
+        var stretch = wasm.rg_blob_get_stretch();
+        var scaleBoost = dragging ? 1.05 : 1.0;
+        blob.style.width = wasm.rg_blob_get_w().toFixed(1) + 'px';
+        blob.style.height = wasm.rg_blob_get_h().toFixed(1) + 'px';
+        blob.style.transform = 'translate3d(' + wasm.rg_blob_get_x().toFixed(1) + 'px,' + wasm.rg_blob_get_y().toFixed(1) + 'px,0) scale(' + (stretch * scaleBoost).toFixed(3) + ',' + ((2.0 - stretch * 0.96) * scaleBoost).toFixed(3) + ')';
+        bRaf = moving ? requestAnimationFrame(stepBlob) : 0;
+      }
+
+      function moveTo(el, instant) {
+        if (!el || !wasm) return;
+        var r = itemRect(el);
+        if (!r.w || !r.h) return;
+        tx = r.x; ty = r.y; tw = r.w; th = r.h;
+        blob.style.opacity = '1';
+        if (instant) {
+          wasm.rg_blob_reset(tx, ty, tw, th);
+          blob.style.width = tw + 'px';
+          blob.style.height = th + 'px';
+          blob.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0)';
+        } else if (!bRaf) {
+          bLast = 0;
+          bRaf = requestAnimationFrame(stepBlob);
+        }
+      }
+
+      function findActive() {
+        return items.find(function (b) {
+          return b.classList.contains('active') || b.classList.contains('bg-indigo-600') || b.classList.contains('bg-indigo-600/30') || b.getAttribute('aria-selected') === 'true';
+        }) || null;
+      }
+
+      var initial = findActive();
+      if (initial) moveTo(initial, true);
+
+      function itemAtPoint(cx, cy) {
+        for (var i = 0; i < items.length; i++) {
+          var rc = items[i].getBoundingClientRect();
+          if (cx >= rc.left && cx <= rc.right && cy >= rc.top && cy <= rc.bottom) return items[i];
+        }
+        return null;
+      }
+
+      track.addEventListener('pointerdown', function (e) {
+        var hit = itemAtPoint(e.clientX, e.clientY);
+        if (!hit) return;
+        dragging = true;
+        hoverItem = hit;
+        blob.classList.add('rg-dragging');
+        moveTo(hit, blob.style.opacity === '0');
+      }, { passive: true });
+
+      window.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        var hit = itemAtPoint(e.clientX, e.clientY);
+        if (hit && hit !== hoverItem) {
+          hoverItem = hit;
+          moveTo(hit, false);
+        }
+      }, { passive: true });
+
+      window.addEventListener('pointerup', function () {
+        if (!dragging) return;
+        dragging = false;
+        blob.classList.remove('rg-dragging');
+        if (hoverItem) {
+          moveTo(hoverItem, false);
+          hoverItem.click();
+          hoverItem = null;
+        }
+      }, { passive: true });
+
+      items.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setTimeout(function () {
+            var act = findActive();
+            if (act) moveTo(act, false);
+          }, 20);
+        });
+      });
+    });
+  }
+
+  // Draggable iOS 26 Liquid Glass Switches on Settings toggles
+  function initDraggableSwitches() {
+    var toggleIds = [
+      { id: 'btn-toggle-reduced-transparency', check: function () { return document.documentElement.classList.contains('gp-reduced-transparency'); } },
+      { id: 'btn-toggle-liquid', check: function () { return document.body.classList.contains('liquid-glass-active'); } },
+      { id: 'btn-toggle-perf', check: function () { return !document.body.classList.contains('low-end'); } },
+      { id: 'btn-toggle-song-animation', check: function () { return localStorage.getItem('gp_song_anim') !== 'false'; } }
+    ];
+
+    toggleIds.forEach(function (cfg) {
+      var btn = document.getElementById(cfg.id);
+      if (!btn || btn.__rgSwitchInit) return;
+      btn.__rgSwitchInit = true;
+      btn.style.justifyContent = 'space-between';
+
+      var sw = document.createElement('span');
+      sw.className = 'rg-ios-switch' + (cfg.check() ? ' is-on' : '');
+      sw.innerHTML = '<span class="rg-switch-thumb"></span>';
+      btn.appendChild(sw);
+
+      var thumb = sw.querySelector('.rg-switch-thumb');
+      var dragging = false, startX = 0, startOn = false, moved = false;
+
+      sw.addEventListener('pointerdown', function (e) {
+        e.stopPropagation();
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startOn = sw.classList.contains('is-on');
+        sw.classList.add('is-dragging');
+        if (sw.setPointerCapture) try { sw.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      sw.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        var dx = e.clientX - startX;
+        if (Math.abs(dx) > 3) moved = true;
+        var base = startOn ? 22 : 0;
+        var pos = Math.max(0, Math.min(22, base + dx));
+        thumb.style.transform = 'translate3d(' + pos.toFixed(1) + 'px,0,0) scale(1.18)';
+      });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        sw.classList.remove('is-dragging');
+        thumb.style.transform = '';
+        var dx = e.clientX - startX;
+        var wantToggle = !moved || (startOn ? dx < -8 : dx > 8);
+        if (wantToggle) btn.click();
+        setTimeout(function () { sw.classList.toggle('is-on', cfg.check()); }, 30);
+      }
+
+      sw.addEventListener('pointerup', endDrag);
+      sw.addEventListener('pointercancel', endDrag);
+      btn.addEventListener('click', function () {
+        setTimeout(function () { sw.classList.toggle('is-on', cfg.check()); }, 30);
+      });
+    });
+  }
+
+  var url = 'js/rust-glass-engine.wasm?v=24.245.143';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })
@@ -90,6 +265,8 @@
     window.syncRustGlassTint = syncOptics;
     injectRustCss(wasm);
     syncOptics();
+    initSegmentedDroplets();
+    initDraggableSwitches();
     setInterval(function () { if (!document.hidden) syncOptics(); }, 2500);
 
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

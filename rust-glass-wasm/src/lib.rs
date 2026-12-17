@@ -1,7 +1,8 @@
 //! Rust-Glass WebAssembly Optical, Style & Spring Physics Engine
-//! - Authentic Apple iOS 26 Liquid Glass cards + interactive controls (buttons, sliders, segmented pills, inputs)
-//! - Zero live backdrop-filter on mobile/low-end & controls (0% per-frame GPU cost)
-//! - Lightweight ~20% (4px) blur only on capable desktop dark-mode cards with `contain: layout style`
+//! - Apple iOS 26 Liquid Glass cards + interactive controls
+//! - Draggable Liquid Glass Lens Droplet (for segmented bars & tabs, like Phone/WhatsApp iOS 26)
+//! - Draggable iOS 26 Liquid Glass Switches (hold & drag thumb, morphs into clear lens droplet)
+//! - Zero live backdrop-filter on mobile/low-end & controls; 20% (4px) desktop-only blur
 
 use core::cell::UnsafeCell;
 
@@ -72,7 +73,6 @@ html.dark :is(body.liquid-glass-active, body):not(.standby-mode) :is(.glass-card
 
 /* =========================================================================
    Apple iOS 26 Liquid Glass Controls: Buttons, Tiles, Sliders & Inputs
-   (Zero backdrop-filter per-frame cost, pure specular rim + gel spring)
    ========================================================================= */
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
   button:not(#pwa-install-btn):not(#back-to-top):not(#ui-controls-toggle),
@@ -97,9 +97,10 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
   .settings-category-tile,
   .settings-item,
   #global-settings-menu,
-  #lyrics-settings-menu
+  #lyrics-settings-menu,
+  .aud-btn
 ) {
-  border-radius: 20px !important;
+  border-radius: 18px !important;
 }
 
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
@@ -120,8 +121,118 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
   .aud-btn,
   .settings-category-tile
 ):active {
-  transform: scale(0.955) !important;
+  transform: scale(0.96) !important;
   transition-duration: 0.08s !important;
+}
+
+/* =========================================================================
+   Draggable Liquid Glass Droplet Lens (iOS 26 Tab Bar / Segmented Controls)
+   ========================================================================= */
+.rg-seg-track {
+  position: relative !important;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rg-seg-track > :not(.rg-lens-blob) {
+  position: relative;
+  z-index: 2;
+}
+
+.rg-lens-blob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.20) 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(130, 210, 255, 0.14) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 10px 26px -6px rgba(0, 0, 0, 0.45),
+    0 4px 16px -4px rgba(var(--rg-shadow-tint), 0.35),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -1.5px 1px rgba(140, 215, 255, 0.32);
+  transform-origin: center center;
+  will-change: transform, width, height, opacity;
+  transition: opacity 0.2s ease, box-shadow 0.22s ease;
+}
+
+.rg-lens-blob.rg-dragging {
+  z-index: 4;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    rgba(130, 215, 255, 0.22) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 16px 36px -6px rgba(0, 0, 0, 0.55),
+    0 6px 22px -2px rgba(var(--rg-shadow-tint), 0.48),
+    inset 0 2px 2px rgba(255, 255, 255, 0.96),
+    inset 0 -2px 2px rgba(140, 220, 255, 0.42);
+}
+
+/* =========================================================================
+   Draggable iOS 26 Liquid Glass Toggle Switch (.rg-ios-switch)
+   ========================================================================= */
+.rg-ios-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 52px;
+  height: 30px;
+  border-radius: 9999px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  touch-action: none;
+  flex-shrink: 0;
+  transition: background-color 0.26s ease, border-color 0.26s ease;
+}
+
+.rg-ios-switch.is-on {
+  background: rgba(52, 211, 153, 0.55);
+  border-color: rgba(110, 231, 183, 0.72);
+}
+
+.rg-switch-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.38),
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 1px rgba(160, 220, 255, 0.35);
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.3s var(--rg-spring), background-color 0.18s ease, box-shadow 0.18s ease;
+  pointer-events: none;
+}
+
+.rg-ios-switch.is-on .rg-switch-thumb {
+  transform: translate3d(22px, 0, 0);
+}
+
+/* When held/dragged, thumb morphs into a clear magnifying Liquid Glass droplet */
+.rg-ios-switch.is-dragging .rg-switch-thumb {
+  background: rgba(255, 255, 255, 0.34);
+  border-color: rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.48),
+    inset 0 2px 2px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 2px rgba(120, 215, 255, 0.48);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 /* Apple Glass Inputs & Selects */
@@ -197,7 +308,7 @@ html:not(.dark) #ui-controls-items button {
   border-color: rgba(15, 23, 42, 0.12) !important;
 }
 
-/* Reduced Transparency mode (user toggle in Settings) - still 0 backdrop-filter */
+/* Reduced Transparency mode */
 html.gp-reduced-transparency :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
   #header-section,
   #main-music-card,
@@ -236,7 +347,6 @@ html.gp-reduced-transparency:not(.dark) :is(body.liquid-glass-active, html.gp-gl
   background-color: rgba(248, 250, 252, 0.84) !important;
 }
 
-/* Apple Curved Bevel + Chromatic Edge Dispersion (center 100% clear) */
 @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
   html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end):not(.gp-android-lowend) :is(
     #header-section,
@@ -270,7 +380,6 @@ html.gp-reduced-transparency:not(.dark) :is(body.liquid-glass-active, html.gp-gl
     mask-composite: exclude;
   }
 
-  /* Dynamic Apple Caustic Highlight following pointer spring */
   html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end):not(.gp-android-lowend) :is(
     #header-section,
     #main-music-card,
@@ -302,7 +411,7 @@ html.gp-reduced-transparency:not(.dark) :is(body.liquid-glass-active, html.gp-gl
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html *::after {
+  html *::after, .rg-lens-blob {
     display: none !important;
   }
 }
@@ -316,6 +425,16 @@ struct State {
     rim_alpha: f32,
     shadow_alpha: f32,
     angle_deg: f32,
+    // Sliding Liquid Glass droplet spring (x, y, w, h)
+    bx: f32,
+    by: f32,
+    bw: f32,
+    bh: f32,
+    bvx: f32,
+    bvy: f32,
+    bvw: f32,
+    bvh: f32,
+    bstretch: f32,
 }
 
 struct SyncState(UnsafeCell<State>);
@@ -329,6 +448,15 @@ static STATE: SyncState = SyncState(UnsafeCell::new(State {
     rim_alpha: 0.68,
     shadow_alpha: 0.26,
     angle_deg: 135.0,
+    bx: 0.0,
+    by: 0.0,
+    bw: 0.0,
+    bh: 0.0,
+    bvx: 0.0,
+    bvy: 0.0,
+    bvw: 0.0,
+    bvh: 0.0,
+    bstretch: 1.0,
 }));
 
 #[inline(always)]
@@ -337,9 +465,14 @@ fn clamp_f32(v: f32, lo: f32, hi: f32) -> f32 {
 }
 
 #[inline(always)]
+fn abs_f32(v: f32) -> f32 {
+    if v < 0.0 { -v } else { v }
+}
+
+#[inline(always)]
 fn atan2_deg(y: f32, x: f32) -> f32 {
-    let ax = if x < 0.0 { -x } else { x };
-    let ay = if y < 0.0 { -y } else { y };
+    let ax = abs_f32(x);
+    let ay = abs_f32(y);
     let mn = if ax < ay { ax } else { ay };
     let mx = if ax > ay { ax } else { ay };
     if mx < 1e-5 { return 135.0; }
@@ -389,11 +522,7 @@ pub extern "C" fn rg_spring_step(target_x: f32, target_y: f32, stiffness: f32, d
         s.cur_y = clamp_f32(s.cur_y + s.vel_y * dt_c, 0.0, 100.0);
         s.angle_deg = atan2_deg(s.cur_y - 50.0, s.cur_x - 50.0) + 180.0;
 
-        let dx = if tx > s.cur_x { tx - s.cur_x } else { s.cur_x - tx };
-        let dy = if ty > s.cur_y { ty - s.cur_y } else { s.cur_y - ty };
-        let vx = if s.vel_x < 0.0 { -s.vel_x } else { s.vel_x };
-        let vy = if s.vel_y < 0.0 { -s.vel_y } else { s.vel_y };
-        if dx > 0.12 || dy > 0.12 || vx > 0.18 || vy > 0.18 {
+        if abs_f32(tx - s.cur_x) > 0.12 || abs_f32(ty - s.cur_y) > 0.12 || abs_f32(s.vel_x) > 0.18 || abs_f32(s.vel_y) > 0.18 {
             1
         } else {
             s.cur_x = tx;
@@ -406,19 +535,78 @@ pub extern "C" fn rg_spring_step(target_x: f32, target_y: f32, stiffness: f32, d
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn rg_get_x() -> f32 {
-    unsafe { (*STATE.0.get()).cur_x }
+pub extern "C" fn rg_blob_reset(x: f32, y: f32, w: f32, h: f32) {
+    unsafe {
+        let s = &mut *STATE.0.get();
+        s.bx = x;
+        s.by = y;
+        s.bw = w;
+        s.bh = h;
+        s.bvx = 0.0;
+        s.bvy = 0.0;
+        s.bvw = 0.0;
+        s.bvh = 0.0;
+        s.bstretch = 1.0;
+    }
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn rg_get_y() -> f32 {
-    unsafe { (*STATE.0.get()).cur_y }
+pub extern "C" fn rg_blob_step(tx: f32, ty: f32, tw: f32, th: f32, dt: f32) -> i32 {
+    let dt_c = clamp_f32(dt, 0.001, 0.05);
+    let k = 320.0;
+    let d = 26.0;
+    unsafe {
+        let s = &mut *STATE.0.get();
+        let ax = (tx - s.bx) * k - s.bvx * d;
+        let ay = (ty - s.by) * k - s.bvy * d;
+        let aw = (tw - s.bw) * k - s.bvw * d;
+        let ah = (th - s.bh) * k - s.bvh * d;
+        s.bvx += ax * dt_c;
+        s.bvy += ay * dt_c;
+        s.bvw += aw * dt_c;
+        s.bvh += ah * dt_c;
+        s.bx += s.bvx * dt_c;
+        s.by += s.bvy * dt_c;
+        s.bw += s.bvw * dt_c;
+        s.bh += s.bvh * dt_c;
+
+        let speed = abs_f32(s.bvx) + abs_f32(s.bvy);
+        s.bstretch = clamp_f32(1.0 + speed * 0.00018, 1.0, 1.14);
+
+        if abs_f32(tx - s.bx) > 0.3 || abs_f32(ty - s.by) > 0.3 || abs_f32(tw - s.bw) > 0.3 || speed > 1.0 {
+            1
+        } else {
+            s.bx = tx;
+            s.by = ty;
+            s.bw = tw;
+            s.bh = th;
+            s.bvx = 0.0;
+            s.bvy = 0.0;
+            s.bvw = 0.0;
+            s.bvh = 0.0;
+            s.bstretch = 1.0;
+            0
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn rg_get_angle() -> f32 {
-    unsafe { (*STATE.0.get()).angle_deg }
-}
+pub extern "C" fn rg_blob_get_x() -> f32 { unsafe { (*STATE.0.get()).bx } }
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_blob_get_y() -> f32 { unsafe { (*STATE.0.get()).by } }
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_blob_get_w() -> f32 { unsafe { (*STATE.0.get()).bw } }
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_blob_get_h() -> f32 { unsafe { (*STATE.0.get()).bh } }
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_blob_get_stretch() -> f32 { unsafe { (*STATE.0.get()).bstretch } }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_get_x() -> f32 { unsafe { (*STATE.0.get()).cur_x } }
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_get_y() -> f32 { unsafe { (*STATE.0.get()).cur_y } }
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_get_angle() -> f32 { unsafe { (*STATE.0.get()).angle_deg } }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn rg_compute_optics(r: f32, g: f32, b: f32, is_dark: i32) {
@@ -440,11 +628,6 @@ pub extern "C" fn rg_compute_optics(r: f32, g: f32, b: f32, is_dark: i32) {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn rg_get_rim_alpha() -> f32 {
-    unsafe { (*STATE.0.get()).rim_alpha }
-}
-
+pub extern "C" fn rg_get_rim_alpha() -> f32 { unsafe { (*STATE.0.get()).rim_alpha } }
 #[unsafe(no_mangle)]
-pub extern "C" fn rg_get_shadow_alpha() -> f32 {
-    unsafe { (*STATE.0.get()).shadow_alpha }
-}
+pub extern "C" fn rg_get_shadow_alpha() -> f32 { unsafe { (*STATE.0.get()).shadow_alpha } }

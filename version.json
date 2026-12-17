@@ -1,8 +1,8 @@
 {
-  "version": "24.245.142",
-  "buildTime": "2026-12-17T12:03:00.000Z",
+  "version": "24.245.143",
+  "buildTime": "2026-12-17T12:10:00.000Z",
   "shortNotes": [
-    "🍎 Vollständiger Apple iOS 26 Liquid Glass Look in Rust WASM: Kapsel-Buttons mit Specular-Rim & Gel-Spring-Press",
-    "🎚️ Apple Lens-Slider (durchsichtige Glas-Linse, dehnt sich beim Ziehen) & Glas-Inputs/Selects"
+    "💧 Ziehbarer Liquid-Glass-Tropfen (iOS 26 Tab-/Segmented-Bar): Halten & über Optionen ziehen mit Rust-WASM-Federphysik",
+    "🎚️ Ziehbare iOS 26 Liquid-Glass-Schalter in den Einstellungen: Daumen verwandelt sich beim Halten/Ziehen in eine klare Glas-Linse"
   ]
 }
