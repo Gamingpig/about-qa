@@ -6,8 +6,8 @@
 <html lang="de" id="html-root">
 <head>
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.tailwindcss.com https://api.deezer.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data: https:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';">
-    <style id="gp-dark-boot-bg">html, body { background-color: #020617; color: #f8fafc; }</style>
-    <link rel="preload" href="js/rust-glass-engine.wasm?v=24.245.159" as="fetch" crossorigin>
+    <style id="gp-dark-boot-bg">html { background-color: #020617; color: #f8fafc; } body:not(.liquid-glass-active) { background-color: #020617; } body.liquid-glass-active { background-color: transparent !important; }</style>
+    <link rel="preload" href="js/rust-glass-engine.wasm?v=24.245.160" as="fetch" crossorigin>
     <script>/* Android & Pixel Liquid Glass Multi-Strategy Guard — executes before CSS renders */
     (function(){try{
         var ua = navigator.userAgent || '';
@@ -80,7 +80,7 @@
             _visitCount++;
             AppStorage.setItem('app_visit_count', String(_visitCount));
             // 🛡️ INSTANT ONBOARDING SHIELD
-            const _currVer = window.ONBOARDING_VERSION = 'v24.245.159 · 2026-12-17';
+            const _currVer = window.ONBOARDING_VERSION = 'v24.245.160 · 2026-12-17';
             const _installedVer = AppStorage.getItem('site_version_installed');
             if (_installedVer !== _currVer) {
                 AppStorage.setItem('site_version_installed', _currVer);
@@ -591,8 +591,8 @@ html:not(.dark) #interactive-quest-hud [id^="quest-status-"] {
         }
     </script>
     <!-- [DISABLED FOR RUST-WASM GLASS] <link rel="stylesheet" href="assets/rust-glass-web.css?v=v24.245.143" data-gp-rust-glass="true"> -->
-    <script src="js/data/app-bundles.js?v=24.245.159"></script>
-    <script defer src="js/rust-glass-web.js?v=v24.245.159"></script>
+    <script src="js/data/app-bundles.js?v=24.245.160"></script>
+    <script defer src="js/rust-glass-web.js?v=v24.245.160"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;800&display=swap" media="print" onload="this.media='all'">
@@ -2712,14 +2712,14 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
             display: none !important;
             animation: none !important;
         }
-        :is(html.gp-android, html.gp-mobile) body.liquid-glass-active #liquid-blobs {
+        :is(html.gp-android, html.gp-mobile) body.liquid-glass-active #liquid-blobs:not([style*="background-image"]) {
             display: block !important;
             opacity: 0.85 !important;
             background: radial-gradient(circle at 15% 15%, rgba(255, 0, 128, 0.16) 0%, transparent 55%),
                         radial-gradient(circle at 85% 75%, rgba(121, 40, 202, 0.18) 0%, transparent 60%),
                         #f8fafc !important;
         }
-        :is(html.gp-android, html.gp-mobile).dark body.liquid-glass-active #liquid-blobs {
+        :is(html.gp-android, html.gp-mobile).dark body.liquid-glass-active #liquid-blobs:not([style*="background-image"]) {
             background: radial-gradient(circle at 15% 15%, rgba(255, 0, 128, 0.20) 0%, transparent 55%),
                         radial-gradient(circle at 85% 75%, rgba(121, 40, 202, 0.24) 0%, transparent 60%),
                         #020617 !important;
@@ -7116,6 +7116,15 @@ html.gp-android:not(.dark) #ui-controls {
             desc: 'Original PWA-Logo beim Start wiederhergestellt, Mobile-Zoom deaktiviert, WASM-Preload & dunkler Sofort-Hintergrund',
             durationMs: 16000,
             slowDurationMs: 24000
+          },
+          {
+            id: '24_245_160',
+            version: 'v24.245.160',
+            key: 'gp_live_update_seen_24_245_160',
+            title: 'Liquid-Glass Cover-Hintergrund Fix',
+            desc: 'Aktuelles Song-Cover im Liquid-Glass-Modus wieder als Seitenhintergrund auf Desktop & Mobilgeräten sichtbar',
+            durationMs: 16000,
+            slowDurationMs: 24000
           }
         ];
 
@@ -7494,7 +7503,7 @@ html.gp-android:not(.dark) #ui-controls {
           }
         };
 
-        var LOADED_SITE_VERSION = '24.245.159';
+        var LOADED_SITE_VERSION = '24.245.160';
         function cmpVer(a, b) {
           var pa = String(a || '').replace(/^v/, '').split('.').map(Number);
           var pb = String(b || '').replace(/^v/, '').split('.').map(Number);
@@ -17632,6 +17641,14 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.160", date: "17. Dezember 2026", type: "fix", items: {
+                de: [
+                    "🖼️ Liquid-Glass Cover-Hintergrund: Aktuelles Song-Cover wird im Liquid-Glass-Modus auf Desktop & Mobilgeräten wieder sauber als Hintergrund angezeigt"
+                ],
+                en: [
+                    "🖼️ Liquid Glass Cover Background: Current song cover is cleanly visible again as the page background in Liquid Glass mode on desktop & mobile"
+                ]
+        }},
         { version: "v24.245.159", date: "17. Dezember 2026", type: "fix", items: {
                 de: [
                     "📱 Mobile-Fix: PWA-Splash-Logo beim Start wiederhergestellt, Pinch-to-Zoom auf Mobilgeräten deaktiviert, WASM-Preload & dunkler Sofort-Hintergrund gegen weißes Flackern"
@@ -25132,7 +25149,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.159',
+                    version: '24.245.160',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',

@@ -1,7 +1,7 @@
 {
-  "version": "24.245.159",
-  "buildTime": "2026-12-17T20:17:00.000Z",
+  "version": "24.245.160",
+  "buildTime": "2026-12-17T20:25:00.000Z",
   "shortNotes": [
-    "📱 Mobile-Fix: PWA-Splash-Logo beim Start, Zoom deaktiviert, WASM-Preload & dunkler Sofort-Hintergrund"
+    "🖼️ Liquid-Glass Cover-Hintergrund: Aktuelles Song-Cover wird im Liquid-Glass-Modus wieder als Seitenhintergrund angezeigt"
   ]
 }
