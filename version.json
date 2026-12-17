@@ -1,7 +1,7 @@
 {
-  "version": "24.245.151",
-  "buildTime": "2026-12-17T19:22:00.000Z",
+  "version": "24.245.152",
+  "buildTime": "2026-12-17T19:32:00.000Z",
   "shortNotes": [
-    "🛠️ Update-Banner Fix: ONBOARDING_VERSION auf v24.245.151 synchronisiert, damit das Update-Banner nach dem Update sauber verschwindet"
+    "🛡️ Content Security Policy (CSP) ergänzt: Blockiert unautorisierte Drittanbieter-Skripte, Plugins und Base-URI-Manipulationen"
   ]
 }
