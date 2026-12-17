@@ -1,9 +1,9 @@
 {
-  "version": "24.245.135",
-  "buildTime": "2026-12-17T11:15:00.000Z",
+  "version": "24.245.136",
+  "buildTime": "2026-12-17T11:25:00.000Z",
   "shortNotes": [
-    "🦀 Echte Rust WebAssembly Glass Engine (rust-glass-engine.wasm, 1,2 KB): Apple-Spring-Physik & adaptive Rim-/Schatten-Optik nativ in Rust kompiliert",
-    "🎨 Cover-Hintergrund (#ambilight-glow) & alle Apple-Animationen vollständig repariert",
-    "⚡ 0% Idle-CPU & sichere Positionierung auf Dashboard und allen Unterseiten"
+    "🦀 100% Rust WebAssembly Liquid Glass (rust-glass-engine.wasm): Sämtliches Glas-CSS, Optik & Spring-Physik laufen direkt in Rust WASM",
+    "💎 Nahezu transparentes Apple Liquid Glass (0.032 Alpha) – Album-Cover & Hintergrund strahlen kristallklar durch",
+    "🧹 Alle alten CSS/JS Liquid-Glass-Regeln sauber auskommentiert"
   ]
 }

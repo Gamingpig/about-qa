@@ -7,7 +7,7 @@
 // - Kontrollierte Übernahme: Nutzer-gesteuerte Aktivierung via Update-Center
 // ==============================================================================
 
-const SW_VERSION = "24.245.135";
+const SW_VERSION = "24.245.136";
 const CURRENT_CACHE_VERSION = `gamingpig-cache-v${SW_VERSION}`;
 const CACHE_NAME = CURRENT_CACHE_VERSION;
 
@@ -39,7 +39,6 @@ const PRECACHE_URLS = [
     "./icon-512.png",
     "./og-v2.jpg",
     "./assets/community-glass.20260910.css",
-    "./assets/rust-glass-web.css",
     "./js/community-glass.20260910.js",
     "./version.json"
 ];

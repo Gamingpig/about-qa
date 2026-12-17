@@ -1,8 +1,140 @@
-//! Rust-Glass WebAssembly Optical & Spring Physics Engine
+//! Rust-Glass WebAssembly Optical, Style & Spring Physics Engine
 //! Ported from rust-glass 0.4.0 (animation.rs, material.rs, gpu/glass.wgsl).
-//! Compiled to wasm32-unknown-unknown with zero external dependencies.
+//! Generates nearly-transparent Apple Liquid Glass CSS directly in Rust WASM
+//! and computes spring physics + cover-tinted optics at native speed.
 
 use core::cell::UnsafeCell;
+
+static APPLE_GLASS_CSS: &str = r#"
+:root {
+  --rg-rim-alpha: 0.56;
+  --rg-rim-base: 0.20;
+  --rg-dark-edge: 0.28;
+  --rg-shadow-tint: 99, 102, 241;
+  --rg-shadow-alpha: 0.24;
+  --rg-dispersion: 0.30;
+}
+
+/* Nearly-transparent Apple Liquid Glass (dark & light) - zero opaque fill */
+html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
+  #header-section,
+  #main-music-card,
+  #mini-player-toggle,
+  #kart-mini-toggle,
+  #footer-bubble,
+  #footer-expandable-menu,
+  #back-to-top,
+  #cp-trigger,
+  .glass-card,
+  .glow-card,
+  .glass-stage,
+  .glass-panel
+) {
+  background: rgba(255, 255, 255, 0.032) !important;
+  background-color: rgba(255, 255, 255, 0.032) !important;
+  backdrop-filter: blur(18px) saturate(1.85) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.85) brightness(1.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow:
+    0 20px 46px -22px rgba(0, 0, 0, 0.58),
+    0 12px 32px -16px rgba(var(--rg-shadow-tint), var(--rg-shadow-alpha)),
+    0 0 0 1px rgba(0, 0, 0, var(--rg-dark-edge)),
+    inset 0 1.5px 1px rgba(255, 255, 255, var(--rg-rim-alpha)),
+    inset 1.5px 0 1px rgba(255, 255, 255, var(--rg-rim-base)),
+    inset 0 -1.5px 1px rgba(155, 215, 255, 0.22),
+    inset -1px 0 1px rgba(255, 255, 255, 0.12) !important;
+}
+
+html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
+  #header-section,
+  #main-music-card,
+  #mini-player-toggle,
+  #kart-mini-toggle,
+  #footer-bubble,
+  #footer-expandable-menu,
+  #back-to-top,
+  #cp-trigger,
+  .glass-card,
+  .glow-card,
+  .glass-stage,
+  .glass-panel
+) {
+  background: rgba(255, 255, 255, 0.09) !important;
+  background-color: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  --rg-rim-alpha: 0.85;
+  --rg-dark-edge: 0.08;
+  --rg-shadow-alpha: 0.14;
+}
+
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end):not(.gp-android-lowend) :is(
+    #header-section,
+    #main-music-card,
+    #mini-player-toggle,
+    #footer-bubble,
+    #footer-expandable-menu,
+    .glass-card,
+    .glow-card,
+    .glass-panel
+  )::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    z-index: 25;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(255, 145, 180, var(--rg-dispersion)) 18%,
+      rgba(255, 255, 255, 0.08) 46%,
+      rgba(105, 220, 255, var(--rg-dispersion)) 80%,
+      rgba(255, 255, 255, 0.42) 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end):not(.gp-android-lowend) :is(
+    #header-section,
+    #main-music-card,
+    .glass-card,
+    .glow-card,
+    .glass-panel
+  )::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+    opacity: var(--rg-glow, 0);
+    background: radial-gradient(
+      300px circle at var(--rg-gx, 50%) var(--rg-gy, 50%),
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(var(--rg-shadow-tint), 0.10) 35%,
+      transparent 72%
+    );
+    mix-blend-mode: screen;
+    transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+:is(html.gp-android-lowend, body.low-end) {
+  --rg-dispersion: 0.10;
+  --rg-shadow-alpha: 0.10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html *::after {
+    display: none !important;
+  }
+}
+"#;
 
 struct State {
     cur_x: f32,
@@ -11,8 +143,6 @@ struct State {
     vel_y: f32,
     rim_alpha: f32,
     shadow_alpha: f32,
-    disp_r: f32,
-    disp_b: f32,
 }
 
 struct SyncState(UnsafeCell<State>);
@@ -23,10 +153,8 @@ static STATE: SyncState = SyncState(UnsafeCell::new(State {
     cur_y: 50.0,
     vel_x: 0.0,
     vel_y: 0.0,
-    rim_alpha: 0.42,
-    shadow_alpha: 0.22,
-    disp_r: 1.18,
-    disp_b: 0.82,
+    rim_alpha: 0.56,
+    shadow_alpha: 0.24,
 }));
 
 #[inline(always)]
@@ -34,7 +162,16 @@ fn clamp_f32(v: f32, lo: f32, hi: f32) -> f32 {
     if v < lo { lo } else if v > hi { hi } else { v }
 }
 
-/// Critically damped / underdamped spring step (from rust-glass animation.rs)
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_get_css_ptr() -> *const u8 {
+    APPLE_GLASS_CSS.as_ptr()
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_get_css_len() -> usize {
+    APPLE_GLASS_CSS.len()
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn rg_spring_reset(x: f32, y: f32) {
     unsafe {
@@ -46,7 +183,6 @@ pub extern "C" fn rg_spring_reset(x: f32, y: f32) {
     }
 }
 
-/// Steps 2D pointer-glow spring and returns packed settling flag (1 = still moving, 0 = settled)
 #[unsafe(no_mangle)]
 pub extern "C" fn rg_spring_step(target_x: f32, target_y: f32, stiffness: f32, damping: f32, dt: f32) -> i32 {
     let dt_c = clamp_f32(dt, 0.001, 0.05);
@@ -87,8 +223,6 @@ pub extern "C" fn rg_get_y() -> f32 {
     unsafe { (*STATE.0.get()).cur_y }
 }
 
-/// Computes Apple-style adaptive rim & tinted shadow opacity from cover RGB (0..255)
-/// Mirrors luminance adaptation & shadow_tint from rust-glass glass.wgsl
 #[unsafe(no_mangle)]
 pub extern "C" fn rg_compute_optics(r: f32, g: f32, b: f32, is_dark: i32) {
     let rn = clamp_f32(r / 255.0, 0.0, 1.0);
@@ -99,15 +233,12 @@ pub extern "C" fn rg_compute_optics(r: f32, g: f32, b: f32, is_dark: i32) {
     unsafe {
         let s = &mut *STATE.0.get();
         if is_dark != 0 {
-            s.rim_alpha = clamp_f32(0.32 + (1.0 - luma) * 0.18, 0.28, 0.52);
-            s.shadow_alpha = clamp_f32(0.16 + luma * 0.14, 0.14, 0.30);
+            s.rim_alpha = clamp_f32(0.46 + (1.0 - luma) * 0.18, 0.42, 0.64);
+            s.shadow_alpha = clamp_f32(0.18 + luma * 0.14, 0.16, 0.32);
         } else {
-            s.rim_alpha = clamp_f32(0.58 + luma * 0.20, 0.52, 0.78);
+            s.rim_alpha = clamp_f32(0.72 + luma * 0.18, 0.68, 0.90);
             s.shadow_alpha = clamp_f32(0.10 + luma * 0.10, 0.08, 0.22);
         }
-        // Chromatic bevel dispersion factor (Red bends further than Blue)
-        s.disp_r = 1.0 + 0.18 * (0.6 + luma * 0.4);
-        s.disp_b = 1.0 - 0.18 * (0.6 + luma * 0.4);
     }
 }
 
