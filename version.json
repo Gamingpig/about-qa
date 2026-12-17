@@ -1,8 +1,8 @@
 {
-  "version": "24.245.139",
-  "buildTime": "2026-12-17T11:38:00.000Z",
+  "version": "24.245.140",
+  "buildTime": "2026-12-17T11:48:00.000Z",
   "shortNotes": [
-    "📱 Mobile & Android Liquid Glass: Identischer kristallklarer Apple-Look (3px Blur, 0.022 Alpha, Specular-Bevel) wie auf Desktop",
-    "🧹 Mobile-Blur-Blocker & 0.90-Alpha-Overrides sauber auskommentiert"
+    "💎 Zero-Blur & Zero-Backdrop-Filter Liquid Glass (0.012 Alpha, einmaliger GPU-Layer-Paint)",
+    "🪟 Neuer Schalter in Darstellung & Display: „Transparenz verringern“"
   ]
 }

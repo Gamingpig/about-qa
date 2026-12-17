@@ -2,6 +2,33 @@
 (function () {
   if (typeof window === 'undefined' || typeof document === 'undefined' || window.__GP_RUST_GLASS_INIT__) return;
   window.__GP_RUST_GLASS_INIT__ = true;
+
+  var REDUCED_KEY = 'gp_reduced_transparency';
+  function applyReducedTransparencyState(enabled) {
+    document.documentElement.classList.toggle('gp-reduced-transparency', !!enabled);
+    var btn = document.getElementById('btn-toggle-reduced-transparency');
+    var lbl = document.getElementById('btn-reduced-transparency-label');
+    if (lbl) lbl.textContent = enabled ? 'Transparenz verringern: Ein' : 'Transparenz verringern: Aus';
+    if (btn) {
+      btn.classList.toggle('border-cyan-400/60', !!enabled);
+      btn.classList.toggle('bg-cyan-500/20', !!enabled);
+      btn.classList.toggle('text-cyan-200', !!enabled);
+    }
+  }
+
+  try {
+    applyReducedTransparencyState(localStorage.getItem(REDUCED_KEY) === '1');
+  } catch (_) {}
+
+  window.toggleReducedTransparency = function () {
+    var next = !document.documentElement.classList.contains('gp-reduced-transparency');
+    try { localStorage.setItem(REDUCED_KEY, next ? '1' : '0'); } catch (_) {}
+    applyReducedTransparencyState(next);
+    if (typeof window.showSystemToast === 'function') {
+      window.showSystemToast(next ? '🪟 Transparenz verringert (besserer Kontrast)' : '💎 Maximale Apple-Transparenz aktiv');
+    }
+  };
+
   if (typeof WebAssembly !== 'object') return;
 
   var wasm = null;
@@ -53,7 +80,7 @@
     rafId = moving ? requestAnimationFrame(step) : 0;
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.139';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.140';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })

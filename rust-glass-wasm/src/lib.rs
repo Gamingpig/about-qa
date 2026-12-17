@@ -1,23 +1,23 @@
 //! Rust-Glass WebAssembly Optical, Style & Spring Physics Engine
-//! Modeled after Apple iOS 26 / macOS Tahoe Liquid Glass + rust-glass 0.4.0:
-//! - Crystal-clear translucent lensing (0.025 dark / 0.08 light)
-//! - Dynamic rotating specular rim highlight (--rg-angle) + chromatic edge dispersion
-//! - Cover-tinted refraction shadow (--rg-shadow-tint) & 0% idle CPU spring physics
+//! - Zero live backdrop-filter (eliminates per-frame GPU backdrop re-rendering)
+//! - Single-pass cached GPU paint (`contain: layout style`)
+//! - Ultra-transparent crystal-clear Apple Clear Liquid Glass by default (0.012 dark / 0.045 light, 0px blur)
+//! - Built-in `html.gp-reduced-transparency` mode for users who want lower transparency
 
 use core::cell::UnsafeCell;
 
 static APPLE_GLASS_CSS: &str = r#"
 :root {
-  --rg-rim-alpha: 0.64;
-  --rg-rim-base: 0.24;
-  --rg-dark-edge: 0.26;
+  --rg-rim-alpha: 0.68;
+  --rg-rim-base: 0.26;
+  --rg-dark-edge: 0.28;
   --rg-shadow-tint: 99, 102, 241;
   --rg-shadow-alpha: 0.26;
-  --rg-dispersion: 0.34;
+  --rg-dispersion: 0.36;
   --rg-angle: 135deg;
 }
 
-/* Authentic Apple Clear Liquid Glass: crystal-clear, low blur (3px), zero muddy smudge */
+/* Ultra-transparent Apple Clear Liquid Glass: 0px blur, zero backdrop-filter per-frame cost */
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
   #header-section,
   #main-music-card,
@@ -33,20 +33,21 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) 
   .glass-stage,
   .glass-panel
 ) {
-  background: rgba(255, 255, 255, 0.022) !important;
-  background-color: rgba(255, 255, 255, 0.022) !important;
-  backdrop-filter: blur(3px) saturate(1.65) contrast(1.05) brightness(1.04) !important;
-  -webkit-backdrop-filter: blur(3px) saturate(1.65) contrast(1.05) brightness(1.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  background: rgba(255, 255, 255, 0.012) !important;
+  background-color: rgba(255, 255, 255, 0.012) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  contain: layout style;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
   box-shadow:
     0 20px 44px -20px rgba(0, 0, 0, 0.50),
     0 10px 28px -14px rgba(var(--rg-shadow-tint), var(--rg-shadow-alpha)),
     0 0 0 1px rgba(0, 0, 0, var(--rg-dark-edge)),
     inset 0 1.5px 1px rgba(255, 255, 255, var(--rg-rim-alpha)),
     inset 1.5px 0 1px rgba(255, 255, 255, var(--rg-rim-base)),
-    inset 0 -1.5px 1px rgba(170, 225, 255, 0.28),
-    inset -1px 0 1px rgba(255, 255, 255, 0.14),
-    inset 0 0 20px rgba(255, 255, 255, 0.025) !important;
+    inset 0 -1.5px 1px rgba(170, 225, 255, 0.30),
+    inset -1px 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 0 18px rgba(255, 255, 255, 0.02) !important;
 }
 
 html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
@@ -58,15 +59,16 @@ html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.sta
   #footer-expandable-menu,
   #back-to-top,
   #cp-trigger,
+  #ui-controls,
   .glass-card,
   .glow-card,
   .glass-stage,
   .glass-panel
 ) {
-  background: rgba(255, 255, 255, 0.08) !important;
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.52) !important;
-  --rg-rim-alpha: 0.90;
+  background: rgba(255, 255, 255, 0.045) !important;
+  background-color: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.56) !important;
+  --rg-rim-alpha: 0.92;
   --rg-dark-edge: 0.06;
   --rg-shadow-alpha: 0.14;
 }
@@ -77,6 +79,45 @@ html:not(.dark) #ui-controls-items button {
   border-color: rgba(15, 23, 42, 0.12) !important;
 }
 
+/* Reduced Transparency mode (user toggle in Settings) - still 0 backdrop-filter */
+html.gp-reduced-transparency :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
+  #header-section,
+  #main-music-card,
+  #mini-player-toggle,
+  #kart-mini-toggle,
+  #footer-bubble,
+  #footer-expandable-menu,
+  #back-to-top,
+  #cp-trigger,
+  #ui-controls,
+  .glass-card,
+  .glow-card,
+  .glass-stage,
+  .glass-panel
+) {
+  background: rgba(15, 23, 42, 0.78) !important;
+  background-color: rgba(15, 23, 42, 0.78) !important;
+}
+
+html.gp-reduced-transparency:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
+  #header-section,
+  #main-music-card,
+  #mini-player-toggle,
+  #kart-mini-toggle,
+  #footer-bubble,
+  #footer-expandable-menu,
+  #back-to-top,
+  #cp-trigger,
+  #ui-controls,
+  .glass-card,
+  .glow-card,
+  .glass-stage,
+  .glass-panel
+) {
+  background: rgba(248, 250, 252, 0.84) !important;
+  background-color: rgba(248, 250, 252, 0.84) !important;
+}
+
 /* Apple Curved Bevel + Chromatic Edge Dispersion (center 100% clear) */
 @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
   html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end):not(.gp-android-lowend) :is(
@@ -85,6 +126,7 @@ html:not(.dark) #ui-controls-items button {
     #mini-player-toggle,
     #footer-bubble,
     #footer-expandable-menu,
+    #ui-controls,
     .glass-card,
     .glow-card,
     .glass-panel
@@ -98,11 +140,11 @@ html:not(.dark) #ui-controls-items button {
     z-index: 25;
     background: linear-gradient(
       var(--rg-angle, 135deg),
-      rgba(255, 255, 255, 0.88) 0%,
+      rgba(255, 255, 255, 0.90) 0%,
       rgba(255, 140, 185, var(--rg-dispersion)) 16%,
       rgba(255, 255, 255, 0.08) 46%,
       rgba(105, 225, 255, var(--rg-dispersion)) 80%,
-      rgba(255, 255, 255, 0.52) 100%
+      rgba(255, 255, 255, 0.55) 100%
     );
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
@@ -127,8 +169,8 @@ html:not(.dark) #ui-controls-items button {
     opacity: var(--rg-glow, 0);
     background: radial-gradient(
       280px circle at var(--rg-gx, 50%) var(--rg-gy, 50%),
-      rgba(255, 255, 255, 0.16) 0%,
-      rgba(var(--rg-shadow-tint), 0.11) 36%,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(var(--rg-shadow-tint), 0.10) 36%,
       transparent 72%
     );
     mix-blend-mode: screen;
@@ -166,7 +208,7 @@ static STATE: SyncState = SyncState(UnsafeCell::new(State {
     cur_y: 50.0,
     vel_x: 0.0,
     vel_y: 0.0,
-    rim_alpha: 0.64,
+    rim_alpha: 0.68,
     shadow_alpha: 0.26,
     angle_deg: 135.0,
 }));
@@ -176,7 +218,6 @@ fn clamp_f32(v: f32, lo: f32, hi: f32) -> f32 {
     if v < lo { lo } else if v > hi { hi } else { v }
 }
 
-/// Fast atan2 approximation in degrees for dynamic Apple specular rim angle
 #[inline(always)]
 fn atan2_deg(y: f32, x: f32) -> f32 {
     let ax = if x < 0.0 { -x } else { x };
@@ -271,10 +312,10 @@ pub extern "C" fn rg_compute_optics(r: f32, g: f32, b: f32, is_dark: i32) {
     unsafe {
         let s = &mut *STATE.0.get();
         if is_dark != 0 {
-            s.rim_alpha = clamp_f32(0.52 + (1.0 - luma) * 0.20, 0.48, 0.74);
+            s.rim_alpha = clamp_f32(0.56 + (1.0 - luma) * 0.20, 0.52, 0.78);
             s.shadow_alpha = clamp_f32(0.20 + luma * 0.14, 0.18, 0.34);
         } else {
-            s.rim_alpha = clamp_f32(0.78 + luma * 0.18, 0.72, 0.94);
+            s.rim_alpha = clamp_f32(0.80 + luma * 0.16, 0.74, 0.96);
             s.shadow_alpha = clamp_f32(0.10 + luma * 0.10, 0.08, 0.22);
         }
     }
