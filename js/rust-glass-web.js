@@ -194,17 +194,26 @@
     });
   }
 
+  function readStore(key) {
+    try {
+      if (window.AppStorage && typeof window.AppStorage.getItem === 'function') {
+        return window.AppStorage.getItem(key);
+      }
+      return localStorage.getItem(key);
+    } catch (_) { return null; }
+  }
+
   // Draggable iOS 26 Liquid Glass Switches on Settings toggles
   function initDraggableSwitches() {
     var toggleIds = [
       { id: 'btn-toggle-reduced-transparency', check: function () { return document.documentElement.classList.contains('gp-reduced-transparency'); } },
       { id: 'btn-toggle-liquid', check: function () { return document.body.classList.contains('liquid-glass-active'); } },
       { id: 'btn-toggle-perf', check: function () { return !document.body.classList.contains('low-end'); } },
-      { id: 'btn-toggle-song-animation', check: function () { return localStorage.getItem('gp_song_anim') !== 'false'; } },
-      { id: 'btn-toggle-auto-update-overlay', check: function () { return localStorage.getItem('gp_auto_update_overlay_track') === 'true'; } },
-      { id: 'btn-settings-toggle-canvas', check: function () { return localStorage.getItem('canvasEnabled') !== 'false'; } },
-      { id: 'btn-toggle-sound', check: function () { return localStorage.getItem('gp_sound_enabled') !== 'false'; } },
-      { id: 'btn-toggle-haptic', check: function () { return localStorage.getItem('gp_haptic_enabled') !== 'false'; } }
+      { id: 'btn-toggle-song-animation', check: function () { return readStore('gp_song_change_animation') !== 'false'; } },
+      { id: 'btn-toggle-auto-update-overlay', check: function () { return readStore('gp_auto_update_overlay_track') === 'true'; } },
+      { id: 'btn-settings-toggle-canvas', check: function () { return readStore('canvasEnabled') !== 'false'; } },
+      { id: 'btn-toggle-sound', check: function () { return readStore('uiSoundEnabled') !== 'false'; } },
+      { id: 'btn-toggle-haptic', check: function () { return readStore('hapticEnabled') !== 'false'; } }
     ];
 
     toggleIds.forEach(function (cfg) {
@@ -253,6 +262,11 @@
       var thumb = sw.querySelector('.rg-switch-thumb');
       var dragging = false, startX = 0, startOn = false, moved = false;
 
+      sw.addEventListener('click', function (e) {
+        e.stopPropagation();
+        e.preventDefault();
+      });
+
       sw.addEventListener('pointerdown', function (e) {
         e.stopPropagation();
         dragging = true;
@@ -275,19 +289,21 @@
         thumb.style.transform = 'translate3d(' + pos.toFixed(1) + 'px,0,0) scale(1.30, 1.26)';
       });
 
-      function endDrag(e) {
+      function endDrag(e, allowToggle) {
         if (!dragging) return;
         dragging = false;
         sw.classList.remove('is-dragging');
         thumb.style.transform = '';
-        var dx = e.clientX - startX;
-        var wantToggle = !moved || (startOn ? dx < -8 : dx > 8);
-        if (wantToggle) btn.click();
+        if (allowToggle) {
+          var dx = e.clientX - startX;
+          var wantToggle = !moved || (startOn ? dx < -10 : dx > 10);
+          if (wantToggle) btn.click();
+        }
         setTimeout(rebuildAndSync, 35);
       }
 
-      sw.addEventListener('pointerup', endDrag);
-      sw.addEventListener('pointercancel', endDrag);
+      sw.addEventListener('pointerup', function (e) { endDrag(e, true); });
+      sw.addEventListener('pointercancel', function (e) { endDrag(e, false); });
       btn.addEventListener('click', function () {
         setTimeout(rebuildAndSync, 35);
       });

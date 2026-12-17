@@ -1,7 +1,7 @@
 {
-  "version": "24.245.147",
-  "buildTime": "2026-12-17T12:52:00.000Z",
+  "version": "24.245.148",
+  "buildTime": "2026-12-17T12:57:00.000Z",
   "shortNotes": [
-    "🔧 Karten-X-Buttons Fix: position:relative & transform-Overrides werden nicht mehr auf .absolute/.fixed Close-Buttons angewendet"
+    "🎚️ Schalter-Logik Fix: Korrekte Speicher-Keys (gp_song_change_animation, uiSoundEnabled, hapticEnabled) & Doppel-Klick beim Tippen/Ziehen behoben"
   ]
 }

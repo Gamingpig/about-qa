@@ -29,6 +29,7 @@
 ---
 
 ## Aktuelle Einträge
+- **[BUGFIX/GLASS] Release v24.245.148 · 2026-12-17:** Schalter-Logik & State-Sync Fix in `js/rust-glass-web.js`: Korrekte Storage-Keys (`gp_song_change_animation`, `uiSoundEnabled`, `hapticEnabled` über `readStore`/AppStorage), Verhinderung des Doppel-Toggles durch natives `click`-Bubbling auf `.rg-ios-switch` sowie kein Toggle mehr bei `pointercancel`.
 - **[BUGFIX/GLASS] Release v24.245.147 · 2026-12-17:** Karten-X-Buttons Fix in `rust-glass-wasm` & `rust-glass-web.js`: `.absolute`/`.fixed`/Close-Buttons erhalten kein `position: relative`, `overflow: hidden` oder `:active`/`gel-push` `transform`-Override mehr, sodass sie exakt in ihren Ecken bleiben.
 - **[BUGFIX/GLASS] Release v24.245.146 · 2026-12-17:** iOS 26 Schalter-Layout- & State-Fix: `col-span-2` für Performance-, Sound- & Haptik-Schalter, `.rg-has-switch` (`inline-flex justify-between overflow: visible`) damit die 1.30× Glas-Linse beim Ziehen nicht abgeschnitten wird, `.rg-switch-label`-Gruppierung und `MutationObserver` gegen `innerText`-Überschreibungen.
 - **[FEATURE/GLASS] Release v24.245.145 · 2026-12-17:** Exakte iOS 26 / macOS Tahoe Liquid-Glass-Spezifikation in `rust-glass-wasm`: 60×28px Pill-Toggle mit 32×22px Pill-Thumb (schwillt beim Halten/Ziehen auf 1.30× zur klaren Glas-Linse mit `rg_switch_rubber` Rubber-Banding), Touch-Point Illumination (`--rg-tx/--rg-ty`) + Gel-Squish (`rg_nudge_get_sx/sy`) auf allen Buttons/Kacheln, runde Control-Center-Glas-Buttons (`#ui-controls`) sowie iOS-Schalter auch für `UI-Sounds` & `Haptik`.
