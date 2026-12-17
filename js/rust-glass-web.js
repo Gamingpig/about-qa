@@ -202,7 +202,9 @@
       { id: 'btn-toggle-perf', check: function () { return !document.body.classList.contains('low-end'); } },
       { id: 'btn-toggle-song-animation', check: function () { return localStorage.getItem('gp_song_anim') !== 'false'; } },
       { id: 'btn-toggle-auto-update-overlay', check: function () { return localStorage.getItem('gp_auto_update_overlay_track') === 'true'; } },
-      { id: 'btn-settings-toggle-canvas', check: function () { return localStorage.getItem('canvasEnabled') !== 'false'; } }
+      { id: 'btn-settings-toggle-canvas', check: function () { return localStorage.getItem('canvasEnabled') !== 'false'; } },
+      { id: 'btn-toggle-sound', check: function () { return localStorage.getItem('gp_sound_enabled') !== 'false'; } },
+      { id: 'btn-toggle-haptic', check: function () { return localStorage.getItem('gp_haptic_enabled') !== 'false'; } }
     ];
 
     toggleIds.forEach(function (cfg) {
@@ -232,6 +234,8 @@
         startX = e.clientX;
         startOn = sw.classList.contains('is-on');
         sw.classList.add('is-dragging');
+        var base = startOn ? 22 : 0;
+        thumb.style.transform = 'translate3d(' + base + 'px,0,0) scale(1.30, 1.26)';
         if (sw.setPointerCapture) try { sw.setPointerCapture(e.pointerId); } catch (_) {}
       });
 
@@ -240,8 +244,9 @@
         var dx = e.clientX - startX;
         if (Math.abs(dx) > 3) moved = true;
         var base = startOn ? 22 : 0;
-        var pos = Math.max(0, Math.min(22, base + dx));
-        thumb.style.transform = 'translate3d(' + pos.toFixed(1) + 'px,0,0) scale(1.18)';
+        var raw = base + dx;
+        var pos = wasm && wasm.rg_switch_rubber ? wasm.rg_switch_rubber(raw, 22) : Math.max(-4, Math.min(26, raw));
+        thumb.style.transform = 'translate3d(' + pos.toFixed(1) + 'px,0,0) scale(1.30, 1.26)';
       });
 
       function endDrag(e) {
@@ -263,10 +268,19 @@
     });
   }
 
-  // Touch/Hold/Drag Gel-Push elasticity on buttons, Control Center icons & tiles
+  // Touch-Point Illumination + Gel-Swell/Lean on buttons, Control Center icons & tiles
   function initGelPush() {
     var GEL_SEL = '#ui-controls-items button, #ui-controls-toggle, .aud-btn, .settings-category-tile, button:not(#pwa-install-btn):not(#back-to-top)';
     var gEl = null, gStartX = 0, gStartY = 0, gTx = 0, gTy = 0, gRaf = 0, gLast = 0;
+
+    function updateTouchPoint(el, cx, cy) {
+      var rc = el.getBoundingClientRect();
+      if (!rc.width || !rc.height) return;
+      var px = Math.max(0, Math.min(100, ((cx - rc.left) / rc.width) * 100));
+      var py = Math.max(0, Math.min(100, ((cy - rc.top) / rc.height) * 100));
+      el.style.setProperty('--rg-tx', px.toFixed(1) + '%');
+      el.style.setProperty('--rg-ty', py.toFixed(1) + '%');
+    }
 
     function stepGel(now) {
       if (!gEl || !wasm) { gRaf = 0; return; }
@@ -275,6 +289,10 @@
       var moving = wasm.rg_nudge_step(gTx, gTy, dt) === 1;
       gEl.style.setProperty('--rg-dx', wasm.rg_nudge_get_x().toFixed(2) + 'px');
       gEl.style.setProperty('--rg-dy', wasm.rg_nudge_get_y().toFixed(2) + 'px');
+      if (wasm.rg_nudge_get_sx) {
+        gEl.style.setProperty('--rg-sx', wasm.rg_nudge_get_sx().toFixed(3));
+        gEl.style.setProperty('--rg-sy', wasm.rg_nudge_get_sy().toFixed(3));
+      }
       if (moving) {
         gRaf = requestAnimationFrame(stepGel);
       } else {
@@ -282,6 +300,8 @@
         if (gTx === 0 && gTy === 0 && !gEl.classList.contains('rg-gel-active')) {
           gEl.style.removeProperty('--rg-dx');
           gEl.style.removeProperty('--rg-dy');
+          gEl.style.removeProperty('--rg-sx');
+          gEl.style.removeProperty('--rg-sy');
           gEl = null;
         }
       }
@@ -296,12 +316,15 @@
         gEl.classList.remove('rg-gel-active');
         gEl.style.removeProperty('--rg-dx');
         gEl.style.removeProperty('--rg-dy');
+        gEl.style.removeProperty('--rg-sx');
+        gEl.style.removeProperty('--rg-sy');
       }
       gEl = el;
       gStartX = e.clientX;
       gStartY = e.clientY;
       gTx = 0; gTy = 0;
       wasm.rg_nudge_reset(0, 0);
+      updateTouchPoint(gEl, e.clientX, e.clientY);
       gEl.classList.add('rg-gel-active');
     }, { passive: true });
 
@@ -311,6 +334,7 @@
       var dy = e.clientY - gStartY;
       gTx = Math.max(-7, Math.min(7, dx * 0.22));
       gTy = Math.max(-7, Math.min(7, dy * 0.22));
+      updateTouchPoint(gEl, e.clientX, e.clientY);
       if (!gRaf) { gLast = 0; gRaf = requestAnimationFrame(stepGel); }
     }, { passive: true });
 
@@ -325,7 +349,7 @@
     window.addEventListener('pointercancel', releaseGel, { passive: true });
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.144';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.145';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })

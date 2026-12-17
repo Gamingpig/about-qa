@@ -72,25 +72,59 @@ html.dark :is(body.liquid-glass-active, body):not(.standby-mode) :is(.glass-card
 }
 
 /* =========================================================================
-   Apple iOS 26 Liquid Glass Controls: Buttons, Tiles, Sliders & Inputs
+   Apple iOS 26 / macOS Tahoe Liquid Glass Controls: Buttons, Tiles, Sliders
    ========================================================================= */
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
-  button:not(#pwa-install-btn):not(#back-to-top):not(#ui-controls-toggle),
+  button:not(#pwa-install-btn):not(#back-to-top),
   .aud-btn,
   .settings-category-tile,
   #ui-controls-items button
 ) {
+  position: relative;
+  overflow: hidden;
   border-radius: 9999px;
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.24);
   box-shadow:
-    0 6px 18px -8px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.10);
+    0 6px 18px -8px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(170, 225, 255, 0.14);
   transition:
-    transform 0.28s var(--rg-spring),
+    transform 0.34s var(--rg-spring),
     box-shadow 0.24s ease,
     border-color 0.22s ease,
-    background-color 0.22s ease !important;
+    background-color 0.22s ease,
+    opacity 0.24s ease !important;
+}
+
+/* Touch-Point Illumination Bloom (SwiftUI .glassEffect(.regular.interactive())) */
+html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
+  button:not(#pwa-install-btn):not(#back-to-top):not(.rg-ios-switch),
+  .aud-btn,
+  .settings-category-tile
+)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  background: radial-gradient(
+    92px circle at var(--rg-tx, 50%) var(--rg-ty, 50%),
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(140, 220, 255, 0.22) 38%,
+    transparent 72%
+  );
+  transition: opacity 0.22s ease;
+}
+
+html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
+  button:not(#pwa-install-btn):not(#back-to-top),
+  .aud-btn,
+  .settings-category-tile
+):is(.rg-gel-active, :active)::after {
+  opacity: 1;
+  transition: opacity 0.04s ease;
 }
 
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
@@ -108,12 +142,12 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
   .aud-btn,
   .settings-category-tile
 ):hover {
-  border-color: rgba(255, 255, 255, 0.42);
+  border-color: rgba(255, 255, 255, 0.46);
   box-shadow:
-    0 10px 24px -8px rgba(0, 0, 0, 0.50),
-    0 4px 14px -4px rgba(var(--rg-shadow-tint), 0.28),
-    inset 0 1.25px 0 rgba(255, 255, 255, 0.62),
-    inset 0 -1px 0 rgba(170, 225, 255, 0.20);
+    0 10px 24px -8px rgba(0, 0, 0, 0.52),
+    0 4px 16px -4px rgba(var(--rg-shadow-tint), 0.30),
+    inset 0 1.25px 0 rgba(255, 255, 255, 0.68),
+    inset 0 -1px 0 rgba(170, 225, 255, 0.22);
 }
 
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
@@ -125,45 +159,63 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
   transition-duration: 0.08s !important;
 }
 
-/* Touch/Hold/Drag Gel-Push elasticity (driven by Rust WASM rg_nudge_step) */
+/* Interactive Gel-Swell + Lean (driven by Rust WASM rg_nudge_step) */
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) .rg-gel-active {
-  transform: translate3d(var(--rg-dx, 0px), var(--rg-dy, 0px), 0) scale(1.04) !important;
-  border-color: rgba(255, 255, 255, 0.72) !important;
+  transform: translate3d(var(--rg-dx, 0px), var(--rg-dy, 0px), 0) scale(var(--rg-sx, 1.045), var(--rg-sy, 1.045)) !important;
+  border-color: rgba(255, 255, 255, 0.78) !important;
   box-shadow:
-    0 12px 28px -6px rgba(0, 0, 0, 0.52),
-    0 4px 18px -2px rgba(var(--rg-shadow-tint), 0.42),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.88),
-    inset 0 -1.5px 1px rgba(150, 225, 255, 0.36) !important;
-  transition: border-color 0.12s ease, box-shadow 0.12s ease !important;
+    0 14px 30px -6px rgba(0, 0, 0, 0.55),
+    0 4px 20px -2px rgba(var(--rg-shadow-tint), 0.45),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -1.5px 1px rgba(150, 225, 255, 0.40) !important;
+  transition: border-color 0.1s ease, box-shadow 0.1s ease !important;
 }
 
-/* iOS 26 Control Center (#ui-controls) Liquid Capsule Morphing & Staggered Icons */
+/* =========================================================================
+   iOS 26 / macOS Tahoe Control Center (#ui-controls) Liquid Capsule Morph
+   ========================================================================= */
 #ui-controls {
+  border-radius: 9999px !important;
+  padding: 4px !important;
   transition:
-    transform 0.38s var(--rg-spring),
-    border-radius 0.36s var(--rg-spring),
+    transform 0.42s var(--rg-spring),
+    border-radius 0.38s var(--rg-spring),
     box-shadow 0.30s ease !important;
+}
+
+#ui-controls #ui-controls-toggle,
+#ui-controls #ui-controls-items button {
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  background-color: rgba(255, 255, 255, 0.055) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    0 4px 12px -4px rgba(0, 0, 0, 0.38),
+    inset 0 1.25px 0 rgba(255, 255, 255, 0.56),
+    inset 0 -1px 0 rgba(170, 225, 255, 0.16) !important;
 }
 
 #ui-controls.is-open,
 #ui-controls.ui-controls-open {
   box-shadow:
-    0 22px 48px -18px rgba(0, 0, 0, 0.58),
-    0 10px 30px -12px rgba(var(--rg-shadow-tint), 0.34),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.78),
-    inset 0 -1.5px 1px rgba(170, 225, 255, 0.34) !important;
+    0 24px 52px -18px rgba(0, 0, 0, 0.62),
+    0 10px 32px -12px rgba(var(--rg-shadow-tint), 0.36),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.82),
+    inset 0 -1.5px 1px rgba(170, 225, 255, 0.36) !important;
 }
 
 #ui-controls #ui-controls-items {
   transition:
-    max-width 0.44s var(--rg-spring),
-    opacity 0.26s ease,
-    transform 0.40s var(--rg-spring) !important;
+    max-width 0.46s var(--rg-spring),
+    opacity 0.24s ease,
+    transform 0.42s var(--rg-spring) !important;
 }
 
 #ui-controls:not(.is-open):not(.ui-controls-open) #ui-controls-items button {
   opacity: 0;
-  transform: scale(0.72) translateY(4px);
+  transform: scale(0.42) translateY(4px);
 }
 
 #ui-controls.is-open #ui-controls-items button,
@@ -210,17 +262,17 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
   pointer-events: none;
   border-radius: 18px;
   background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.20) 0%,
-    rgba(255, 255, 255, 0.06) 50%,
-    rgba(130, 210, 255, 0.14) 100%
+    145deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.04) 50%,
+    rgba(130, 210, 255, 0.16) 100%
   );
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border: 1.5px solid rgba(255, 255, 255, 0.62);
   box-shadow:
     0 10px 26px -6px rgba(0, 0, 0, 0.45),
     0 4px 16px -4px rgba(var(--rg-shadow-tint), 0.35),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
-    inset 0 -1.5px 1px rgba(140, 215, 255, 0.32);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.90),
+    inset 0 -1.5px 1px rgba(140, 215, 255, 0.36);
   transform-origin: center center;
   will-change: transform, width, height, opacity;
   transition: opacity 0.2s ease, box-shadow 0.22s ease;
@@ -229,56 +281,63 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
 .rg-lens-blob.rg-dragging {
   z-index: 4;
   background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(255, 255, 255, 0.08) 45%,
-    rgba(130, 215, 255, 0.22) 100%
+    145deg,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(255, 255, 255, 0.05) 46%,
+    rgba(130, 215, 255, 0.24) 100%
   );
-  border-color: rgba(255, 255, 255, 0.88);
+  border-color: rgba(255, 255, 255, 0.94);
   box-shadow:
-    0 16px 36px -6px rgba(0, 0, 0, 0.55),
-    0 6px 22px -2px rgba(var(--rg-shadow-tint), 0.48),
-    inset 0 2px 2px rgba(255, 255, 255, 0.96),
-    inset 0 -2px 2px rgba(140, 220, 255, 0.42);
+    0 18px 40px -6px rgba(0, 0, 0, 0.58),
+    0 6px 24px -2px rgba(var(--rg-shadow-tint), 0.52),
+    inset 0 2px 2px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 2px rgba(140, 220, 255, 0.46);
 }
 
 /* =========================================================================
-   Draggable iOS 26 Liquid Glass Toggle Switch (.rg-ios-switch)
+   Exact iOS 26 Liquid Glass Pill Toggle Switch (.rg-ios-switch)
+   - Track: 60x28px, Apple SystemGreen (#34C759) when on
+   - Thumb: Elongated 32x22px white pill at rest
+   - Hold/Drag: Swells into clear magnifying Liquid Glass lens over track
    ========================================================================= */
 .rg-ios-switch {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 52px;
-  height: 30px;
+  width: 60px;
+  height: 28px;
   border-radius: 9999px;
   padding: 3px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+  background: rgba(120, 120, 128, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.36);
   cursor: pointer;
   touch-action: none;
   flex-shrink: 0;
+  overflow: visible;
   transition: background-color 0.26s ease, border-color 0.26s ease;
 }
 
 .rg-ios-switch.is-on {
-  background: rgba(52, 211, 153, 0.55);
-  border-color: rgba(110, 231, 183, 0.72);
+  background: rgba(52, 199, 89, 0.88);
+  border-color: rgba(134, 239, 172, 0.68);
 }
 
 .rg-switch-thumb {
-  width: 22px;
+  width: 32px;
   height: 22px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 1);
   box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.38),
-    inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    inset 0 -1px 1px rgba(160, 220, 255, 0.35);
+    0 3px 8px rgba(0, 0, 0, 0.36),
+    inset 0 1.5px 1px rgba(255, 255, 255, 1);
   transform: translate3d(0, 0, 0);
-  transition: transform 0.3s var(--rg-spring), background-color 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.32s var(--rg-spring),
+    background 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
   pointer-events: none;
 }
 
@@ -286,15 +345,21 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
   transform: translate3d(22px, 0, 0);
 }
 
-/* When held/dragged, thumb morphs into a clear magnifying Liquid Glass droplet */
-.rg-ios-switch.is-dragging .rg-switch-thumb {
-  background: rgba(255, 255, 255, 0.34);
-  border-color: rgba(255, 255, 255, 0.95);
+/* On press/drag: swells beyond track into crystal-clear magnifying Liquid Glass lens */
+.rg-ios-switch:is(.is-dragging, :active) .rg-switch-thumb {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(255, 255, 255, 0.04) 52%,
+    rgba(135, 215, 255, 0.22) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
   box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.48),
+    0 10px 24px rgba(0, 0, 0, 0.50),
+    0 0 0 1px rgba(255, 150, 200, 0.24),
     inset 0 2px 2px rgba(255, 255, 255, 0.98),
-    inset 0 -2px 2px rgba(120, 215, 255, 0.48);
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    inset 0 -2px 2px rgba(115, 215, 255, 0.52);
+  transition: background 0.12s ease, box-shadow 0.12s ease;
 }
 
 /* Apple Glass Inputs & Selects */
@@ -304,41 +369,56 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) 
   select
 ) {
   background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.20) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 2px 6px rgba(0, 0, 0, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 2px 6px rgba(0, 0, 0, 0.22) !important;
   border-radius: 14px !important;
 }
 
-/* Apple iOS 26 Liquid Glass Slider (clear lens thumb that stretches on press) */
+/* Exact iOS 26 / macOS Tahoe Liquid Glass Slider (thin track + clear capsule lens thumb) */
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  height: 6px !important;
+  height: 5px !important;
   border-radius: 9999px !important;
-  background: rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 255, 255, 0.16) !important;
 }
 
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 24px;
-  height: 16px;
+  width: 28px;
+  height: 18px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.34);
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 1);
   box-shadow:
     0 4px 12px rgba(0, 0, 0, 0.42),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
-    inset 0 -1px 1px rgba(150, 215, 255, 0.35);
+    inset 0 1.5px 1px rgba(255, 255, 255, 1);
   cursor: pointer;
-  transition: transform 0.22s var(--rg-spring), width 0.22s var(--rg-spring), background-color 0.2s ease;
+  transition:
+    transform 0.24s var(--rg-spring),
+    width 0.24s var(--rg-spring),
+    height 0.24s var(--rg-spring),
+    background 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) input[type="range"]:active::-webkit-slider-thumb {
-  width: 30px;
-  transform: scale(1.08);
-  background: rgba(255, 255, 255, 0.46);
+  width: 38px;
+  height: 24px;
+  transform: scale(1.12);
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(130, 215, 255, 0.24) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.52),
+    inset 0 2px 2px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 2px rgba(120, 215, 255, 0.48);
 }
 
 html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
@@ -745,3 +825,32 @@ pub extern "C" fn rg_nudge_step(tx: f32, ty: f32, dt: f32) -> i32 {
 pub extern "C" fn rg_nudge_get_x() -> f32 { unsafe { (*STATE.0.get()).nx } }
 #[unsafe(no_mangle)]
 pub extern "C" fn rg_nudge_get_y() -> f32 { unsafe { (*STATE.0.get()).ny } }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_nudge_get_sx() -> f32 {
+    unsafe {
+        let s = &*STATE.0.get();
+        clamp_f32(1.045 + abs_f32(s.nx) * 0.008 - abs_f32(s.ny) * 0.004, 0.98, 1.12)
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_nudge_get_sy() -> f32 {
+    unsafe {
+        let s = &*STATE.0.get();
+        clamp_f32(1.045 + abs_f32(s.ny) * 0.008 - abs_f32(s.nx) * 0.004, 0.98, 1.12)
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_switch_rubber(pos: f32, max_pos: f32) -> f32 {
+    if pos < 0.0 {
+        let over = -pos;
+        -(over * 6.0) / (over + 18.0)
+    } else if pos > max_pos {
+        let over = pos - max_pos;
+        max_pos + (over * 6.0) / (over + 18.0)
+    } else {
+        pos
+    }
+}
