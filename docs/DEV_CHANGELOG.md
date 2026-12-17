@@ -28,6 +28,10 @@
 
 ---
 
+## Aktuelle Einträge
+- **[FEATURE/GLASS] Release v24.245.142 · 2026-12-17:** Vollständige Apple iOS 26 Liquid Glass Controls (Kapsel-Buttons, Gel-Spring-Press, Lens-Slider, Glas-Inputs/-Selects) direkt in `rust-glass-wasm/src/lib.rs` bei 0% extra `backdrop-filter`-Last.
+- **[PERF/UI] Release v24.245.141 · 2026-12-17:** `index.html` um ~500 KB verschlankt (`docs/DEV_CHANGELOG.md`, `js/data/app-bundles.js`), Dynamic Island Idle-Dot ausgeblendet, `#standby-toggle` Clock-Icon & `#pwa-install-btn` rechts unten, 20% Desktop-only 4px-Blur.
+
 ## Ausgelagerter DEV CHANGELOG aus `index.html`
 ```html
 <!DOCTYPE html>

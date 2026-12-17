@@ -1,9 +1,8 @@
 {
-  "version": "24.245.141",
-  "buildTime": "2026-12-17T11:58:00.000Z",
+  "version": "24.245.142",
+  "buildTime": "2026-12-17T12:03:00.000Z",
   "shortNotes": [
-    "⚡ index.html um >500 KB verschlankt (DEV CHANGELOG & Daten-DBs sauber ausgelagert)",
-    "🏝️ Dynamic Island Idle-Punkt, Kontrollzentrum-Icons & PWA-Button gefixt",
-    "💎 20% leichter 4px-Blur nur auf Desktop-GPUs (0% Kosten auf Mobile/Low-End)"
+    "🍎 Vollständiger Apple iOS 26 Liquid Glass Look in Rust WASM: Kapsel-Buttons mit Specular-Rim & Gel-Spring-Press",
+    "🎚️ Apple Lens-Slider (durchsichtige Glas-Linse, dehnt sich beim Ziehen) & Glas-Inputs/Selects"
   ]
 }

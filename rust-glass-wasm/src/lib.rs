@@ -1,8 +1,7 @@
 //! Rust-Glass WebAssembly Optical, Style & Spring Physics Engine
-//! - Zero live backdrop-filter (eliminates per-frame GPU backdrop re-rendering)
-//! - Single-pass cached GPU paint (`contain: layout style`)
-//! - Ultra-transparent crystal-clear Apple Clear Liquid Glass by default (0.012 dark / 0.045 light, 0px blur)
-//! - Built-in `html.gp-reduced-transparency` mode for users who want lower transparency
+//! - Authentic Apple iOS 26 Liquid Glass cards + interactive controls (buttons, sliders, segmented pills, inputs)
+//! - Zero live backdrop-filter on mobile/low-end & controls (0% per-frame GPU cost)
+//! - Lightweight ~20% (4px) blur only on capable desktop dark-mode cards with `contain: layout style`
 
 use core::cell::UnsafeCell;
 
@@ -15,9 +14,10 @@ static APPLE_GLASS_CSS: &str = r#"
   --rg-shadow-alpha: 0.26;
   --rg-dispersion: 0.36;
   --rg-angle: 135deg;
+  --rg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Ultra-transparent Apple Clear Liquid Glass: zero backdrop-filter by default (mobile/low-end safe) */
+/* Ultra-transparent Apple Clear Liquid Glass cards */
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
   #header-section,
   #main-music-card,
@@ -50,7 +50,7 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) 
     inset 0 0 18px rgba(255, 255, 255, 0.02) !important;
 }
 
-/* ~20% lightweight blur (4px) ONLY on capable desktop GPUs; 0% cost on mobile/low-end */
+/* ~20% lightweight blur (4px) ONLY on capable desktop GPUs */
 html.gp-desktop.dark:not(.low-end):not(.gp-android-lowend):not(.gp-reduced-transparency) :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
   #header-section,
   #main-music-card,
@@ -68,6 +68,104 @@ html.gp-desktop.dark:not(.low-end):not(.gp-android-lowend):not(.gp-reduced-trans
 
 html.dark :is(body.liquid-glass-active, body):not(.standby-mode) :is(.glass-card, #header-section, #main-music-card) :is(h1, h2, h3, p, span) {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.48);
+}
+
+/* =========================================================================
+   Apple iOS 26 Liquid Glass Controls: Buttons, Tiles, Sliders & Inputs
+   (Zero backdrop-filter per-frame cost, pure specular rim + gel spring)
+   ========================================================================= */
+html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
+  button:not(#pwa-install-btn):not(#back-to-top):not(#ui-controls-toggle),
+  .aud-btn,
+  .settings-category-tile,
+  #ui-controls-items button
+) {
+  border-radius: 9999px;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 6px 18px -8px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10);
+  transition:
+    transform 0.28s var(--rg-spring),
+    box-shadow 0.24s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease !important;
+}
+
+html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
+  .settings-category-tile,
+  .settings-item,
+  #global-settings-menu,
+  #lyrics-settings-menu
+) {
+  border-radius: 20px !important;
+}
+
+html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
+  button:not(#pwa-install-btn):not(#back-to-top),
+  .aud-btn,
+  .settings-category-tile
+):hover {
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 10px 24px -8px rgba(0, 0, 0, 0.50),
+    0 4px 14px -4px rgba(var(--rg-shadow-tint), 0.28),
+    inset 0 1.25px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -1px 0 rgba(170, 225, 255, 0.20);
+}
+
+html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
+  button:not(#pwa-install-btn):not(#back-to-top),
+  .aud-btn,
+  .settings-category-tile
+):active {
+  transform: scale(0.955) !important;
+  transition-duration: 0.08s !important;
+}
+
+/* Apple Glass Inputs & Selects */
+html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
+  input[type="text"],
+  input[type="search"],
+  select
+) {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 2px 6px rgba(0, 0, 0, 0.22) !important;
+  border-radius: 14px !important;
+}
+
+/* Apple iOS 26 Liquid Glass Slider (clear lens thumb that stretches on press) */
+html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 16px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.34);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.42),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1px rgba(150, 215, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.22s var(--rg-spring), width 0.22s var(--rg-spring), background-color 0.2s ease;
+}
+
+html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) input[type="range"]:active::-webkit-slider-thumb {
+  width: 30px;
+  transform: scale(1.08);
+  background: rgba(255, 255, 255, 0.46);
 }
 
 html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
