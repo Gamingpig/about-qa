@@ -1,7 +1,7 @@
 {
-  "version": "24.245.152",
-  "buildTime": "2026-12-17T19:32:00.000Z",
+  "version": "24.245.153",
+  "buildTime": "2026-12-17T19:33:00.000Z",
   "shortNotes": [
-    "🛡️ Content Security Policy (CSP) ergänzt: Blockiert unautorisierte Drittanbieter-Skripte, Plugins und Base-URI-Manipulationen"
+    "🛡️ CSP-Header, Low-End-Lyrics (kein weißer Vorlauf mehr) & zentrierte mobile Lyrics-Ansicht"
   ]
 }

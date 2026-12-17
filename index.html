@@ -78,7 +78,7 @@
             _visitCount++;
             AppStorage.setItem('app_visit_count', String(_visitCount));
             // 🛡️ INSTANT ONBOARDING SHIELD
-            const _currVer = window.ONBOARDING_VERSION = 'v24.245.152 · 2026-12-17';
+            const _currVer = window.ONBOARDING_VERSION = 'v24.245.153 · 2026-12-17';
             const _installedVer = AppStorage.getItem('site_version_installed');
             if (_installedVer !== _currVer) {
                 AppStorage.setItem('site_version_installed', _currVer);
@@ -589,8 +589,8 @@ html:not(.dark) #interactive-quest-hud [id^="quest-status-"] {
         }
     </script>
     <!-- [DISABLED FOR RUST-WASM GLASS] <link rel="stylesheet" href="assets/rust-glass-web.css?v=v24.245.143" data-gp-rust-glass="true"> -->
-    <script src="js/data/app-bundles.js?v=24.245.152"></script>
-    <script defer src="js/rust-glass-web.js?v=v24.245.152"></script>
+    <script src="js/data/app-bundles.js?v=24.245.153"></script>
+    <script defer src="js/rust-glass-web.js?v=v24.245.153"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;800&display=swap');
         :root {
@@ -2795,11 +2795,13 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
            mehr zuverlässig greift, ließ sich ohne Live-DevTools nicht abschließend klären.
            Defensive, robuste Lösung: Zentrierung hier direkt und explizit mit !important
            erzwungen, unabhängig davon, was die Ursache der Kollision war. */
-        #main-music-card.lyrics-open { max-width: 800px !important; min-height: 80vh !important; margin-left: auto !important; margin-right: auto !important; }
+        #main-music-card.lyrics-open { max-width: 800px !important; min-height: 80vh !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important; overflow-x: hidden !important; }
         /* Sicherung: auf kleinen Bildschirmen darf die Karte nie breiter als der verfügbare
            Platz werden - der 800px-Wert oben ist nur für größere Bildschirme gedacht. */
         @media (max-width: 640px) {
-            #main-music-card.lyrics-open { max-width: 100% !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; }
+            #main-music-card.lyrics-open { max-width: min(100%, calc(100vw - 1.5rem)) !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; left: 0 !important; right: 0 !important; transform: none !important; box-sizing: border-box !important; overflow-x: hidden !important; }
+            #main-music-card.lyrics-open #lyrics-overlay,
+            #main-music-card.lyrics-open #lyrics-container { max-width: 100% !important; box-sizing: border-box !important; overflow-x: hidden !important; }
         }
         /* PERF & GPU-RELIEF (v24.203.0 / v24.206.0 / v24.207.0): Wenn Lyrics geöffnet sind (#main-music-card.lyrics-open oder body.lyrics-mode-active),
            wird die gesamte Karte von #lyrics-overlay blickdicht (bg-slate-950) abgedeckt.
@@ -7426,7 +7428,7 @@ html.gp-android:not(.dark) #ui-controls {
           }
         };
 
-        var LOADED_SITE_VERSION = '24.245.152';
+        var LOADED_SITE_VERSION = '24.245.153';
         function cmpVer(a, b) {
           var pa = String(a || '').replace(/^v/, '').split('.').map(Number);
           var pb = String(b || '').replace(/^v/, '').split('.').map(Number);
@@ -25019,7 +25021,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.152',
+                    version: '24.245.153',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',
