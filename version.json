@@ -1,9 +1,7 @@
 {
-  "version": "24.245.145",
-  "buildTime": "2026-12-17T12:35:00.000Z",
+  "version": "24.245.146",
+  "buildTime": "2026-12-17T12:40:00.000Z",
   "shortNotes": [
-    "🍎 Exakte iOS 26 / macOS Tahoe Pill-Schalter: Längerer Pill-Thumb, der beim Halten/Ziehen auf 1.30x zur klaren Glas-Linse anschwillt + Rubber-Banding in Rust WASM",
-    "✨ Touch-Point Illumination & Gel-Squish: Jeder Button & jedes Control-Center-Icon leuchtet exakt am Berührungspunkt auf und neigt sich elastisch",
-    "🎛️ Control Center (#ui-controls): Runde Apple-Glas-Kapsel ohne klobige Boxen + gestaffeltes Spring-Pop-In"
+    "🎚️ iOS 26 Schalter-Fix: Volle Zeilenbreite, kein Abschneiden der 1.30× Glas-Linse beim Ziehen (overflow: visible) & MutationObserver-Schutz gegen Text-Resets"
   ]
 }

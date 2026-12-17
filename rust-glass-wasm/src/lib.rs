@@ -300,6 +300,25 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
    - Thumb: Elongated 32x22px white pill at rest
    - Hold/Drag: Swells into clear magnifying Liquid Glass lens over track
    ========================================================================= */
+.rg-has-switch {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.75rem !important;
+  overflow: visible !important;
+}
+
+#btn-toggle-perf.rg-has-switch,
+#btn-toggle-sound.rg-has-switch,
+#btn-toggle-haptic.rg-has-switch {
+  grid-column: span 2 / span 2 !important;
+  width: 100% !important;
+}
+
+.rg-has-switch:has(.rg-ios-switch:is(.is-dragging, :active)) {
+  transform: none !important;
+}
+
 .rg-ios-switch {
   position: relative;
   display: inline-flex;

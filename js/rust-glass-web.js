@@ -211,17 +211,43 @@
       var btn = document.getElementById(cfg.id);
       if (!btn || btn.__rgSwitchInit) return;
       btn.__rgSwitchInit = true;
-      btn.style.justifyContent = 'space-between';
-      btn.style.gap = '0.5rem';
+      btn.classList.add('rg-has-switch');
 
       var sw = document.createElement('span');
       sw.className = 'rg-ios-switch' + (cfg.check() ? ' is-on' : '');
       sw.innerHTML = '<span class="rg-switch-thumb"></span>';
-      btn.appendChild(sw);
 
-      function syncSw() {
-        if (!btn.contains(sw)) btn.appendChild(sw);
-        sw.classList.toggle('is-on', cfg.check());
+      var labelWrap = document.createElement('span');
+      labelWrap.className = 'rg-switch-label inline-flex items-center gap-2 min-w-0 truncate';
+      var syncing = false;
+
+      function rebuildAndSync() {
+        if (syncing) return;
+        syncing = true;
+        try {
+          if (!btn.classList.contains('rg-has-switch')) btn.classList.add('rg-has-switch');
+          var hadWrap = btn.contains(labelWrap);
+          var nodes = Array.prototype.slice.call(btn.childNodes);
+          var newNodes = nodes.filter(function (n) {
+            if (n === sw || n === labelWrap) return false;
+            if (n.nodeType === 3 && !n.nodeValue.trim()) { btn.removeChild(n); return false; }
+            return true;
+          });
+          if (!hadWrap && newNodes.length) labelWrap.textContent = '';
+          newNodes.forEach(function (n) { labelWrap.appendChild(n); });
+          if (!hadWrap) btn.insertBefore(labelWrap, btn.firstChild);
+          if (!btn.contains(sw)) btn.appendChild(sw);
+          sw.classList.toggle('is-on', cfg.check());
+        } finally {
+          syncing = false;
+        }
+      }
+
+      rebuildAndSync();
+      if (typeof MutationObserver === 'function') {
+        new MutationObserver(function () {
+          if (!syncing && (!btn.classList.contains('rg-has-switch') || !btn.contains(sw) || btn.childNodes.length > 2)) rebuildAndSync();
+        }).observe(btn, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
       }
 
       var thumb = sw.querySelector('.rg-switch-thumb');
@@ -257,13 +283,13 @@
         var dx = e.clientX - startX;
         var wantToggle = !moved || (startOn ? dx < -8 : dx > 8);
         if (wantToggle) btn.click();
-        setTimeout(syncSw, 35);
+        setTimeout(rebuildAndSync, 35);
       }
 
       sw.addEventListener('pointerup', endDrag);
       sw.addEventListener('pointercancel', endDrag);
       btn.addEventListener('click', function () {
-        setTimeout(syncSw, 35);
+        setTimeout(rebuildAndSync, 35);
       });
     });
   }
@@ -349,7 +375,7 @@
     window.addEventListener('pointercancel', releaseGel, { passive: true });
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.145';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.146';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })
