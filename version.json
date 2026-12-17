@@ -1,9 +1,9 @@
 {
-  "version": "24.245.133",
-  "buildTime": "2026-12-17T11:05:00.000Z",
+  "version": "24.245.134",
+  "buildTime": "2026-12-17T11:15:00.000Z",
   "shortNotes": [
-    "💎 Rust-Glass Optical Web Engine (portiert aus rust-glass 0.4.0): Chromatische Kanten-Dispersion, Bevel-Rim-Light & farbiger Brechungsschatten",
-    "⚡ Spring-Physics Press-Glow mit 0% Idle-CPU & automatischer Low-End-/Eco-Skalierung",
-    "🔗 Einheitlich auf Dashboard & allen Unterseiten (Status, Release Notes, Roadmap, Admin) aktiv"
+    "🦀 Echte Rust WebAssembly Glass Engine (rust-glass-engine.wasm, 1,2 KB): Apple-Spring-Physik & adaptive Rim-/Schatten-Optik nativ in Rust kompiliert",
+    "🎨 Cover-Hintergrund (#ambilight-glow) & alle Apple-Animationen vollständig repariert",
+    "⚡ 0% Idle-CPU & sichere Positionierung auf Dashboard und allen Unterseiten"
   ]
 }

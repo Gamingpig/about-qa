@@ -1,56 +1,81 @@
 /* ==========================================================================
-   Rust-Glass Web Engine (JS Spring & Dynamic Tint Controller)
-   Ported from rust-glass 0.4.0 (animation.rs spring physics + glass.wgsl tint)
-   - 0% CPU when idle (only runs rAF while pointer is actively moving/settling)
-   - Syncs --rg-shadow-tint to window.currentVibrantColor / Ambilight
+   Rust-Glass Web Engine (Real Rust WebAssembly + Spring Physics Controller)
+   Loads compiled Rust WASM (js/rust-glass-engine.wasm) built from
+   rust-glass-wasm/src/lib.rs (ported from rust-glass 0.4.0).
+   - 0% idle CPU (rAF only runs while spring is settling)
+   - Syncs --rg-shadow-tint, --rg-rim-alpha, --rg-shadow-alpha via Rust WASM
    ========================================================================== */
 (function initRustGlassWebEngine() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.__GP_RUST_GLASS_INIT__) return;
   window.__GP_RUST_GLASS_INIT__ = true;
 
-  var SELECTOR = [
-    '#main-music-card',
-    '#mini-player-toggle',
-    '#footer-bubble',
-    '#footer-expandable-menu',
-    '.glass-card',
-    '.glow-card',
-    '.glass-panel'
-  ].join(',');
+  var wasm = null;
+  var SELECTOR = '#socials-section .glass-card, .glow-card, .glass-panel';
 
-  function parseHexToRgbTuple(hex) {
+  function loadWasm() {
+    var wasmUrl = 'js/rust-glass-engine.wasm?v=24.245.134';
+    if (typeof WebAssembly !== 'object') return;
+    var setup = function (res) {
+      wasm = res && res.instance && res.instance.exports ? res.instance.exports : null;
+      if (wasm) {
+        window.__GP_RUST_GLASS_WASM__ = true;
+        syncShadowTint();
+      }
+    };
+    if (typeof WebAssembly.instantiateStreaming === 'function') {
+      WebAssembly.instantiateStreaming(fetch(wasmUrl), {}).then(setup).catch(function () {
+        fetch(wasmUrl).then(function (r) { return r.arrayBuffer(); })
+          .then(function (buf) { return WebAssembly.instantiate(buf, {}); })
+          .then(setup).catch(function () {});
+      });
+    } else {
+      fetch(wasmUrl).then(function (r) { return r.arrayBuffer(); })
+        .then(function (buf) { return WebAssembly.instantiate(buf, {}); })
+        .then(setup).catch(function () {});
+    }
+  }
+
+  function parseHexToRgb(hex) {
     if (!hex || typeof hex !== 'string') return null;
     var clean = hex.trim().replace(/^#/, '');
     if (clean.length === 3) {
       clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
     }
     if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
-    var r = parseInt(clean.slice(0, 2), 16);
-    var g = parseInt(clean.slice(2, 4), 16);
-    var b = parseInt(clean.slice(4, 6), 16);
-    return r + ', ' + g + ', ' + b;
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16)
+    ];
   }
 
   var lastTint = '';
   function syncShadowTint() {
     try {
-      var tuple = parseHexToRgbTuple(window.currentVibrantColor);
-      if (tuple && tuple !== lastTint) {
+      var rgb = parseHexToRgb(window.currentVibrantColor);
+      if (!rgb) return;
+      var tuple = rgb[0] + ', ' + rgb[1] + ', ' + rgb[2];
+      var isDark = document.documentElement.classList.contains('dark') ? 1 : 0;
+      if (tuple !== lastTint) {
         lastTint = tuple;
         document.documentElement.style.setProperty('--rg-shadow-tint', tuple);
+      }
+      if (wasm && wasm.rg_compute_optics) {
+        wasm.rg_compute_optics(rgb[0], rgb[1], rgb[2], isDark);
+        document.documentElement.style.setProperty('--rg-rim-alpha', wasm.rg_get_rim_alpha().toFixed(3));
+        document.documentElement.style.setProperty('--rg-shadow-alpha', wasm.rg_get_shadow_alpha().toFixed(3));
       }
     } catch (_) {}
   }
 
-  // Expose hook for music-card color updates & poll lightly only when visible
   window.syncRustGlassTint = syncShadowTint;
+  loadWasm();
   syncShadowTint();
   setInterval(function () {
     if (!document.hidden) syncShadowTint();
   }, 2500);
 
-  // Skip pointer-glow spring on reduced-motion or low-end devices
   var reducedMotion = false;
   try {
     reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -68,26 +93,29 @@
     var dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0.016;
     lastTime = now;
 
-    // Critically-damped spring (matches rust-glass animation.rs feel)
-    var stiffness = 260;
-    var damping = 26;
-    var ax = (targetX - curX) * stiffness - velX * damping;
-    var ay = (targetY - curY) * stiffness - velY * damping;
-    velX += ax * dt;
-    velY += ay * dt;
-    curX += velX * dt;
-    curY += velY * dt;
+    var moving = false;
+    if (wasm && wasm.rg_spring_step) {
+      moving = wasm.rg_spring_step(targetX, targetY, 260, 26, dt) === 1;
+      curX = wasm.rg_get_x();
+      curY = wasm.rg_get_y();
+    } else {
+      var ax = (targetX - curX) * 260 - velX * 26;
+      var ay = (targetY - curY) * 260 - velY * 26;
+      velX += ax * dt;
+      velY += ay * dt;
+      curX += velX * dt;
+      curY += velY * dt;
+      moving = Math.abs(targetX - curX) > 0.12 || Math.abs(targetY - curY) > 0.12 || Math.abs(velX) > 0.18 || Math.abs(velY) > 0.18;
+    }
 
     activeEl.style.setProperty('--rg-gx', curX.toFixed(2) + '%');
     activeEl.style.setProperty('--rg-gy', curY.toFixed(2) + '%');
 
-    if (Math.abs(targetX - curX) > 0.15 || Math.abs(targetY - curY) > 0.15 || Math.abs(velX) > 0.2 || Math.abs(velY) > 0.2) {
+    if (moving) {
       rafId = requestAnimationFrame(stepSpring);
     } else {
-      curX = targetX;
-      curY = targetY;
-      activeEl.style.setProperty('--rg-gx', curX.toFixed(2) + '%');
-      activeEl.style.setProperty('--rg-gy', curY.toFixed(2) + '%');
+      activeEl.style.setProperty('--rg-gx', targetX.toFixed(2) + '%');
+      activeEl.style.setProperty('--rg-gy', targetY.toFixed(2) + '%');
       rafId = 0;
     }
   }
@@ -116,6 +144,7 @@
           curY = targetY = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
           velX = 0;
           velY = 0;
+          if (wasm && wasm.rg_spring_reset) wasm.rg_spring_reset(curX, curY);
           activeEl.style.setProperty('--rg-gx', curX.toFixed(2) + '%');
           activeEl.style.setProperty('--rg-gy', curY.toFixed(2) + '%');
         }

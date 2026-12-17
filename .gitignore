@@ -1,2 +1,3 @@
 node_modules/
 .mem_monitor.log
+rust-glass-wasm/target/
