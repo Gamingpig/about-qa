@@ -1,7 +1,7 @@
 {
-  "version": "24.245.166",
-  "buildTime": "2026-12-17T21:36:00.000Z",
+  "version": "24.245.167",
+  "buildTime": "2026-12-17T23:25:00.000Z",
   "shortNotes": [
-    "⚡ Instant-Reveal & Lazy Layout: Boot-Shell blendet direkt nach </main> ab & Offscreen-Modals nutzen content-visibility: auto"
+    "⚡ Direktstart ohne künstlichen Startbildschirm: App rendert ab dem allerersten Frame direkt ins Hauptlayout"
   ]
 }

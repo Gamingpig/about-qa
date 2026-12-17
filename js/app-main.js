@@ -6912,6 +6912,14 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.167", date: "17. Dezember 2026", type: "performance", items: {
+                de: [
+                    "⚡ Direktstart ohne künstlichen Startbildschirm: #gp-instant-shell entfernt, damit die App ab dem ersten Frame direkt sichtbar ist"
+                ],
+                en: [
+                    "⚡ Direct Launch Without Splash Screen: Removed artificial #gp-instant-shell overlay so the app renders directly from frame one"
+                ]
+        }},
         { version: "v24.245.166", date: "17. Dezember 2026", type: "performance", items: {
                 de: [
                     "⚡ Instant-Reveal & Lazy Layout: Boot-Shell blendet direkt nach </main> ab (ohne 330ms Wartezeit) & Offscreen-Bereiche/Modals nutzen content-visibility: auto"
@@ -14468,7 +14476,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.166',
+                    version: '24.245.167',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',
