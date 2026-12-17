@@ -1,7 +1,7 @@
 {
-  "version": "24.245.158",
-  "buildTime": "2026-12-17T20:12:00.000Z",
+  "version": "24.245.159",
+  "buildTime": "2026-12-17T20:17:00.000Z",
   "shortNotes": [
-    "🛠️ Hotfix: Ladereihenfolge von app-bundles.js korrigiert (behebt leeren/weißen Bildschirm)"
+    "📱 Mobile-Fix: PWA-Splash-Logo beim Start, Zoom deaktiviert, WASM-Preload & dunkler Sofort-Hintergrund"
   ]
 }

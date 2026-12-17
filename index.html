@@ -5,7 +5,9 @@
 -->
 <html lang="de" id="html-root">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data: https:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.tailwindcss.com https://api.deezer.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data: https:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';">
+    <style id="gp-dark-boot-bg">html, body { background-color: #020617; color: #f8fafc; }</style>
+    <link rel="preload" href="js/rust-glass-engine.wasm?v=24.245.159" as="fetch" crossorigin>
     <script>/* Android & Pixel Liquid Glass Multi-Strategy Guard — executes before CSS renders */
     (function(){try{
         var ua = navigator.userAgent || '';
@@ -44,7 +46,7 @@
     <script src="./js/services/push-registration.dac93cbcb3758c9f.js"></script>
     <script src="./js/core/storage.e856be99df567fd2.js"></script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <!-- v24.225.36: Verbindungen früh aufbauen (Canvas-Video, Canvas-API-Proxy, Cover-CDN).
          Spart beim ersten Canvas-Lookup rund 200-400ms TLS/DNS-Handshake. -->
     <link rel="preconnect" href="https://canvaz.scdn.co" crossorigin>
@@ -78,7 +80,7 @@
             _visitCount++;
             AppStorage.setItem('app_visit_count', String(_visitCount));
             // 🛡️ INSTANT ONBOARDING SHIELD
-            const _currVer = window.ONBOARDING_VERSION = 'v24.245.158 · 2026-12-17';
+            const _currVer = window.ONBOARDING_VERSION = 'v24.245.159 · 2026-12-17';
             const _installedVer = AppStorage.getItem('site_version_installed');
             if (_installedVer !== _currVer) {
                 AppStorage.setItem('site_version_installed', _currVer);
@@ -589,8 +591,8 @@ html:not(.dark) #interactive-quest-hud [id^="quest-status-"] {
         }
     </script>
     <!-- [DISABLED FOR RUST-WASM GLASS] <link rel="stylesheet" href="assets/rust-glass-web.css?v=v24.245.143" data-gp-rust-glass="true"> -->
-    <script src="js/data/app-bundles.js?v=24.245.158"></script>
-    <script defer src="js/rust-glass-web.js?v=v24.245.158"></script>
+    <script src="js/data/app-bundles.js?v=24.245.159"></script>
+    <script defer src="js/rust-glass-web.js?v=v24.245.159"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;800&display=swap" media="print" onload="this.media='all'">
@@ -6614,10 +6616,12 @@ html.gp-android:not(.dark) #ui-controls {
     <script src="./js/core/rollout-gate.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen selection:bg-blue-500/30 overflow-x-hidden">
-    <div id="gp-instant-shell" style="position:fixed;inset:0;z-index:99990;background:#020617;color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:system-ui,-apple-system,sans-serif;transition:opacity .22s ease;pointer-events:none;">
-        <img src="icon-192.png" alt="Gamingpig" width="56" height="56" style="border-radius:16px;box-shadow:0 10px 30px rgba(59,130,246,0.25);">
-        <div style="font-size:15px;font-weight:800;letter-spacing:-0.01em;">Gamingpig</div>
-        <div id="gp-instant-shell-badge" style="font-size:11px;font-family:ui-monospace,monospace;color:#94a3b8;">Wird geladen…</div>
+    <div id="gp-instant-shell" style="position:fixed;inset:0;z-index:99990;background:radial-gradient(circle at 50% 35%, #0f172a 0%, #020617 70%);color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui,-apple-system,sans-serif;transition:opacity .25s ease;pointer-events:none;">
+        <div style="width:76px;height:76px;border-radius:22px;background:#0f172a;border:1px solid rgba(59,130,246,0.35);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 36px rgba(59,130,246,0.28);">
+            <img src="icon-192.png" alt="Gamingpig" width="58" height="58" style="border-radius:14px;display:block;">
+        </div>
+        <div style="font-size:17px;font-weight:800;letter-spacing:-0.01em;">Gamingpig wird gestartet…</div>
+        <div id="gp-instant-shell-badge" style="font-size:11px;font-family:ui-monospace,monospace;color:#94a3b8;">Bevor Gamingpig geladen wird…</div>
     </div>
     <script>
       (function(){
@@ -7103,6 +7107,15 @@ html.gp-android:not(.dark) #ui-controls {
             desc: 'app-bundles.js wieder synchron vor Inline-Skripten geladen, damit translations immer definiert ist',
             durationMs: 15000,
             slowDurationMs: 22000
+          },
+          {
+            id: '24_245_159',
+            version: 'v24.245.159',
+            key: 'gp_live_update_seen_24_245_159',
+            title: 'PWA-Splash, Zoom-Sperre & WASM-Preload',
+            desc: 'Original PWA-Logo beim Start wiederhergestellt, Mobile-Zoom deaktiviert, WASM-Preload & dunkler Sofort-Hintergrund',
+            durationMs: 16000,
+            slowDurationMs: 24000
           }
         ];
 
@@ -7481,7 +7494,7 @@ html.gp-android:not(.dark) #ui-controls {
           }
         };
 
-        var LOADED_SITE_VERSION = '24.245.158';
+        var LOADED_SITE_VERSION = '24.245.159';
         function cmpVer(a, b) {
           var pa = String(a || '').replace(/^v/, '').split('.').map(Number);
           var pb = String(b || '').replace(/^v/, '').split('.').map(Number);
@@ -17619,6 +17632,14 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.159", date: "17. Dezember 2026", type: "fix", items: {
+                de: [
+                    "📱 Mobile-Fix: PWA-Splash-Logo beim Start wiederhergestellt, Pinch-to-Zoom auf Mobilgeräten deaktiviert, WASM-Preload & dunkler Sofort-Hintergrund gegen weißes Flackern"
+                ],
+                en: [
+                    "📱 Mobile Fix: Restored PWA splash logo on startup, disabled pinch-to-zoom on mobile, added WASM preload & dark instant background to prevent white flash"
+                ]
+        }},
         { version: "v24.245.158", date: "17. Dezember 2026", type: "fix", items: {
                 de: [
                     "🛠️ Hotfix: Ladereihenfolge von app-bundles.js korrigiert (kein weißer Bildschirm / ReferenceError mehr)"
@@ -25111,7 +25132,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.158',
+                    version: '24.245.159',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',
