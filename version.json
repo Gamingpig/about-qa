@@ -1,7 +1,7 @@
 {
-  "version": "24.245.160",
-  "buildTime": "2026-12-17T20:25:00.000Z",
+  "version": "24.245.161",
+  "buildTime": "2026-12-17T20:43:00.000Z",
   "shortNotes": [
-    "🖼️ Liquid-Glass Cover-Hintergrund: Aktuelles Song-Cover wird im Liquid-Glass-Modus wieder als Seitenhintergrund angezeigt"
+    "🚀 Echte Startzeit-Optimierung: index.html um 66% verkleinert (1,5 MB JS nach js/app-main.js mit defer ausgelagert) & Service-Worker Stale-While-Revalidate für Sofort-Start"
   ]
 }

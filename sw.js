@@ -7,7 +7,7 @@
 // - Kontrollierte Übernahme: Nutzer-gesteuerte Aktivierung via Update-Center
 // ==============================================================================
 
-const SW_VERSION = "24.245.160";
+const SW_VERSION = "24.245.161";
 const CURRENT_CACHE_VERSION = `gamingpig-cache-v${SW_VERSION}`;
 const CACHE_NAME = CURRENT_CACHE_VERSION;
 
@@ -15,6 +15,7 @@ const CACHE_NAME = CURRENT_CACHE_VERSION;
 const PRECACHE_URLS = [
     "./",
     "./index.html",
+    "./js/app-main.js",
     "./wrapped.html",
     "./spatial-audio.html",
     "./arcade.html",
@@ -242,7 +243,7 @@ self.addEventListener("fetch", (event) => {
             return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
         }
         })();
-        if (cached && !isNavigation && event.request.destination !== 'script') {
+        if (cached && event.request.destination !== 'script') {
             event.waitUntil(network.then(() => {}));
             return cached;
         }

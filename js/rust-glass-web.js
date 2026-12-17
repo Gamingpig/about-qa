@@ -429,7 +429,7 @@
     }
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.160';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.161';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })
@@ -441,7 +441,7 @@
       var badge = document.getElementById('gp-instant-shell-badge');
       if (badge && wasm.rg_build_boot_status && wasm.rg_get_boot_status_len) {
         var isDark = document.documentElement.classList.contains('dark') ? 1 : 0;
-        var ptr = wasm.rg_build_boot_status(isDark, 24, 245, 160);
+        var ptr = wasm.rg_build_boot_status(isDark, 24, 245, 161);
         var len = wasm.rg_get_boot_status_len();
         badge.textContent = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, ptr, len));
       }
