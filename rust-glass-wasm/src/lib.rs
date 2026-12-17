@@ -17,7 +17,7 @@ static APPLE_GLASS_CSS: &str = r#"
   --rg-angle: 135deg;
 }
 
-/* Authentic Apple Liquid Glass: crystal-clear, luminous, zero muddy opaque fill */
+/* Authentic Apple Clear Liquid Glass: crystal-clear, low blur (3px), zero muddy smudge */
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
   #header-section,
   #main-music-card,
@@ -27,25 +27,26 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) 
   #footer-expandable-menu,
   #back-to-top,
   #cp-trigger,
+  #ui-controls,
   .glass-card,
   .glow-card,
   .glass-stage,
   .glass-panel
 ) {
-  background: rgba(255, 255, 255, 0.025) !important;
-  background-color: rgba(255, 255, 255, 0.025) !important;
-  backdrop-filter: blur(12px) saturate(1.95) contrast(1.08) brightness(1.06) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(1.95) contrast(1.08) brightness(1.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  background: rgba(255, 255, 255, 0.022) !important;
+  background-color: rgba(255, 255, 255, 0.022) !important;
+  backdrop-filter: blur(3px) saturate(1.65) contrast(1.05) brightness(1.04) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(1.65) contrast(1.05) brightness(1.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
   box-shadow:
-    0 22px 48px -20px rgba(0, 0, 0, 0.55),
-    0 12px 32px -14px rgba(var(--rg-shadow-tint), var(--rg-shadow-alpha)),
+    0 20px 44px -20px rgba(0, 0, 0, 0.50),
+    0 10px 28px -14px rgba(var(--rg-shadow-tint), var(--rg-shadow-alpha)),
     0 0 0 1px rgba(0, 0, 0, var(--rg-dark-edge)),
     inset 0 1.5px 1px rgba(255, 255, 255, var(--rg-rim-alpha)),
     inset 1.5px 0 1px rgba(255, 255, 255, var(--rg-rim-base)),
     inset 0 -1.5px 1px rgba(170, 225, 255, 0.28),
     inset -1px 0 1px rgba(255, 255, 255, 0.14),
-    inset 0 0 24px rgba(255, 255, 255, 0.03) !important;
+    inset 0 0 20px rgba(255, 255, 255, 0.025) !important;
 }
 
 html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
@@ -68,6 +69,12 @@ html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.sta
   --rg-rim-alpha: 0.90;
   --rg-dark-edge: 0.06;
   --rg-shadow-alpha: 0.14;
+}
+
+html:not(.dark) #ui-controls-items button {
+  background: rgba(255, 255, 255, 0.38) !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
 }
 
 /* Apple Curved Bevel + Chromatic Edge Dispersion (center 100% clear) */
