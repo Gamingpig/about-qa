@@ -5501,3 +5501,9 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
     text-shadow: 0 0 20px rgba(6, 182, 212, 0.9) !important;
 }
     
+
+/* Lazy Layout/Paint for off-screen sections & hidden modals */
+#cards-section, #footer-section, #whats-new-epic-modal, #spotify-wrapped-modal, #artist-info-modal, #settings-modal {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 500px;
+}
