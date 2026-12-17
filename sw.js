@@ -7,7 +7,7 @@
 // - Kontrollierte Übernahme: Nutzer-gesteuerte Aktivierung via Update-Center
 // ==============================================================================
 
-const SW_VERSION = "24.245.164";
+const SW_VERSION = "24.245.165";
 const CURRENT_CACHE_VERSION = `gamingpig-cache-v${SW_VERSION}`;
 const CACHE_NAME = CURRENT_CACHE_VERSION;
 
@@ -15,6 +15,7 @@ const CACHE_NAME = CURRENT_CACHE_VERSION;
 const PRECACHE_URLS = [
     "./",
     "./index.html",
+    "./assets/tailwind.min.css",
     "./assets/app-main.css",
     "./js/app-main.js",
     "./js/data/app-bundles.js",

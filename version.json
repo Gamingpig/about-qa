@@ -1,7 +1,7 @@
 {
-  "version": "24.245.164",
-  "buildTime": "2026-12-17T21:08:00.000Z",
+  "version": "24.245.165",
+  "buildTime": "2026-12-17T21:25:00.000Z",
   "shortNotes": [
-    "🚀 0ms Sofort-Start & -80% HTML: 323 KB CSS in assets/app-main.css ausgelagert & 0ms Cache-First Start im Service Worker"
+    "⚡ Statisches Tailwind-CSS (102 KB, kein JIT-Compiler mehr) & Zero-Block Head (alle Daten-Skripte auf defer)"
   ]
 }
