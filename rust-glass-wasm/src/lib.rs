@@ -80,8 +80,6 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
   .settings-category-tile,
   #ui-controls-items button
 ) {
-  position: relative;
-  overflow: hidden;
   border-radius: 9999px;
   border-color: rgba(255, 255, 255, 0.24);
   box-shadow:
@@ -96,9 +94,19 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
     opacity 0.24s ease !important;
 }
 
+/* Only non-positioned buttons get position:relative + overflow:hidden for touch bloom (never override .absolute/.fixed X buttons!) */
+html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
+  button:not(#pwa-install-btn):not(#back-to-top):not(.absolute):not(.fixed):not([class*="absolute"]):not([class*="fixed"]):not(.rg-has-switch),
+  .aud-btn,
+  .settings-category-tile
+) {
+  position: relative;
+  overflow: hidden;
+}
+
 /* Touch-Point Illumination Bloom (SwiftUI .glassEffect(.regular.interactive())) */
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
-  button:not(#pwa-install-btn):not(#back-to-top):not(.rg-ios-switch),
+  button:not(#pwa-install-btn):not(#back-to-top):not(.rg-ios-switch):not(.absolute):not(.fixed):not([class*="absolute"]):not([class*="fixed"]),
   .aud-btn,
   .settings-category-tile
 )::after {
@@ -119,7 +127,7 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
 }
 
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
-  button:not(#pwa-install-btn):not(#back-to-top),
+  button:not(#pwa-install-btn):not(#back-to-top):not(.absolute):not(.fixed),
   .aud-btn,
   .settings-category-tile
 ):is(.rg-gel-active, :active)::after {
@@ -151,7 +159,7 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
 }
 
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) :is(
-  button:not(#pwa-install-btn):not(#back-to-top),
+  button:not(#pwa-install-btn):not(#back-to-top):not(.absolute):not(.fixed):not([class*="-translate-"]),
   .aud-btn,
   .settings-category-tile
 ):active {

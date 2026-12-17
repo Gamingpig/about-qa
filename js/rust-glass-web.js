@@ -337,7 +337,7 @@
       if (!wasm || document.body.classList.contains('low-end') || document.body.classList.contains('standby-mode')) return;
       if (e.target && e.target.closest && e.target.closest('.rg-ios-switch, .rg-seg-track')) return;
       var el = e.target && e.target.closest ? e.target.closest(GEL_SEL) : null;
-      if (!el) return;
+      if (!el || el.classList.contains('absolute') || el.classList.contains('fixed') || el.id === 'close-modal' || el.id === 'lang-picker-close-btn' || el.id === 'settings-search-clear') return;
       if (gEl && gEl !== el) {
         gEl.classList.remove('rg-gel-active');
         gEl.style.removeProperty('--rg-dx');
@@ -375,7 +375,7 @@
     window.addEventListener('pointercancel', releaseGel, { passive: true });
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.146';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.147';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })

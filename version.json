@@ -1,7 +1,7 @@
 {
-  "version": "24.245.146",
-  "buildTime": "2026-12-17T12:40:00.000Z",
+  "version": "24.245.147",
+  "buildTime": "2026-12-17T12:52:00.000Z",
   "shortNotes": [
-    "🎚️ iOS 26 Schalter-Fix: Volle Zeilenbreite, kein Abschneiden der 1.30× Glas-Linse beim Ziehen (overflow: visible) & MutationObserver-Schutz gegen Text-Resets"
+    "🔧 Karten-X-Buttons Fix: position:relative & transform-Overrides werden nicht mehr auf .absolute/.fixed Close-Buttons angewendet"
   ]
 }
