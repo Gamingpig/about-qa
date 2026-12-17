@@ -7,7 +7,7 @@
 // - Kontrollierte Übernahme: Nutzer-gesteuerte Aktivierung via Update-Center
 // ==============================================================================
 
-const SW_VERSION = "24.245.162";
+const SW_VERSION = "24.245.163";
 const CURRENT_CACHE_VERSION = `gamingpig-cache-v${SW_VERSION}`;
 const CACHE_NAME = CURRENT_CACHE_VERSION;
 
@@ -261,10 +261,10 @@ self.addEventListener("fetch", (event) => {
         }
         })();
         if (isNavigation && cached) {
-            // Fast 700ms network race: fresh HTML when fast, instant cache on slow mobile network
+            // Fast 100ms network race: fresh HTML when fast, instant cache on mobile network
             return Promise.race([
                 network,
-                new Promise(resolve => setTimeout(() => resolve(cached), 700))
+                new Promise(resolve => setTimeout(() => resolve(cached), 100))
             ]);
         }
         if (cached && !isNavigation && event.request.destination !== 'script') {

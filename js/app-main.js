@@ -6912,6 +6912,14 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.163", date: "17. Dezember 2026", type: "performance", items: {
+                de: [
+                    "⚡ 100ms Sofort-Cache Start: Service-Worker Network-Race auf 100 ms verkürzt"
+                ],
+                en: [
+                    "⚡ 100ms Instant Cache Launch: Shortened Service Worker network race to 100 ms"
+                ]
+        }},
         { version: "v24.245.162", date: "17. Dezember 2026", type: "performance", items: {
                 de: [
                     "⚡ SW-Cache & Tailwind-Sofortstart: Alle JS/WASM-Kernmodule & Tailwind CDN werden im Service Worker vorgecached, HTML nutzt ein schnelles 700ms Network-Race – kein falsches Update-Banner mehr"
@@ -14436,7 +14444,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.162',
+                    version: '24.245.163',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',

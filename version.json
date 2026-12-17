@@ -1,7 +1,7 @@
 {
-  "version": "24.245.162",
-  "buildTime": "2026-12-17T20:56:00.000Z",
+  "version": "24.245.163",
+  "buildTime": "2026-12-17T21:01:00.000Z",
   "shortNotes": [
-    "⚡ SW-Cache & Tailwind-Sofortstart: Alle JS/WASM-Module + Tailwind CDN gecacht, 700ms Network-Race & Update-Banner-Sync"
+    "⚡ 100ms Sofort-Cache Start: Service-Worker Network-Race von 700ms auf 100ms verkürzt"
   ]
 }
