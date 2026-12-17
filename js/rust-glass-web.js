@@ -200,7 +200,9 @@
       { id: 'btn-toggle-reduced-transparency', check: function () { return document.documentElement.classList.contains('gp-reduced-transparency'); } },
       { id: 'btn-toggle-liquid', check: function () { return document.body.classList.contains('liquid-glass-active'); } },
       { id: 'btn-toggle-perf', check: function () { return !document.body.classList.contains('low-end'); } },
-      { id: 'btn-toggle-song-animation', check: function () { return localStorage.getItem('gp_song_anim') !== 'false'; } }
+      { id: 'btn-toggle-song-animation', check: function () { return localStorage.getItem('gp_song_anim') !== 'false'; } },
+      { id: 'btn-toggle-auto-update-overlay', check: function () { return localStorage.getItem('gp_auto_update_overlay_track') === 'true'; } },
+      { id: 'btn-settings-toggle-canvas', check: function () { return localStorage.getItem('canvasEnabled') !== 'false'; } }
     ];
 
     toggleIds.forEach(function (cfg) {
@@ -208,11 +210,17 @@
       if (!btn || btn.__rgSwitchInit) return;
       btn.__rgSwitchInit = true;
       btn.style.justifyContent = 'space-between';
+      btn.style.gap = '0.5rem';
 
       var sw = document.createElement('span');
       sw.className = 'rg-ios-switch' + (cfg.check() ? ' is-on' : '');
       sw.innerHTML = '<span class="rg-switch-thumb"></span>';
       btn.appendChild(sw);
+
+      function syncSw() {
+        if (!btn.contains(sw)) btn.appendChild(sw);
+        sw.classList.toggle('is-on', cfg.check());
+      }
 
       var thumb = sw.querySelector('.rg-switch-thumb');
       var dragging = false, startX = 0, startOn = false, moved = false;
@@ -244,18 +252,80 @@
         var dx = e.clientX - startX;
         var wantToggle = !moved || (startOn ? dx < -8 : dx > 8);
         if (wantToggle) btn.click();
-        setTimeout(function () { sw.classList.toggle('is-on', cfg.check()); }, 30);
+        setTimeout(syncSw, 35);
       }
 
       sw.addEventListener('pointerup', endDrag);
       sw.addEventListener('pointercancel', endDrag);
       btn.addEventListener('click', function () {
-        setTimeout(function () { sw.classList.toggle('is-on', cfg.check()); }, 30);
+        setTimeout(syncSw, 35);
       });
     });
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.143';
+  // Touch/Hold/Drag Gel-Push elasticity on buttons, Control Center icons & tiles
+  function initGelPush() {
+    var GEL_SEL = '#ui-controls-items button, #ui-controls-toggle, .aud-btn, .settings-category-tile, button:not(#pwa-install-btn):not(#back-to-top)';
+    var gEl = null, gStartX = 0, gStartY = 0, gTx = 0, gTy = 0, gRaf = 0, gLast = 0;
+
+    function stepGel(now) {
+      if (!gEl || !wasm) { gRaf = 0; return; }
+      var dt = gLast ? Math.min((now - gLast) / 1000, 0.05) : 0.016;
+      gLast = now;
+      var moving = wasm.rg_nudge_step(gTx, gTy, dt) === 1;
+      gEl.style.setProperty('--rg-dx', wasm.rg_nudge_get_x().toFixed(2) + 'px');
+      gEl.style.setProperty('--rg-dy', wasm.rg_nudge_get_y().toFixed(2) + 'px');
+      if (moving) {
+        gRaf = requestAnimationFrame(stepGel);
+      } else {
+        gRaf = 0;
+        if (gTx === 0 && gTy === 0 && !gEl.classList.contains('rg-gel-active')) {
+          gEl.style.removeProperty('--rg-dx');
+          gEl.style.removeProperty('--rg-dy');
+          gEl = null;
+        }
+      }
+    }
+
+    document.addEventListener('pointerdown', function (e) {
+      if (!wasm || document.body.classList.contains('low-end') || document.body.classList.contains('standby-mode')) return;
+      if (e.target && e.target.closest && e.target.closest('.rg-ios-switch, .rg-seg-track')) return;
+      var el = e.target && e.target.closest ? e.target.closest(GEL_SEL) : null;
+      if (!el) return;
+      if (gEl && gEl !== el) {
+        gEl.classList.remove('rg-gel-active');
+        gEl.style.removeProperty('--rg-dx');
+        gEl.style.removeProperty('--rg-dy');
+      }
+      gEl = el;
+      gStartX = e.clientX;
+      gStartY = e.clientY;
+      gTx = 0; gTy = 0;
+      wasm.rg_nudge_reset(0, 0);
+      gEl.classList.add('rg-gel-active');
+    }, { passive: true });
+
+    window.addEventListener('pointermove', function (e) {
+      if (!gEl || !wasm || !gEl.classList.contains('rg-gel-active')) return;
+      var dx = e.clientX - gStartX;
+      var dy = e.clientY - gStartY;
+      gTx = Math.max(-7, Math.min(7, dx * 0.22));
+      gTy = Math.max(-7, Math.min(7, dy * 0.22));
+      if (!gRaf) { gLast = 0; gRaf = requestAnimationFrame(stepGel); }
+    }, { passive: true });
+
+    function releaseGel() {
+      if (!gEl || !wasm) return;
+      gEl.classList.remove('rg-gel-active');
+      gTx = 0; gTy = 0;
+      if (!gRaf) { gLast = 0; gRaf = requestAnimationFrame(stepGel); }
+    }
+
+    window.addEventListener('pointerup', releaseGel, { passive: true });
+    window.addEventListener('pointercancel', releaseGel, { passive: true });
+  }
+
+  var url = 'js/rust-glass-engine.wasm?v=24.245.144';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })
@@ -267,6 +337,7 @@
     syncOptics();
     initSegmentedDroplets();
     initDraggableSwitches();
+    initGelPush();
     setInterval(function () { if (!document.hidden) syncOptics(); }, 2500);
 
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

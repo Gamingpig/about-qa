@@ -1,8 +1,9 @@
 {
-  "version": "24.245.143",
-  "buildTime": "2026-12-17T12:10:00.000Z",
+  "version": "24.245.144",
+  "buildTime": "2026-12-17T12:15:00.000Z",
   "shortNotes": [
-    "💧 Ziehbarer Liquid-Glass-Tropfen (iOS 26 Tab-/Segmented-Bar): Halten & über Optionen ziehen mit Rust-WASM-Federphysik",
-    "🎚️ Ziehbare iOS 26 Liquid-Glass-Schalter in den Einstellungen: Daumen verwandelt sich beim Halten/Ziehen in eine klare Glas-Linse"
+    "🎛️ iOS 26 Control Center Morphing (#ui-controls): Flüssige Kapsel-Animation mit gestaffeltem Icon-Spring-Pop-In direkt aus Rust WASM",
+    "🫧 Touch-/Drag-Gel-Elastizität (rg_nudge_step): Buttons & Symbole geben beim Halten/Schieben weich nach und federn zurück + iOS-Schalter für Overlay/Canvas",
+    "🔧 Einstellungen-Fix: Spotify Canvas Streaming & Eigener Canvas-Proxy erscheinen jetzt ausschließlich unter Audio & Medien"
   ]
 }

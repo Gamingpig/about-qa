@@ -29,6 +29,7 @@
 ---
 
 ## Aktuelle Einträge
+- **[FEATURE/BUGFIX] Release v24.245.144 · 2026-12-17:** iOS 26 Control Center Liquid Capsule Morphing + gestaffeltes Icon-Spring-Pop-In (`#ui-controls`), Touch-/Drag-Gel-Elastizität (`rg_nudge_step` in Rust WASM), iOS-Schalter für Auto-Overlay & Canvas-Streaming sowie Settings-Subpage-Fix (Spotify Canvas Proxy sauber in `#subpage-cat-audio`).
 - **[FEATURE/GLASS] Release v24.245.143 · 2026-12-17:** Ziehbarer iOS 26 Liquid-Glass-Tropfen (`rg_blob_step` in Rust WASM) für Segmented Controls & Tabs + ziehbare iOS-Liquid-Glass-Schalter (`.rg-ios-switch`) in den Einstellungen.
 - **[FEATURE/GLASS] Release v24.245.142 · 2026-12-17:** Vollständige Apple iOS 26 Liquid Glass Controls (Kapsel-Buttons, Gel-Spring-Press, Lens-Slider, Glas-Inputs/-Selects) direkt in `rust-glass-wasm/src/lib.rs` bei 0% extra `backdrop-filter`-Last.
 - **[PERF/UI] Release v24.245.141 · 2026-12-17:** `index.html` um ~500 KB verschlankt (`docs/DEV_CHANGELOG.md`, `js/data/app-bundles.js`), Dynamic Island Idle-Dot ausgeblendet, `#standby-toggle` Clock-Icon & `#pwa-install-btn` rechts unten, 20% Desktop-only 4px-Blur.

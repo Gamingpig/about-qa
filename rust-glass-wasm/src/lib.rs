@@ -121,9 +121,71 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):
   .aud-btn,
   .settings-category-tile
 ):active {
-  transform: scale(0.96) !important;
+  transform: translate3d(var(--rg-dx, 0px), var(--rg-dy, 0px), 0) scale(0.96) !important;
   transition-duration: 0.08s !important;
 }
+
+/* Touch/Hold/Drag Gel-Push elasticity (driven by Rust WASM rg_nudge_step) */
+html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode):not(.low-end) .rg-gel-active {
+  transform: translate3d(var(--rg-dx, 0px), var(--rg-dy, 0px), 0) scale(1.04) !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow:
+    0 12px 28px -6px rgba(0, 0, 0, 0.52),
+    0 4px 18px -2px rgba(var(--rg-shadow-tint), 0.42),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.88),
+    inset 0 -1.5px 1px rgba(150, 225, 255, 0.36) !important;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+/* iOS 26 Control Center (#ui-controls) Liquid Capsule Morphing & Staggered Icons */
+#ui-controls {
+  transition:
+    transform 0.38s var(--rg-spring),
+    border-radius 0.36s var(--rg-spring),
+    box-shadow 0.30s ease !important;
+}
+
+#ui-controls.is-open,
+#ui-controls.ui-controls-open {
+  box-shadow:
+    0 22px 48px -18px rgba(0, 0, 0, 0.58),
+    0 10px 30px -12px rgba(var(--rg-shadow-tint), 0.34),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.78),
+    inset 0 -1.5px 1px rgba(170, 225, 255, 0.34) !important;
+}
+
+#ui-controls #ui-controls-items {
+  transition:
+    max-width 0.44s var(--rg-spring),
+    opacity 0.26s ease,
+    transform 0.40s var(--rg-spring) !important;
+}
+
+#ui-controls:not(.is-open):not(.ui-controls-open) #ui-controls-items button {
+  opacity: 0;
+  transform: scale(0.72) translateY(4px);
+}
+
+#ui-controls.is-open #ui-controls-items button,
+#ui-controls.ui-controls-open #ui-controls-items button {
+  opacity: 1;
+  transform: translate3d(var(--rg-dx, 0px), var(--rg-dy, 0px), 0) scale(1);
+}
+
+#ui-controls.is-open #ui-controls-items > :nth-child(1),
+#ui-controls.ui-controls-open #ui-controls-items > :nth-child(1) { transition-delay: 20ms; }
+#ui-controls.is-open #ui-controls-items > :nth-child(2),
+#ui-controls.ui-controls-open #ui-controls-items > :nth-child(2) { transition-delay: 45ms; }
+#ui-controls.is-open #ui-controls-items > :nth-child(3),
+#ui-controls.ui-controls-open #ui-controls-items > :nth-child(3) { transition-delay: 70ms; }
+#ui-controls.is-open #ui-controls-items > :nth-child(4),
+#ui-controls.ui-controls-open #ui-controls-items > :nth-child(4) { transition-delay: 95ms; }
+#ui-controls.is-open #ui-controls-items > :nth-child(5),
+#ui-controls.ui-controls-open #ui-controls-items > :nth-child(5) { transition-delay: 120ms; }
+#ui-controls.is-open #ui-controls-items > :nth-child(6),
+#ui-controls.ui-controls-open #ui-controls-items > :nth-child(6) { transition-delay: 145ms; }
+#ui-controls.is-open #ui-controls-items > :nth-child(7),
+#ui-controls.ui-controls-open #ui-controls-items > :nth-child(7) { transition-delay: 170ms; }
 
 /* =========================================================================
    Draggable Liquid Glass Droplet Lens (iOS 26 Tab Bar / Segmented Controls)
@@ -435,6 +497,11 @@ struct State {
     bvw: f32,
     bvh: f32,
     bstretch: f32,
+    // Touch/Hold/Drag Gel-Push micro-displacement spring (px)
+    nx: f32,
+    ny: f32,
+    nvx: f32,
+    nvy: f32,
 }
 
 struct SyncState(UnsafeCell<State>);
@@ -457,6 +524,10 @@ static STATE: SyncState = SyncState(UnsafeCell::new(State {
     bvw: 0.0,
     bvh: 0.0,
     bstretch: 1.0,
+    nx: 0.0,
+    ny: 0.0,
+    nvx: 0.0,
+    nvy: 0.0,
 }));
 
 #[inline(always)]
@@ -631,3 +702,46 @@ pub extern "C" fn rg_compute_optics(r: f32, g: f32, b: f32, is_dark: i32) {
 pub extern "C" fn rg_get_rim_alpha() -> f32 { unsafe { (*STATE.0.get()).rim_alpha } }
 #[unsafe(no_mangle)]
 pub extern "C" fn rg_get_shadow_alpha() -> f32 { unsafe { (*STATE.0.get()).shadow_alpha } }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_nudge_reset(x: f32, y: f32) {
+    unsafe {
+        let s = &mut *STATE.0.get();
+        s.nx = clamp_f32(x, -12.0, 12.0);
+        s.ny = clamp_f32(y, -12.0, 12.0);
+        s.nvx = 0.0;
+        s.nvy = 0.0;
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_nudge_step(tx: f32, ty: f32, dt: f32) -> i32 {
+    let dt_c = clamp_f32(dt, 0.001, 0.05);
+    let txc = clamp_f32(tx, -10.0, 10.0);
+    let tyc = clamp_f32(ty, -10.0, 10.0);
+    let k = 420.0;
+    let d = 24.0;
+    unsafe {
+        let s = &mut *STATE.0.get();
+        let ax = (txc - s.nx) * k - s.nvx * d;
+        let ay = (tyc - s.ny) * k - s.nvy * d;
+        s.nvx += ax * dt_c;
+        s.nvy += ay * dt_c;
+        s.nx = clamp_f32(s.nx + s.nvx * dt_c, -12.0, 12.0);
+        s.ny = clamp_f32(s.ny + s.nvy * dt_c, -12.0, 12.0);
+        if abs_f32(txc - s.nx) > 0.06 || abs_f32(tyc - s.ny) > 0.06 || abs_f32(s.nvx) > 0.2 || abs_f32(s.nvy) > 0.2 {
+            1
+        } else {
+            s.nx = txc;
+            s.ny = tyc;
+            s.nvx = 0.0;
+            s.nvy = 0.0;
+            0
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_nudge_get_x() -> f32 { unsafe { (*STATE.0.get()).nx } }
+#[unsafe(no_mangle)]
+pub extern "C" fn rg_nudge_get_y() -> f32 { unsafe { (*STATE.0.get()).ny } }
