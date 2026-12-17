@@ -1,7 +1,7 @@
 {
-  "version": "24.245.149",
-  "buildTime": "2026-12-17T13:01:00.000Z",
+  "version": "24.245.150",
+  "buildTime": "2026-12-17T19:18:00.000Z",
   "shortNotes": [
-    "🎛️ Control Center AN/AUS-Erkennung: Aktive Buttons leuchten jetzt im Apple-Stil (farbiger Glas-Glow + Statuspunkt), inaktive bleiben dezent gedimmt"
+    "⚡ Spar-/Low-End-Modus Logik & Sync korrigiert, animierte Lyrics im Low-End-Modus gefixt und Dynamic Island Spotlight-Wiederherstellung ergänzt"
   ]
 }

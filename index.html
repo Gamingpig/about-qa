@@ -589,7 +589,7 @@ html:not(.dark) #interactive-quest-hud [id^="quest-status-"] {
     </script>
     <!-- [DISABLED FOR RUST-WASM GLASS] <link rel="stylesheet" href="assets/rust-glass-web.css?v=v24.245.143" data-gp-rust-glass="true"> -->
     <script src="js/data/app-bundles.js?v=24.245.149"></script>
-    <script defer src="js/rust-glass-web.js?v=v24.245.143"></script>
+    <script defer src="js/rust-glass-web.js?v=v24.245.150"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;800&display=swap');
         :root {
@@ -935,10 +935,13 @@ html:not(.dark) #interactive-quest-hud [id^="quest-status-"] {
         html.standby-fullscreen-lock, html.standby-fullscreen-lock body { overflow: hidden !important; height: 100% !important; }
         body.low-end .lyric-word,
         body.low-end .lyric-char {
-            color: inherit !important; background: none !important; -webkit-text-fill-color: inherit !important; text-shadow: none !important; opacity: 1 !important; filter: none !important; transform: none !important;
+            text-shadow: none !important; filter: none !important; transform: none !important;
         }
         body.low-end .lyric-line { color: rgba(255, 255, 255, 0.4) !important; opacity: 1 !important; }
-        body.low-end .lyric-line.active { color: #ffffff !important; text-shadow: 0 0 15px rgba(255, 255, 255, 0.5) !important; font-size: 1.05em !important; }
+        body.low-end .lyric-line.active:not(:has(.lyric-word)) { color: #ffffff !important; }
+        body.low-end .lyric-line.active { text-shadow: 0 0 15px rgba(255, 255, 255, 0.5) !important; font-size: 1.05em !important; }
+        body.low-end .lyric-line.active .lyric-word.word-active,
+        body.low-end .lyric-line.active .lyric-word.word-passed { color: #ffffff; }
         #status-dot { display: none; } body.low-end #status-dot { display: block !important; } body.low-end .eq-bars { display: none !important; }
         body.low-end .modal-opening .modal-content, body.low-end .picker-opening, body.low-end .settings-opening, body.low-end .tutorial-opening, body.low-end .dashboard-opening #main-music-card {
             opacity: 1 !important; visibility: visible !important; transform: none !important;
@@ -3633,6 +3636,7 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
         .lyrics-style-starlight .beat-dot.countdown-lit { background-color: #a5b4fc !important; box-shadow: 0 0 16px #a5b4fc, 0 0 32px rgba(165, 180, 252, 0.65) !important; }
         .lyrics-style-vinyl .beat-dot.countdown-lit { background-color: #f4e8d0 !important; box-shadow: 0 0 16px rgba(214, 160, 80, 0.85) !important; }
         .lyric-line { display: block; max-width: 94%; margin: 4vh 0; line-height: 1.25; transition: opacity 0.3s ease, transform 0.4s var(--apple-bounce); transform-origin: left center; overflow-wrap: break-word; word-wrap: break-word; white-space: pre-wrap; padding-right: 1rem; transform: translate3d(0,0,0); }
+        #lyrics-container .lyric-line { font-size: clamp(0.75rem, 4vw, 2.2rem); }
         .lyric-line.active { will-change: opacity, transform; }
         .lyrics-open .lyric-line { opacity: 0.28; transform: scale(0.96) translate3d(0,0,0); }
         .lyrics-open .lyric-line.active { opacity: 1; transform: scale(1.05) translate3d(0,0,0); }
@@ -3732,10 +3736,20 @@ body.low-end.liquid-glass-active #footer-expandable-menu {
         }
         body.low-end .lyrics-style-applemusic .lyric-word,
         body.low-end .lyrics-style-applemusicpro .lyric-word {
+            color: rgba(255, 255, 255, 0.28);
             background: linear-gradient(90deg, #ffffff 0%, #ffffff var(--fill-percent, 0%), rgba(255, 255, 255, 0.75) calc(var(--fill-percent, 0%) + 4%), rgba(255, 255, 255, 0.28) calc(var(--fill-percent, 0%) + 10%));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+        }
+        body.low-end .lyrics-style-applemusic .lyric-word.word-passed,
+        body.low-end .lyrics-style-applemusicpro .lyric-word.word-passed {
+            --fill-percent: 100%;
+        }
+        body.low-end .lyrics-style-applemusic .lyric-char.char-passed,
+        body.low-end .lyrics-style-applemusicpro .lyric-char.char-passed {
+            color: #ffffff;
+            -webkit-text-fill-color: #ffffff;
         }
         .lyrics-style-bounce .lyric-word { color: rgba(255, 255, 255, 0.3); } .lyrics-style-bounce .lyric-word.word-passed { color: rgba(255, 255, 255, 0.7); } .lyrics-style-bounce .lyric-word.word-active { color: #ffffff; transform: scale(1.15) translate3d(0,-4px,0); text-shadow: 0 4px 15px rgba(255, 255, 255, 0.6); z-index: 10; }
         .lyrics-style-fade .lyric-word { color: rgba(255, 255, 255, 0.2); } .lyrics-style-fade .lyric-word.word-passed, .lyrics-style-fade .lyric-word.word-active { color: #ffffff; text-shadow: 0 0 10px rgba(255, 255, 255, 0.4); }
@@ -7407,7 +7421,7 @@ html.gp-android:not(.dark) #ui-controls {
           }
         };
 
-        var LOADED_SITE_VERSION = '24.245.149';
+        var LOADED_SITE_VERSION = '24.245.150';
         function cmpVer(a, b) {
           var pa = String(a || '').replace(/^v/, '').split('.').map(Number);
           var pb = String(b || '').replace(/^v/, '').split('.').map(Number);
@@ -9598,8 +9612,8 @@ html.gp-android:not(.dark) #ui-controls {
                     <button onclick="toggleSiteTheme()" id="btn-toggle-theme" class="col-span-2 min-h-[44px] text-center text-xs sm:text-sm text-blue-300 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-blue-500/30 transition-all font-bold truncate active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
                         <span>🌙</span> <span>Dunkel</span>
                     </button>
-                    <button onclick="toggleSitePerf()" id="btn-toggle-perf" class="col-span-2 min-h-[44px] text-center text-xs sm:text-sm text-green-400 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-green-500/30 transition-all font-bold truncate active:scale-95 flex items-center justify-between gap-2 cursor-pointer">
-                        <span>🚀</span> <span>60 FPS</span>
+                    <button onclick="toggleSitePerf()" id="btn-toggle-perf" class="col-span-2 min-h-[44px] text-center text-xs sm:text-sm text-slate-300 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/5 transition-all font-bold truncate active:scale-95 flex items-center justify-between gap-2 cursor-pointer">
+                        <span>🚀</span> <span>Spar-Modus: AUS</span>
                     </button>
                     <button onclick="toggleSiteLiquid()" id="btn-toggle-liquid" class="col-span-2 min-h-[44px] text-center text-xs sm:text-sm text-cyan-300 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-cyan-500/30 transition-all font-bold truncate active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
                         <span>💧</span> <span>Liquid Glass</span>
@@ -13577,6 +13591,9 @@ html.gp-android:not(.dark) #ui-controls {
                 renderLyrics();
                 syncLyricsUI(true, true);
             }
+            if (typeof updateSettingsStatusButtons === 'function') {
+                updateSettingsStatusButtons();
+            }
         }
         // NEW: Erweiterte Auto-Erkennung - prüft nicht nur die Bildschirmbreite, sondern
         // auch echte Geräte-Hinweise (RAM, CPU-Kerne) UND macht direkt nach dem Laden einen
@@ -15768,6 +15785,34 @@ html.gp-android:not(.dark) #ui-controls {
             updateIslandRing();
             if (typeof showToast === 'function') showToast(t('toast_island_hidden'));
         }
+        window.restoreDynamicIsland = function() {
+            islandDismissed = false;
+            AppStorage.removeItem('islandDismissed');
+            haptic(10);
+            const title = (typeof currentTrackTitle !== 'undefined' && currentTrackTitle) ? currentTrackTitle : 'Dynamic Island';
+            const artist = (typeof currentRawArtist !== 'undefined' && currentRawArtist) ? currentRawArtist : 'Gamingpig';
+            const artUrl = (typeof lastAmbientArtUrl !== 'undefined' && lastAmbientArtUrl) ? lastAmbientArtUrl : '';
+            if (document.body.classList.contains('low-end')) {
+                const island = document.getElementById('dynamic-island');
+                if (island) {
+                    const titleEl = document.getElementById('di-title');
+                    const artistEl = document.getElementById('di-artist');
+                    if (titleEl) titleEl.textContent = title;
+                    if (artistEl) artistEl.textContent = artist;
+                    positionDynamicIsland();
+                    island.classList.add('di-visible', 'di-expanded');
+                    updateIslandRing();
+                    clearTimeout(diHideTimeout);
+                    diHideTimeout = setTimeout(() => {
+                        island.classList.remove('di-expanded');
+                        updateIslandRing();
+                    }, 3500);
+                }
+            } else {
+                triggerDynamicIsland(title, artist, artUrl);
+            }
+            if (typeof showToast === 'function') showToast('Dynamic Island wieder eingeblendet');
+        };
         // --- Swipe-/Tap-Erkennung (Touch + Maus) ---
         (function initIslandGestures() {
             const island = document.getElementById('dynamic-island');
@@ -15925,6 +15970,7 @@ let shareCardLoading;
                 { icon: '🌓', label: t('cp_toggle_dark', 'Dark / Light Theme wechseln'), keywords: 'dark light theme hell dunkel modus farbe', action: () => themeToggle && themeToggle.click() },
                 { icon: '💧', label: t('cp_toggle_glass', 'Apple Liquid Glass Modus'), keywords: 'liquid glass dynamic glass blur aero transparent apple ios visionos design', action: () => liquidGlassToggle && liquidGlassToggle.click() },
                 { icon: '⚡', label: t('cp_toggle_perf', 'Performance Low-End Modus'), keywords: 'performance low end animationen spar modus akku', action: () => perfToggle && perfToggle.click() },
+                { icon: '🏝️', label: t('cp_restore_island', 'Dynamic Island wieder einblenden'), keywords: 'dynamic island einblenden anzeigen restore reset pille oben musik', action: () => window.restoreDynamicIsland && window.restoreDynamicIsland() },
                 { icon: '🎨', label: t('cp_ambient', 'Cover-Farbakzente anpassen'), keywords: 'ambient color farbe cover glow dynamic', action: () => toggleAmbientColor() },
                 { icon: '🪞', label: t('cp_tilt', '3D Parallax Tilt-Effekt'), keywords: 'tilt gyroskop 3d parallax neigen karten', action: () => toggleTilt() },
                 { icon: '🎴', label: t('cp_sharecard', 'Song-Sharecard generieren'), keywords: 'share card teilen bild download sharecard', action: () => generateShareCard() },
@@ -24809,8 +24855,8 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
             }
             const btnPerf = document.getElementById('btn-toggle-perf');
             if (btnPerf) {
-                btnPerf.innerHTML = isLowEnd ? '<span>🔋</span> <span>Spar-Modus</span>' : '<span>🚀</span> <span>60 FPS</span>';
-                btnPerf.className = `min-h-[44px] text-center text-xs sm:text-sm px-3 py-2.5 rounded-xl border font-bold flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer ${isLowEnd ? 'text-green-500 bg-green-500/15 border-green-500/30' : (isDark ? 'text-slate-300 bg-slate-800/80 border-white/5' : 'text-slate-700 bg-black/5 border-black/10')}`;
+                btnPerf.innerHTML = isLowEnd ? '<span>🔋</span> <span>Spar-Modus: AN</span>' : '<span>🚀</span> <span>Spar-Modus: AUS</span>';
+                btnPerf.className = `col-span-2 min-h-[44px] text-center text-xs sm:text-sm px-3 py-2.5 rounded-xl border font-bold flex items-center justify-between gap-2 transition-all active:scale-95 cursor-pointer ${isLowEnd ? 'text-green-500 bg-green-500/15 border-green-500/30' : (isDark ? 'text-slate-300 bg-slate-800/80 border-white/5' : 'text-slate-700 bg-black/5 border-black/10')}`;
             }
             const btnLiquid = document.getElementById('btn-toggle-liquid');
             if (btnLiquid) {
@@ -24967,7 +25013,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.149',
+                    version: '24.245.150',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',
