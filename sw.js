@@ -7,7 +7,7 @@
 // - Kontrollierte Übernahme: Nutzer-gesteuerte Aktivierung via Update-Center
 // ==============================================================================
 
-const SW_VERSION = "24.245.140";
+const SW_VERSION = "24.245.141";
 const CURRENT_CACHE_VERSION = `gamingpig-cache-v${SW_VERSION}`;
 const CACHE_NAME = CURRENT_CACHE_VERSION;
 
@@ -33,6 +33,7 @@ const PRECACHE_URLS = [
     "./js/read-aloud-service.1fc24873f319082e.js",
     "./js/i18n-manager.56dbdc7cc518ed8b.js",
     "./js/rust-glass-web.js",
+    "./js/data/app-bundles.js",
     "./js/rust-glass-engine.wasm",
     "./manifest.json",
     "./icon-192.png",

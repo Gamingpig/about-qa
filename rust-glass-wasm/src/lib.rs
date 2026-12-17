@@ -17,7 +17,7 @@ static APPLE_GLASS_CSS: &str = r#"
   --rg-angle: 135deg;
 }
 
-/* Ultra-transparent Apple Clear Liquid Glass: 0px blur, zero backdrop-filter per-frame cost */
+/* Ultra-transparent Apple Clear Liquid Glass: zero backdrop-filter by default (mobile/low-end safe) */
 html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
   #header-section,
   #main-music-card,
@@ -48,6 +48,26 @@ html :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) 
     inset 0 -1.5px 1px rgba(170, 225, 255, 0.30),
     inset -1px 0 1px rgba(255, 255, 255, 0.16),
     inset 0 0 18px rgba(255, 255, 255, 0.02) !important;
+}
+
+/* ~20% lightweight blur (4px) ONLY on capable desktop GPUs; 0% cost on mobile/low-end */
+html.gp-desktop.dark:not(.low-end):not(.gp-android-lowend):not(.gp-reduced-transparency) :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(
+  #header-section,
+  #main-music-card,
+  #mini-player-toggle,
+  #footer-bubble,
+  #footer-expandable-menu,
+  #ui-controls,
+  .glass-card,
+  .glow-card,
+  .glass-panel
+) {
+  backdrop-filter: blur(4px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(4px) saturate(1.25) !important;
+}
+
+html.dark :is(body.liquid-glass-active, body):not(.standby-mode) :is(.glass-card, #header-section, #main-music-card) :is(h1, h2, h3, p, span) {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.48);
 }
 
 html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body, body):not(.standby-mode) :is(

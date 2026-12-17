@@ -1,8 +1,9 @@
 {
-  "version": "24.245.140",
-  "buildTime": "2026-12-17T11:48:00.000Z",
+  "version": "24.245.141",
+  "buildTime": "2026-12-17T11:58:00.000Z",
   "shortNotes": [
-    "💎 Zero-Blur & Zero-Backdrop-Filter Liquid Glass (0.012 Alpha, einmaliger GPU-Layer-Paint)",
-    "🪟 Neuer Schalter in Darstellung & Display: „Transparenz verringern“"
+    "⚡ index.html um >500 KB verschlankt (DEV CHANGELOG & Daten-DBs sauber ausgelagert)",
+    "🏝️ Dynamic Island Idle-Punkt, Kontrollzentrum-Icons & PWA-Button gefixt",
+    "💎 20% leichter 4px-Blur nur auf Desktop-GPUs (0% Kosten auf Mobile/Low-End)"
   ]
 }
