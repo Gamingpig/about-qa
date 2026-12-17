@@ -4405,9 +4405,13 @@
                 const verKey = (newVer || 'generic').replace(/^v/, '').trim();
                 const currentVer = String(window.ONBOARDING_VERSION || '').split(/[·•]/)[0].replace(/^v/, '').trim();
 
-                // Wenn kein Service Worker wartet und die Version identisch ist und keine Aufforderung vorliegt:
+                // Wenn kein Service Worker wartet und die Version aktuell ist: Banner entfernen & abbrechen
                 const hasWaitingWorker = Boolean(swRegistration && swRegistration.waiting);
-                if (!hasWaitingWorker && newVer && currentVer && verKey === currentVer && !msg) {
+                const verCmp = (newVer && currentVer && typeof parseVersionNum === 'function')
+                    ? (parseVersionNum(verKey) - parseVersionNum(currentVer))
+                    : (newVer && currentVer && verKey === currentVer ? 0 : 1);
+                if (!hasWaitingWorker && newVer && currentVer && verCmp <= 0) {
+                    document.getElementById('gp-update-banner')?.remove();
                     return;
                 }
 
@@ -4417,9 +4421,10 @@
                 } catch(e) {}
                 updateSettingsSystemUpdateUI(updateData);
 
-                // Wenn Nutzer in dieser Sitzung bereits 'Später' geklickt hat (nur SessionStorage):
+                // Wenn Nutzer in dieser Sitzung bereits 'Später' oder 'Aktualisieren' geklickt hat (SessionStorage):
                 try {
-                    if (sessionStorage.getItem('gp_update_dismissed_' + verKey) === 'true') {
+                    if (sessionStorage.getItem('gp_update_dismissed_' + verKey) === 'true' ||
+                        sessionStorage.getItem('gp_update_dismissed_generic') === 'true') {
                         return;
                     }
                 } catch(e) {}
@@ -4482,8 +4487,11 @@
                     try {
                         AppStorage.removeItem('gp_pending_update');
                         AppStorage.removeItem('gp_update_snoozed');
-                        sessionStorage.removeItem('gp_update_dismissed');
+                        sessionStorage.setItem('gp_update_dismissed_generic', 'true');
+                        const curV = String(window.ONBOARDING_VERSION || '').split(/[·•]/)[0].replace(/^v/, '').trim();
+                        if (curV) sessionStorage.setItem('gp_update_dismissed_' + curV, 'true');
                     } catch(e) {}
+                    document.getElementById('gp-update-banner')?.remove();
 
                     let reg = swRegistration;
                     if (!reg && navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
@@ -4496,13 +4504,7 @@
                             await Promise.all(ks.map(k => caches.delete(k)));
                         } catch (_) {}
                     }
-                    if (reg && reg.waiting) {
-                        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-                    } else if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-                        navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
-                    }
-
-                    setTimeout(() => {
+                    const doHardReload = () => {
                         try {
                             const u = new URL(window.location.href);
                             u.searchParams.set('_upd', String(Date.now()));
@@ -4510,7 +4512,20 @@
                         } catch (_) {
                             window.location.reload();
                         }
-                    }, 260);
+                    };
+                    if (reg && reg.waiting) {
+                        if (navigator.serviceWorker) {
+                            navigator.serviceWorker.addEventListener('controllerchange', doHardReload, { once: true });
+                        }
+                        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                        setTimeout(doHardReload, 1500);
+                    } else {
+                        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+                            navigator.serviceWorker.addEventListener('controllerchange', doHardReload, { once: true });
+                            navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
+                        }
+                        setTimeout(doHardReload, 400);
+                    }
                 } catch(err) {
                     window.location.reload();
                 }
@@ -6912,6 +6927,14 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.168", date: "17. Dezember 2026", type: "fix", items: {
+                de: [
+                    "🛠️ Update-Banner endgültig gefixt: Nach „Aktualisieren“ oder „Später“ bleibt das Banner sauber weg, und ?_upd= umgeht den SW-Cache zuverlässig"
+                ],
+                en: [
+                    "🛠️ Permanent Update Banner Fix: Stays dismissed cleanly after Update or Later, and ?_upd= reliably bypasses SW cache"
+                ]
+        }},
         { version: "v24.245.167", date: "17. Dezember 2026", type: "performance", items: {
                 de: [
                     "⚡ Direktstart ohne künstlichen Startbildschirm: #gp-instant-shell entfernt, damit die App ab dem ersten Frame direkt sichtbar ist"
@@ -14476,7 +14499,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.167',
+                    version: '24.245.168',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',

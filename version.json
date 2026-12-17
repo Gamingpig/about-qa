@@ -1,7 +1,7 @@
 {
-  "version": "24.245.167",
-  "buildTime": "2026-12-17T23:25:00.000Z",
+  "version": "24.245.168",
+  "buildTime": "2026-12-17T23:32:00.000Z",
   "shortNotes": [
-    "⚡ Direktstart ohne künstlichen Startbildschirm: App rendert ab dem allerersten Frame direkt ins Hauptlayout"
+    "🛠️ Endgültiger Update-Banner Fix: ?_upd= umgeht SW-Cache beim Aktualisieren & Banner verschwindet sauber"
   ]
 }

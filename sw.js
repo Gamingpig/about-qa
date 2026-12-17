@@ -7,7 +7,7 @@
 // - Kontrollierte Übernahme: Nutzer-gesteuerte Aktivierung via Update-Center
 // ==============================================================================
 
-const SW_VERSION = "24.245.167";
+const SW_VERSION = "24.245.168";
 const CURRENT_CACHE_VERSION = `gamingpig-cache-v${SW_VERSION}`;
 const CACHE_NAME = CURRENT_CACHE_VERSION;
 
@@ -222,7 +222,7 @@ self.addEventListener("fetch", (event) => {
 
     // Network-first for documents/scripts: never serve stale JS before checking the release.
     // Other local assets use the same bounded cache; live data is not cached.
-    if (url.pathname.includes('/data/') || url.searchParams.has('api')) return;
+    if (url.pathname.includes('/data/') || url.searchParams.has('api') || url.searchParams.has('_upd')) return;
     const cacheable = isNavigation || isTailwindCdn || ['script', 'style', 'image', 'font', 'manifest'].includes(event.request.destination);
     if (!cacheable) return;
     event.respondWith((async () => {
