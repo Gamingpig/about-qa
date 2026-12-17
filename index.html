@@ -78,7 +78,7 @@
             _visitCount++;
             AppStorage.setItem('app_visit_count', String(_visitCount));
             // 🛡️ INSTANT ONBOARDING SHIELD
-            const _currVer = window.ONBOARDING_VERSION = 'v24.245.153 · 2026-12-17';
+            const _currVer = window.ONBOARDING_VERSION = 'v24.245.154 · 2026-12-17';
             const _installedVer = AppStorage.getItem('site_version_installed');
             if (_installedVer !== _currVer) {
                 AppStorage.setItem('site_version_installed', _currVer);
@@ -589,8 +589,8 @@ html:not(.dark) #interactive-quest-hud [id^="quest-status-"] {
         }
     </script>
     <!-- [DISABLED FOR RUST-WASM GLASS] <link rel="stylesheet" href="assets/rust-glass-web.css?v=v24.245.143" data-gp-rust-glass="true"> -->
-    <script src="js/data/app-bundles.js?v=24.245.153"></script>
-    <script defer src="js/rust-glass-web.js?v=v24.245.153"></script>
+    <script src="js/data/app-bundles.js?v=24.245.154"></script>
+    <script defer src="js/rust-glass-web.js?v=v24.245.154"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;800&display=swap');
         :root {
@@ -7428,7 +7428,7 @@ html.gp-android:not(.dark) #ui-controls {
           }
         };
 
-        var LOADED_SITE_VERSION = '24.245.153';
+        var LOADED_SITE_VERSION = '24.245.154';
         function cmpVer(a, b) {
           var pa = String(a || '').replace(/^v/, '').split('.').map(Number);
           var pb = String(b || '').replace(/^v/, '').split('.').map(Number);
@@ -25021,7 +25021,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.153',
+                    version: '24.245.154',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',
@@ -28513,7 +28513,8 @@ window.setLyricsStyle = function(style) {
                     }
                     const wordElapsed = adjustedMs - word.startMs;
                     const wordProgress = word.duration > 0 ? Math.min(1, Math.max(0, wordElapsed / word.duration)) : 1;
-                    const styleNeedsFill = (typeof currentLyricsStyle === 'string' && (currentLyricsStyle === 'fill' || currentLyricsStyle === 'karaoke'));
+                    const isLowEndMode = document.body.classList.contains('low-end');
+                    const styleNeedsFill = (typeof currentLyricsStyle === 'string' && (currentLyricsStyle === 'fill' || currentLyricsStyle === 'karaoke' || (isLowEndMode && (currentLyricsStyle === 'applemusic' || currentLyricsStyle === 'applemusicpro'))));
                     if (styleNeedsFill) {
                         const fillPercent = (wordProgress * 100).toFixed(1) + '%';
                         if (wSpan && word.lastFill !== fillPercent) {
@@ -28796,8 +28797,8 @@ window.setLyricsStyle = function(style) {
             // 30 FPS Cap (32ms): Butterweich für Text-Synchronisation & spart 60-70% CPU/GPU-Auslastung auf Intel HD / Touch
             // PERF & FLUIDITY (v24.245.89): 12ms für Desktop erlaubt volle 60-144 FPS Geschmeidigkeit bei schnellen Texten; Low-End bleibt bei 33ms
             const isLowEndLyricsMode = document.body.classList.contains('low-end');
-            const minFrameInterval = isLowEndLyricsMode ? 33 : 15;
-            if (frameDelta < minFrameInterval) {
+            const minFrameInterval = isLowEndLyricsMode ? 32 : 0;
+            if (minFrameInterval > 0 && frameDelta < minFrameInterval) {
                 requestLyricFrame();
                 return;
             }

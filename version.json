@@ -1,7 +1,7 @@
 {
-  "version": "24.245.153",
-  "buildTime": "2026-12-17T19:33:00.000Z",
+  "version": "24.245.154",
+  "buildTime": "2026-12-17T19:40:00.000Z",
   "shortNotes": [
-    "🛡️ CSP-Header, Low-End-Lyrics (kein weißer Vorlauf mehr) & zentrierte mobile Lyrics-Ansicht"
+    "⚡ Natives VSYNC-Pacing (60/90/120 Hz) für flüssigere Smartphone-Lyrics & flüssiger --fill-percent Sweep im Low-End-Modus"
   ]
 }
