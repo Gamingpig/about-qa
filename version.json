@@ -1,5 +1,5 @@
 {
-  "version": "24.245.134",
+  "version": "24.245.135",
   "buildTime": "2026-12-17T11:15:00.000Z",
   "shortNotes": [
     "🦀 Echte Rust WebAssembly Glass Engine (rust-glass-engine.wasm, 1,2 KB): Apple-Spring-Physik & adaptive Rim-/Schatten-Optik nativ in Rust kompiliert",

@@ -11,10 +11,10 @@
   window.__GP_RUST_GLASS_INIT__ = true;
 
   var wasm = null;
-  var SELECTOR = '#socials-section .glass-card, .glow-card, .glass-panel';
+  var SELECTOR = '#header-section, #main-music-card, .glass-card, .glow-card, .glass-panel';
 
   function loadWasm() {
-    var wasmUrl = 'js/rust-glass-engine.wasm?v=24.245.134';
+    var wasmUrl = 'js/rust-glass-engine.wasm?v=24.245.135';
     if (typeof WebAssembly !== 'object') return;
     var setup = function (res) {
       wasm = res && res.instance && res.instance.exports ? res.instance.exports : null;

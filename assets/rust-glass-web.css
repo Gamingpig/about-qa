@@ -1,75 +1,147 @@
 /* ==========================================================================
-   Rust-Glass Optical Web Engine (CSS Layer)
+   Rust-Glass Apple Liquid Glass Engine (CSS Layer)
    Driven by compiled Rust WebAssembly (js/rust-glass-engine.wasm)
-   - Never overrides `position`, `background`, `backdrop-filter`, or existing
-     Apple / track-swap animations.
-   - Preserves #main-music-card #ambilight-glow cover background 100%.
+   - True Apple Liquid Glass optics: double-specular curved bevel rim,
+     chromatic edge dispersion, vibrant backdrop refraction, cover-tinted
+     refraction shadow, and Rust-WASM spring specular light reflection.
+   - NEVER overrides `position` (keeps fixed/sticky/absolute 100% intact).
+   - NEVER hides #main-music-card #ambilight-glow cover background.
    ========================================================================== */
 
 :root {
-  --rg-rim-alpha: 0.42;
-  --rg-rim-base: 0.14;
-  --rg-dark-edge: 0.24;
+  --rg-rim-alpha: 0.62;
+  --rg-rim-base: 0.22;
+  --rg-dark-edge: 0.34;
   --rg-shadow-tint: 99, 102, 241;
-  --rg-shadow-alpha: 0.20;
+  --rg-shadow-alpha: 0.28;
+  --rg-dispersion: 0.34;
 }
 
-/* Apple-style specular bevel rim + cover-tinted refraction shadow */
-:is(body.liquid-glass-active, html.gp-glass body):not(.standby-mode) :is(
+/* 1. Vibrant Apple Glass Refraction & Depth (wins specificity without touching `position`) */
+html body.liquid-glass-active:not(.standby-mode) :is(
   #header-section,
   #main-music-card,
+  #mini-player-toggle,
+  #kart-mini-toggle,
+  #footer-bubble,
+  #footer-expandable-menu,
+  #back-to-top,
+  .glass-card,
+  .glow-card,
+  .glass-stage,
+  .glass-panel
+),
+html.gp-glass body:not(.standby-mode) :is(
+  #header-section,
+  #main-music-card,
+  #mini-player-toggle,
+  #kart-mini-toggle,
+  #footer-bubble,
+  #footer-expandable-menu,
+  #back-to-top,
   .glass-card,
   .glow-card,
   .glass-stage,
   .glass-panel
 ) {
+  backdrop-filter: blur(22px) saturate(1.85) contrast(1.06) brightness(1.05) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.85) contrast(1.06) brightness(1.05) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
   box-shadow:
-    0 20px 44px -24px rgba(0, 0, 0, 0.70),
-    0 12px 32px -18px rgba(var(--rg-shadow-tint), var(--rg-shadow-alpha)),
+    0 24px 52px -22px rgba(0, 0, 0, 0.72),
+    0 14px 36px -16px rgba(var(--rg-shadow-tint), var(--rg-shadow-alpha)),
     0 0 0 1px rgba(0, 0, 0, var(--rg-dark-edge)),
-    inset 0 1.25px 0 rgba(255, 255, 255, var(--rg-rim-alpha)),
-    inset 1px 0 0 rgba(255, 255, 255, var(--rg-rim-base)),
-    inset 0 -1px 0 rgba(140, 200, 255, 0.16);
+    inset 0 1.5px 1px rgba(255, 255, 255, var(--rg-rim-alpha)),
+    inset 1.5px 0 1px rgba(255, 255, 255, var(--rg-rim-base)),
+    inset 0 -1.5px 1.5px rgba(155, 215, 255, 0.24),
+    inset -1px 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 0 28px rgba(255, 255, 255, 0.05) !important;
 }
 
-/* Pointer/Touch spring-glow layer ONLY on standard cards (never on fixed/music-card) */
-:is(body.liquid-glass-active, html.gp-glass body):not(.standby-mode):not(.low-end):not(.gp-android-lowend) :is(
-  #socials-section .glass-card,
-  .glow-card,
-  .glass-panel
-) {
-  --rg-gx: 50%;
-  --rg-gy: 50%;
-  --rg-glow: 0;
-  background-image: radial-gradient(
-    260px circle at var(--rg-gx, 50%) var(--rg-gy, 50%),
-    rgba(255, 255, 255, calc(0.11 * var(--rg-glow, 0))) 0%,
-    rgba(var(--rg-shadow-tint), calc(0.08 * var(--rg-glow, 0))) 38%,
-    transparent 74%
-  );
+/* 2. Apple Curved Bevel + Chromatic Edge Dispersion Ring (center is 100% transparent via mask-composite) */
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  html :is(body.liquid-glass-active, html.gp-glass body):not(.standby-mode):not(.low-end):not(.gp-android-lowend) :is(
+    #header-section,
+    #main-music-card,
+    #mini-player-toggle,
+    #footer-bubble,
+    #footer-expandable-menu,
+    .glass-card,
+    .glow-card,
+    .glass-panel
+  )::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    z-index: 25;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(255, 145, 180, var(--rg-dispersion)) 18%,
+      rgba(255, 255, 255, 0.10) 45%,
+      rgba(105, 220, 255, var(--rg-dispersion)) 78%,
+      rgba(255, 255, 255, 0.48) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  /* 3. Interactive Apple Specular Caustic Light (driven by Rust WASM spring --rg-gx/--rg-gy) */
+  html :is(body.liquid-glass-active, html.gp-glass body):not(.standby-mode):not(.low-end):not(.gp-android-lowend) :is(
+    #header-section,
+    #main-music-card,
+    .glass-card,
+    .glow-card,
+    .glass-panel
+  )::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+    opacity: var(--rg-glow, 0);
+    background: radial-gradient(
+      320px circle at var(--rg-gx, 50%) var(--rg-gy, 50%),
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(var(--rg-shadow-tint), 0.12) 34%,
+      transparent 72%
+    );
+    mix-blend-mode: screen;
+    transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
+/* Light mode calibration */
 html:not(.dark) :is(body.liquid-glass-active, html.gp-glass body):not(.standby-mode) :is(
   #header-section,
   #main-music-card,
   .glass-card,
   .glow-card,
-  .glass-stage,
   .glass-panel
 ) {
+  --rg-rim-alpha: 0.88;
   --rg-dark-edge: 0.08;
+  --rg-shadow-alpha: 0.16;
 }
 
+/* Low-end / Android eco scaling */
 :is(html.gp-android-lowend, body.low-end) {
-  --rg-shadow-alpha: 0.08;
+  --rg-dispersion: 0.12;
+  --rg-shadow-alpha: 0.12;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(body.liquid-glass-active, html.gp-glass body) :is(
-    #socials-section .glass-card,
-    .glow-card,
-    .glass-panel
-  ) {
-    background-image: none;
+  html :is(body.liquid-glass-active, html.gp-glass body) *::after {
+    display: none !important;
   }
 }
