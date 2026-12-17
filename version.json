@@ -1,7 +1,7 @@
 {
-  "version": "24.245.150",
-  "buildTime": "2026-12-17T19:18:00.000Z",
+  "version": "24.245.151",
+  "buildTime": "2026-12-17T19:22:00.000Z",
   "shortNotes": [
-    "⚡ Spar-/Low-End-Modus Logik & Sync korrigiert, animierte Lyrics im Low-End-Modus gefixt und Dynamic Island Spotlight-Wiederherstellung ergänzt"
+    "🛠️ Update-Banner Fix: ONBOARDING_VERSION auf v24.245.151 synchronisiert, damit das Update-Banner nach dem Update sauber verschwindet"
   ]
 }
