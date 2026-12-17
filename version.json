@@ -1,7 +1,7 @@
 {
-  "version": "24.245.154",
-  "buildTime": "2026-12-17T19:40:00.000Z",
+  "version": "24.245.155",
+  "buildTime": "2026-12-17T19:47:00.000Z",
   "shortNotes": [
-    "⚡ Natives VSYNC-Pacing (60/90/120 Hz) für flüssigere Smartphone-Lyrics & flüssiger --fill-percent Sweep im Low-End-Modus"
+    "🔄 Update-Screen & Banner bleiben bis zur Installation nach jedem Neustart erhalten, plus v24.245.155 Release Notes"
   ]
 }

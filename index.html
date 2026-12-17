@@ -78,7 +78,7 @@
             _visitCount++;
             AppStorage.setItem('app_visit_count', String(_visitCount));
             // 🛡️ INSTANT ONBOARDING SHIELD
-            const _currVer = window.ONBOARDING_VERSION = 'v24.245.154 · 2026-12-17';
+            const _currVer = window.ONBOARDING_VERSION = 'v24.245.155 · 2026-12-17';
             const _installedVer = AppStorage.getItem('site_version_installed');
             if (_installedVer !== _currVer) {
                 AppStorage.setItem('site_version_installed', _currVer);
@@ -589,8 +589,8 @@ html:not(.dark) #interactive-quest-hud [id^="quest-status-"] {
         }
     </script>
     <!-- [DISABLED FOR RUST-WASM GLASS] <link rel="stylesheet" href="assets/rust-glass-web.css?v=v24.245.143" data-gp-rust-glass="true"> -->
-    <script src="js/data/app-bundles.js?v=24.245.154"></script>
-    <script defer src="js/rust-glass-web.js?v=v24.245.154"></script>
+    <script src="js/data/app-bundles.js?v=24.245.155"></script>
+    <script defer src="js/rust-glass-web.js?v=v24.245.155"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;800&display=swap');
         :root {
@@ -7050,6 +7050,15 @@ html.gp-android:not(.dark) #ui-controls {
             desc: 'Aktive Control-Center-Symbole leuchten im Apple-Stil (farbiger Glas-Glow + Statuspunkt), ausgeschaltete bleiben dezent gedimmt',
             durationMs: 20000,
             slowDurationMs: 28000
+          },
+          {
+            id: '24_245_155',
+            version: 'v24.245.155',
+            key: 'gp_live_update_seen_24_245_155',
+            title: 'Lyrics, Low-End & Sicherheits-Upgrade',
+            desc: 'Low-End-Schalter Sync, natives VSYNC-Pacing, Dynamic Island Spotlight, CSP-Schutz & persistenter Update-Screen',
+            durationMs: 18000,
+            slowDurationMs: 26000
           }
         ];
 
@@ -7428,7 +7437,7 @@ html.gp-android:not(.dark) #ui-controls {
           }
         };
 
-        var LOADED_SITE_VERSION = '24.245.154';
+        var LOADED_SITE_VERSION = '24.245.155';
         function cmpVer(a, b) {
           var pa = String(a || '').replace(/^v/, '').split('.').map(Number);
           var pb = String(b || '').replace(/^v/, '').split('.').map(Number);
@@ -15112,7 +15121,6 @@ html.gp-android:not(.dark) #ui-controls {
                         dismissBtn.onclick = () => {
                             try {
                                 sessionStorage.setItem('gp_update_dismissed_' + verKey, 'true');
-                            try { AppStorage.setItem('gp_update_snoozed_' + verKey, 'true'); } catch(_) {}
                             } catch(e) {}
                             setSettingsUpdateBadge(true);
                             banner.remove();
@@ -15531,9 +15539,7 @@ html.gp-android:not(.dark) #ui-controls {
                         if (pending && pending.version && pendingNum > curNum) {
                             updateSettingsSystemUpdateUI(pending);
                             setSettingsUpdateBadge(true);
-                            if (AppStorage.getItem('gp_update_snoozed_' + pending.version) !== 'true') {
-                                showUpdatePrompt('Version v' + pending.version + ' verfügbar!', pending.version, pending.shortNotes);
-                            }
+                            showUpdatePrompt('Version v' + pending.version + ' verfügbar!', pending.version, pending.shortNotes);
                         } else {
                             AppStorage.removeItem('gp_pending_update');
                         }
@@ -17569,6 +17575,20 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.155", date: "17. Dezember 2026", type: "feature", items: {
+                de: [
+                    "⚡ Low-End-/Spar-Modus Logik & Control-Center-Sync korrigiert (AN = Spar-Modus aktiv, AUS = 60 FPS)",
+                    "🎵 Lyrics-Engine: Natives Display-VSYNC (60/90/120 Hz), keine weißen Spitzen vor ungesungenen Wörtern im Low-End-Modus & zentrierte mobile Ansicht",
+                    "🏝️ Dynamic Island: Spotlight-Befehl „Dynamic Island wieder einblenden“ ergänzt",
+                    "🛡️ Sicherheit & Updates: Content Security Policy (CSP) ergänzt sowie Update-Banner & Overlay beim Neustart persistent bis zur Installation"
+                ],
+                en: [
+                    "⚡ Fixed Low-End / Power Saver toggle logic & Control Center sync (ON = Power Saver active, OFF = 60 FPS)",
+                    "🎵 Lyrics Engine: Native display VSYNC pacing (60/90/120 Hz), removed premature white tips in Low-End mode & centered mobile lyrics view",
+                    "🏝️ Dynamic Island: Added Spotlight action to restore hidden Dynamic Island",
+                    "🛡️ Security & Updates: Added Content Security Policy (CSP) and kept update banner & overlay persistent across restarts until installed"
+                ]
+        }},
         { version: "v24.245.149", date: "17. Dezember 2026", type: "feature", items: {
                 de: [
                     "🎛️ Control Center AN/AUS-Erkennung: Aktive Buttons im Kontrollzentrum leuchten jetzt wie bei Apple farbig getönt mit Specular-Glow & Statuspunkt, ausgeschaltete bleiben dezent gedimmt"
@@ -25021,7 +25041,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.154',
+                    version: '24.245.155',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',
