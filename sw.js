@@ -7,7 +7,7 @@
 // - Kontrollierte Übernahme: Nutzer-gesteuerte Aktivierung via Update-Center
 // ==============================================================================
 
-const SW_VERSION = "24.245.163";
+const SW_VERSION = "24.245.164";
 const CURRENT_CACHE_VERSION = `gamingpig-cache-v${SW_VERSION}`;
 const CACHE_NAME = CURRENT_CACHE_VERSION;
 
@@ -15,6 +15,7 @@ const CACHE_NAME = CURRENT_CACHE_VERSION;
 const PRECACHE_URLS = [
     "./",
     "./index.html",
+    "./assets/app-main.css",
     "./js/app-main.js",
     "./js/data/app-bundles.js",
     "./js/rust-glass-web.js",
@@ -260,14 +261,8 @@ self.addEventListener("fetch", (event) => {
             return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
         }
         })();
-        if (isNavigation && cached) {
-            // Fast 100ms network race: fresh HTML when fast, instant cache on mobile network
-            return Promise.race([
-                network,
-                new Promise(resolve => setTimeout(() => resolve(cached), 100))
-            ]);
-        }
-        if (cached && !isNavigation && event.request.destination !== 'script') {
+        if (cached) {
+            // Pure speed on startup: serve immediately from cache, revalidate in background
             event.waitUntil(network.then(() => {}));
             return cached;
         }

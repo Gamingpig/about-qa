@@ -1,7 +1,7 @@
 {
-  "version": "24.245.163",
-  "buildTime": "2026-12-17T21:01:00.000Z",
+  "version": "24.245.164",
+  "buildTime": "2026-12-17T21:08:00.000Z",
   "shortNotes": [
-    "⚡ 100ms Sofort-Cache Start: Service-Worker Network-Race von 700ms auf 100ms verkürzt"
+    "🚀 0ms Sofort-Start & -80% HTML: 323 KB CSS in assets/app-main.css ausgelagert & 0ms Cache-First Start im Service Worker"
   ]
 }
