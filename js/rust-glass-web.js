@@ -429,7 +429,7 @@
     }
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.170';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.171';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })

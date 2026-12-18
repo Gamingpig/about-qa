@@ -1,7 +1,7 @@
 {
-  "version": "24.245.170",
-  "buildTime": "2026-12-18T08:24:00.000Z",
+  "version": "24.245.171",
+  "buildTime": "2026-12-18T09:22:00.000Z",
   "shortNotes": [
-    "⚡ Kaltstart-Entlastung: Zeit-Sync-Probes & Cover-Prewarm per Idle/Timeout nach hinten geschoben"
+    "⚡ Turbo-Minifizierung (-786 KB JS/CSS): app-main.js (899 KB), app-main.css (183 KB) & app-bundles.js (178 KB) per esbuild minifiziert"
   ]
 }
