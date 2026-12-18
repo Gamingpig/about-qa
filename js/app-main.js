@@ -6927,6 +6927,14 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.170", date: "18. Dezember 2026", type: "performance", items: {
+                de: [
+                    "⚡ Kaltstart-Entlastung: Zeit-Sync (3 HEAD-Probes) und Cover-Prewarm werden erst nach dem Start per Idle/Timeout ausgeführt"
+                ],
+                en: [
+                    "⚡ Cold-Start Relief: Deferred worldwide time-sync probes and cover prewarm until after initial startup"
+                ]
+        }},
         { version: "v24.245.169", date: "18. Dezember 2026", type: "fix", items: {
                 de: [
                     "📱 Standalone PWA & Speed-Fix: Explizite Manifest-ID/Scope gegen Browserleiste, 8 Duplikate & unnötige Dateien aus SW-Precache entfernt und doppeltes WASM-Laden behoben"
@@ -14507,7 +14515,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.169',
+                    version: '24.245.170',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',
@@ -22511,9 +22519,13 @@ window.setLyricsStyle = function(style) {
                 }
             }
         });
-        prewarmCoverCacheFromStorage(); // NEU v24.109: Cover der letzten 10 Songs sofort in Memory-Cache laden
+        if (typeof requestIdleCallback === 'function') {
+            requestIdleCallback(() => prewarmCoverCacheFromStorage(), { timeout: 2000 });
+        } else {
+            setTimeout(prewarmCoverCacheFromStorage, 1200);
+        }
             fetchMusicData();
-            syncWorldwideTime();
+            setTimeout(syncWorldwideTime, 2500);
             setInterval(syncWorldwideTime, 600000);
             // NEU v24.75: Nutzerwunsch - Benachrichtigungserlaubnis nicht mehr erst beim
             // ersten StandBy-Öffnen erfragen (kam für manche Nutzer vielleicht nie so weit),

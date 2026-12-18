@@ -1,7 +1,7 @@
 {
-  "version": "24.245.169",
-  "buildTime": "2026-12-18T08:10:00.000Z",
+  "version": "24.245.170",
+  "buildTime": "2026-12-18T08:24:00.000Z",
   "shortNotes": [
-    "📱 Standalone PWA & Speed-Fix: Explizite Manifest-ID/Scope gegen Browserleiste, SW-Precache von 50 auf 20 Kern-Dateien geschrumpft & doppeltes WASM-Laden behoben"
+    "⚡ Kaltstart-Entlastung: Zeit-Sync-Probes & Cover-Prewarm per Idle/Timeout nach hinten geschoben"
   ]
 }
