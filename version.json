@@ -1,7 +1,7 @@
 {
-  "version": "24.245.174",
-  "buildTime": "2026-12-18T13:20:00.000Z",
+  "version": "24.245.175",
+  "buildTime": "2026-12-18T13:26:00.000Z",
   "shortNotes": [
-    "🔄 Sofortige Update-Screen-Erkennung direkt beim App-Start & ungecachte version.json im Service Worker (v24.245.174)"
+    "🛡️ Update-Loop-Schutz: Verhindert Rückwärts-Updates (z. B. v173 nach v174) & synchronisiert alle älteren Paket-Flags (v24.245.175)"
   ]
 }
