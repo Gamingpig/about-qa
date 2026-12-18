@@ -67,7 +67,7 @@
       style.id = 'rust-glass-wasm-style';
       document.head.appendChild(style);
     }
-    style.textContent = css;
+    if (style.textContent !== css) style.textContent = css;
   }
 
   var _lastOpticsKey = '';
@@ -462,7 +462,7 @@
     }
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.178';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.179';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })
@@ -474,19 +474,21 @@
       var badge = document.getElementById('gp-instant-shell-badge');
       if (badge && wasm.rg_build_boot_status && wasm.rg_get_boot_status_len) {
         var isDark = document.documentElement.classList.contains('dark') ? 1 : 0;
-        var vm = /v?(\d+)\.(\d+)\.(\d+)/.exec(String(window.ONBOARDING_VERSION || '24.245.178'));
+        var vm = /v?(\d+)\.(\d+)\.(\d+)/.exec(String(window.ONBOARDING_VERSION || '24.245.179'));
         var ptr = wasm.rg_build_boot_status(isDark, vm ? +vm[1] : 24, vm ? +vm[2] : 245, vm ? +vm[3] : 177);
         var len = wasm.rg_get_boot_status_len();
         badge.textContent = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, ptr, len));
       }
     } catch (_) {}
     window.syncRustGlassTint = syncOptics;
-    injectRustCss(wasm);
-    syncOptics();
-    initSegmentedDroplets();
-    initDraggableSwitches();
-    initGelPush();
-    initControlCenterStates();
+    requestAnimationFrame(function () {
+      injectRustCss(wasm);
+      syncOptics();
+      initSegmentedDroplets();
+      initDraggableSwitches();
+      initGelPush();
+      initControlCenterStates();
+    });
     setInterval(function () { if (!document.hidden) syncOptics(); }, 2500);
 
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
