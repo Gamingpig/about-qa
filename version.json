@@ -1,7 +1,7 @@
 {
-  "version": "24.245.173",
-  "buildTime": "2026-12-18T13:02:00.000Z",
+  "version": "24.245.174",
+  "buildTime": "2026-12-18T13:20:00.000Z",
   "shortNotes": [
-    "⚡ 3-Tier JS Chunk-Splitting: -463 KB kritischer JS-Startpfad, Rust/WASM zuerst priorisiert & nahtloses SW-Cache-Update (v24.245.173)"
+    "🔄 Sofortige Update-Screen-Erkennung direkt beim App-Start & ungecachte version.json im Service Worker (v24.245.174)"
   ]
 }

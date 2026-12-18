@@ -168,7 +168,7 @@
     <!-- Kompakt / Detailliert Toggle Bar -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
       <h2 id="section-title" class="text-xl font-bold text-white flex items-center gap-2">
-        <span>⚡</span> Was ist neu in v24.245.105 – v24.245.173
+        <span>⚡</span> Was ist neu in v24.245.105 – v24.245.174
       </h2>
       <div class="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/5 border border-white/10 self-start sm:self-auto" role="tablist" aria-label="Release Notes Detailgrad">
         <button id="btn-release-compact" type="button" onclick="setReleaseMode('compact')" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-lg shadow-indigo-600/25 transition-all cursor-pointer">
@@ -182,6 +182,26 @@
 
     <!-- Kompakt-Ansicht -->
     <div id="release-compact-view" class="space-y-6">
+      <!-- Card Neu (v24.245.174) -->
+      <article class="glass-panel rounded-2xl p-6 relative overflow-hidden border-emerald-500/40">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex-shrink-0 flex items-center justify-center text-xl">
+            🔄
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2.5 mb-2">
+              <span class="px-2.5 py-0.5 text-xs font-mono font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">v24.245.174</span>
+              <span class="text-xs text-gray-400">18. Dezember 2026</span>
+              <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-300">Update-Fix</span>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Sofortige Update-Screen-Erkennung beim App-Start</h3>
+            <ul class="space-y-1.5 text-sm text-gray-300 list-disc list-inside">
+              <li><strong class="text-white">Start-Check statt 90s-Wartezeit:</strong> <code class="text-indigo-300">checkLiveVersionForUpdateScreen()</code> prüft nun bereits 350 ms nach dem Öffnen gegen <code class="text-indigo-300">version.json</code>.</li>
+              <li><strong class="text-white">Ungecachte Versionsprüfung:</strong> <code class="text-indigo-300">sw.js</code> umgeht für <code class="text-indigo-300">version.json</code> konsequent den Cache; veraltete Fallback-Versionen (<code class="text-indigo-300">24.245.151</code>) in <code class="text-indigo-300">app-main.js</code> bereinigt.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
       <!-- Card Neu (v24.245.173) -->
       <article class="glass-panel rounded-2xl p-6 relative overflow-hidden border-emerald-500/40">
         <div class="flex items-start gap-4">
