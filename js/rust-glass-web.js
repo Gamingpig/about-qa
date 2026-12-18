@@ -22,9 +22,24 @@
     }
   }
 
+  function syncReducedTransparencyWithLiquid() {
+    var isLiquid = !!(document.body && document.body.classList.contains('liquid-glass-active'));
+    if (!isLiquid) {
+      applyReducedTransparencyState(true);
+    } else {
+      var saved = false;
+      try { saved = localStorage.getItem(REDUCED_KEY) === '1'; } catch (_) {}
+      applyReducedTransparencyState(saved);
+    }
+  }
+
   try {
-    applyReducedTransparencyState(localStorage.getItem(REDUCED_KEY) === '1');
+    if (document.body) syncReducedTransparencyWithLiquid();
+    else applyReducedTransparencyState(localStorage.getItem(REDUCED_KEY) === '1');
   } catch (_) {}
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', syncReducedTransparencyWithLiquid);
+  }
 
   window.toggleReducedTransparency = function () {
     var next = !document.documentElement.classList.contains('gp-reduced-transparency');
@@ -403,6 +418,7 @@
     ];
 
     function syncCC() {
+      syncReducedTransparencyWithLiquid();
       specs.forEach(function (s) {
         var btn = document.getElementById(s.id);
         if (!btn) return;
@@ -429,7 +445,7 @@
     }
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.171';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.172';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })

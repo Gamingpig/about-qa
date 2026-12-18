@@ -168,7 +168,7 @@
     <!-- Kompakt / Detailliert Toggle Bar -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
       <h2 id="section-title" class="text-xl font-bold text-white flex items-center gap-2">
-        <span>⚡</span> Was ist neu in v24.245.105 – v24.245.149
+        <span>⚡</span> Was ist neu in v24.245.105 – v24.245.172
       </h2>
       <div class="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/5 border border-white/10 self-start sm:self-auto" role="tablist" aria-label="Release Notes Detailgrad">
         <button id="btn-release-compact" type="button" onclick="setReleaseMode('compact')" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-lg shadow-indigo-600/25 transition-all cursor-pointer">
@@ -182,6 +182,24 @@
 
     <!-- Kompakt-Ansicht -->
     <div id="release-compact-view" class="space-y-6">
+      <!-- Card Neu (v24.245.172) -->
+      <article class="glass-panel rounded-2xl p-6 relative overflow-hidden border-emerald-500/40">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex-shrink-0 flex items-center justify-center text-xl">
+            🚀
+          </div>
+          <div class="flex-1 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="text-lg font-bold text-white">Turbo-Start, Rust-WASM Lyrics &amp; PWA-Upgrades (v24.245.150 – v24.245.172)</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Neu · Aktuell</span>
+            </div>
+            <p class="text-sm text-gray-300 leading-relaxed">
+              <strong>Bis zu 2,7× schnellerer Start (gemessen bei 390×844 Mobil-Viewport):</strong> Im Vergleich zum Ausgangsstand vor den Rust- &amp; Ladezeit-Optimierungen (<code>v24.245.149</code>) sinkt die Startzeit beim Cache-Reload von <strong>1.655 ms auf 615 ms</strong> (<code>domContentLoaded</code>, <strong>-62,8 %</strong>) bzw. von <strong>1.993 ms auf 947 ms</strong> bis <code>load</code> (<strong>-52,5 %</strong>, ~2,1× schneller); beim ersten Kaltstart von 2.167 ms auf 1.319 ms (~1,6× schneller). Ermöglicht durch: 80 % kleinere <code>index.html</code> (2,22 MB → 450 KB), minifizierte Bundles (-786 KB JS/CSS), statisches Tailwind-CSS statt JIT-Compiler, 0-ms-Service-Worker-Cache und das <code>rust-glass-engine.wasm</code>-Modul (Liquid-Glass-Physik &amp; Lyrics-Timing-Engine). Dazu: natives 60/90/120-Hz-Lyrics-VSYNC, korrigierter Low-End-Schalter, automatische Transparenzverringerung bei deaktiviertem Liquid Glass, Dynamic-Island-Spotlight-Restore, Content Security Policy (CSP) und ein dauerhaft zuverlässiger Update-Banner/Screen.
+            </p>
+          </div>
+        </div>
+      </article>
+
       <!-- Card Neu (v24.245.149) -->
       <article class="glass-panel rounded-2xl p-6 relative overflow-hidden border-cyan-500/40">
         <div class="flex items-start gap-4">
