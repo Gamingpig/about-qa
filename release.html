@@ -168,7 +168,7 @@
     <!-- Kompakt / Detailliert Toggle Bar -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
       <h2 id="section-title" class="text-xl font-bold text-white flex items-center gap-2">
-        <span>⚡</span> Was ist neu in v24.245.105 – v24.245.172
+        <span>⚡</span> Was ist neu in v24.245.105 – v24.245.173
       </h2>
       <div class="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/5 border border-white/10 self-start sm:self-auto" role="tablist" aria-label="Release Notes Detailgrad">
         <button id="btn-release-compact" type="button" onclick="setReleaseMode('compact')" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-lg shadow-indigo-600/25 transition-all cursor-pointer">
@@ -182,6 +182,27 @@
 
     <!-- Kompakt-Ansicht -->
     <div id="release-compact-view" class="space-y-6">
+      <!-- Card Neu (v24.245.173) -->
+      <article class="glass-panel rounded-2xl p-6 relative overflow-hidden border-emerald-500/40">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex-shrink-0 flex items-center justify-center text-xl">
+            ⚡
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2.5 mb-2">
+              <span class="px-2.5 py-0.5 text-xs font-mono font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">v24.245.173</span>
+              <span class="text-xs text-gray-400">18. Dezember 2026</span>
+              <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-300">Chunking &amp; Speed</span>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">3-Tier JS Chunk-Splitting &amp; priorisierte Rust-Assets</h3>
+            <ul class="space-y-1.5 text-sm text-gray-300 list-disc list-inside">
+              <li><strong class="text-white">Kritischer JS-Startpfad um 463 KB geschrumpft:</strong> <code class="text-indigo-300">app-main.js</code> von 899 KB auf 486 KB und <code class="text-indigo-300">app-bundles.js</code> von 178 KB auf 129 KB reduziert.</li>
+              <li><strong class="text-white">3-Stufen-Ladeplan:</strong> Rust/WASM (<code class="text-indigo-300">rust-glass-engine.wasm</code>) + Player/Lyrics laden sofort; Arcade/Easter-Eggs/Wrapped/Media-DB (<code class="text-indigo-300">app-extras.js</code>, <code class="text-indigo-300">app-media-db.js</code>) im Hintergrund per <code class="text-indigo-300">requestIdleCallback</code>; das 346 KB Changelog (<code class="text-indigo-300">app-changelog.js</code>) erst bei Bedarf.</li>
+              <li><strong class="text-white">Nahtloses Cache-Update:</strong> Service Worker <code class="text-indigo-300">v24.245.173</code> precached alle neuen Chunks automatisch.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
       <!-- Card Neu (v24.245.172) -->
       <article class="glass-panel rounded-2xl p-6 relative overflow-hidden border-emerald-500/40">
         <div class="flex items-start gap-4">

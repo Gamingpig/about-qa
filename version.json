@@ -1,7 +1,7 @@
 {
-  "version": "24.245.172",
-  "buildTime": "2026-12-18T12:44:00.000Z",
+  "version": "24.245.173",
+  "buildTime": "2026-12-18T13:02:00.000Z",
   "shortNotes": [
-    "🪟 Auto-Transparenzverringerung bei deaktiviertem Liquid Glass, neue Release Notes (bis 2,7× schnellerer Start) & v24.245.172"
+    "⚡ 3-Tier JS Chunk-Splitting: -463 KB kritischer JS-Startpfad, Rust/WASM zuerst priorisiert & nahtloses SW-Cache-Update (v24.245.173)"
   ]
 }
