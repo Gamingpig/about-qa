@@ -6927,6 +6927,14 @@ let shareCardLoading;
         // NEU v24.22: um "type" pro Eintrag erweitert (feature/performance/fix), damit die
         // Anzeige kategorisiert werden kann statt nur als flache Liste.
         const PUBLIC_CHANGELOG = [
+        { version: "v24.245.169", date: "18. Dezember 2026", type: "fix", items: {
+                de: [
+                    "📱 Standalone PWA & Speed-Fix: Explizite Manifest-ID/Scope gegen Browserleiste, 8 Duplikate & unnötige Dateien aus SW-Precache entfernt und doppeltes WASM-Laden behoben"
+                ],
+                en: [
+                    "📱 Standalone PWA & Speed Fix: Explicit manifest ID/scope to prevent browser bar, removed 8 duplicates & heavy unused files from SW precache, fixed double WASM fetch"
+                ]
+        }},
         { version: "v24.245.168", date: "17. Dezember 2026", type: "fix", items: {
                 de: [
                     "🛠️ Update-Banner endgültig gefixt: Nach „Aktualisieren“ oder „Später“ bleibt das Banner sauber weg, und ?_upd= umgeht den SW-Cache zuverlässig"
@@ -14499,7 +14507,7 @@ Highscores: Breakout: ${breakoutHighScore} | Snake: ${snakeHighScoreVal}`;
                 const baseUrl = window.location.origin + window.location.pathname.replace(/\/$/, '');
                 const config = {
                     name: 'Gamingpig Now-Playing Widget (Android)',
-                    version: '24.245.168',
+                    version: '24.245.169',
                     author: 'Gamingpig',
                     widgetUrl: baseUrl + '/widget.html',
                     shortcutUrl: baseUrl + '/?mode=widget',

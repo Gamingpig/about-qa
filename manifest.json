@@ -1,10 +1,12 @@
 {
+    "id": "/about-qa/",
     "name": "Gamingpig Portfolio",
     "short_name": "Gamingpig",
-    "description": "Persönliches Portfolio von Gamingpig - Ausbildung, Musik-Dashboard und mehr.",
-    "start_url": "./",
-    "scope": "./",
+    "description": "PersÃ¶nliches Portfolio von Gamingpig - Ausbildung, Musik-Dashboard und mehr.",
+    "start_url": "/about-qa/",
+    "scope": "/about-qa/",
     "display": "standalone",
+    "display_override": ["standalone", "minimal-ui"],
     "orientation": "any",
     "background_color": "#020617",
     "theme_color": "#020617",
@@ -18,7 +20,7 @@
         {
             "name": "StandBy Modus",
             "short_name": "StandBy",
-            "description": "Ambient Lockscreen Display sofort öffnen",
+            "description": "Ambient Lockscreen Display sofort Ã¶ffnen",
             "url": "./?mode=standby",
             "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
         },

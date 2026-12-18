@@ -7,11 +7,11 @@
 // - Kontrollierte Übernahme: Nutzer-gesteuerte Aktivierung via Update-Center
 // ==============================================================================
 
-const SW_VERSION = "24.245.168";
+const SW_VERSION = "24.245.169";
 const CURRENT_CACHE_VERSION = `gamingpig-cache-v${SW_VERSION}`;
 const CACHE_NAME = CURRENT_CACHE_VERSION;
 
-// Wichtige Offline-Kerndateien
+// Wichtige Offline-Kerndateien (schlank & ohne Duplikate für sofortige SW-Installation)
 const PRECACHE_URLS = [
     "./",
     "./index.html",
@@ -21,41 +21,17 @@ const PRECACHE_URLS = [
     "./js/data/app-bundles.js",
     "./js/rust-glass-web.js",
     "./js/rust-glass-engine.wasm",
+    "./js/core/storage.e856be99df567fd2.js",
     "./js/core/push-config.js",
     "./js/services/push-registration.dac93cbcb3758c9f.js",
-    "./js/core/storage.e856be99df567fd2.js",
     "./js/i18n-manager.56dbdc7cc518ed8b.js",
     "./js/core/update-manager.js",
     "./js/read-aloud-service.1fc24873f319082e.js",
     "./js/features/wrapped-data.js",
     "./js/services/kartingService.js",
     "./js/core/rollout-gate.js",
-    "./wrapped.html",
-    "./spatial-audio.html",
-    "./arcade.html",
-    "./status.html",
-    "./release.html",
-    "./release-v24-115.html",
-    "./privacy.html",
-    "./impressum.html",
-    "./roadmap.html",
-    "./js/core/storage.e856be99df567fd2.js",
-    "./js/core/push-config.js",
-    "./js/core/push-config.c9a9d21e3077b97f.js",
-    "./js/services/push-registration.dac93cbcb3758c9f.js",
-    "./js/roadmap-protocol.0d283f073353011c.js",
-    "./js/github-roadmap.6d5d949a55d29080.js",
-    "./js/read-aloud-service.1fc24873f319082e.js",
-    "./js/i18n-manager.56dbdc7cc518ed8b.js",
-    "./js/rust-glass-web.js",
-    "./js/data/app-bundles.js",
-    "./js/rust-glass-engine.wasm",
     "./manifest.json",
     "./icon-192.png",
-    "./icon-512.png",
-    "./og-v2.jpg",
-    "./assets/community-glass.20260910.css",
-    "./js/community-glass.20260910.js",
     "./version.json"
 ];
 
