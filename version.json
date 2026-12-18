@@ -1,7 +1,7 @@
 {
-  "version": "24.245.176",
-  "buildTime": "2026-12-18T13:26:00.000Z",
+  "version": "24.245.177",
+  "buildTime": "2026-12-18T18:05:00.000Z",
   "shortNotes": [
-    "🛡️ Update-Loop-Schutz: Verhindert Rückwärts-Updates (z. B. v173 nach v174) & synchronisiert alle älteren Paket-Flags (v24.245.176)"
+    "⚡ Audit-Tuning: Tier-2-Leak geschlossen, WASM-Style-Recalc gedrosselt, Arcade/Wrapped-DOM lazy & Baseline-Cache geschützt (v24.245.177)"
   ]
 }

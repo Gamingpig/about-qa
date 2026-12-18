@@ -7,9 +7,10 @@
 // - Kontrollierte Übernahme: Nutzer-gesteuerte Aktivierung via Update-Center
 // ==============================================================================
 
-const SW_VERSION = "24.245.176";
+const SW_VERSION = "24.245.177";
 const CURRENT_CACHE_VERSION = `gamingpig-cache-v${SW_VERSION}`;
 const CACHE_NAME = CURRENT_CACHE_VERSION;
+const BASELINE_CACHE_KEY = "gamingpig-cache-v24.245.149";
 
 // Wichtige Offline-Kerndateien (schlank & ohne Duplikate für sofortige SW-Installation)
 const PRECACHE_URLS = [
@@ -54,7 +55,7 @@ self.addEventListener("activate", (event) => {
         caches.keys().then((keys) => {
             return Promise.all(
                 keys.map((key) => {
-                    if (key !== CURRENT_CACHE_VERSION) {
+                    if (key !== CURRENT_CACHE_VERSION && key !== BASELINE_CACHE_KEY && !key.includes("baseline")) {
                         console.log("[SW] Lösche veralteten Cache:", key);
                         return caches.delete(key);
                     }
@@ -209,17 +210,21 @@ self.addEventListener("fetch", (event) => {
         try { cache = await caches.open(CACHE_NAME); }
         catch (_) { return fetch(event.request).catch(() => new Response('Offline', { status: 503 })); }
         const immutable = /\.[a-f0-9]{16}\.(js|css)$/.test(url.pathname);
-        const cached = await cache.match(event.request) || (immutable ? await caches.match(event.request) : null);
-        if (immutable && cached) return cached;
+        const cleanHref = url.origin + url.pathname;
+        const isPrecachedCore = PRECACHE_URLS.some(v => new URL(v, self.registration.scope).href === cleanHref);
+        const cached = await cache.match(event.request)
+            || (isPrecachedCore ? await cache.match(cleanHref) : null)
+            || (immutable ? await caches.match(event.request) : null);
+        if ((immutable || isPrecachedCore) && cached) return cached;
         if (isTailwindCdn && cached) {
             event.waitUntil(fetch(event.request).then(r => r.ok ? cache.put(event.request, r.clone()) : null).catch(() => {}));
             return cached;
         }
         const network = (async () => {
         try {
-            const fetchOptions = isNavigation ? { cache: 'no-cache' } : { cache: 'no-cache' };
+            const fetchOptions = { cache: 'no-cache' };
             const response = await fetch(event.request, fetchOptions);
-            if (response.ok) {
+            if (response.ok && !isPrecachedCore) {
                 const copy = response.clone();
                 event.waitUntil((async () => {
                     await cache.put(event.request, copy);
@@ -230,6 +235,7 @@ self.addEventListener("fetch", (event) => {
                 })().catch(() => {}));
                 return response;
             }
+            if (response.ok) return response;
             if (cached && response.status >= 500) return cached;
             return response;
         } catch (_) {

@@ -70,6 +70,7 @@
     style.textContent = css;
   }
 
+  var _lastOpticsKey = '';
   function syncOptics() {
     if (!wasm) return;
     var hex = window.currentVibrantColor;
@@ -84,6 +85,9 @@
       }
     }
     var isDark = document.documentElement.classList.contains('dark') ? 1 : 0;
+    var opticsKey = r + ',' + g + ',' + b + ',' + isDark;
+    if (opticsKey === _lastOpticsKey) return;
+    _lastOpticsKey = opticsKey;
     wasm.rg_compute_optics(r, g, b, isDark);
     document.documentElement.style.setProperty('--rg-shadow-tint', r + ', ' + g + ', ' + b);
     document.documentElement.style.setProperty('--rg-rim-alpha', wasm.rg_get_rim_alpha().toFixed(3));
@@ -417,27 +421,40 @@
       { id: 'theme-toggle', accent: '250, 204, 21', icon: '253, 224, 71', check: function () { return document.documentElement.classList.contains('dark'); } }
     ];
 
+    var ccRaf = 0;
     function syncCC() {
+      ccRaf = 0;
       syncReducedTransparencyWithLiquid();
       specs.forEach(function (s) {
         var btn = document.getElementById(s.id);
         if (!btn) return;
         var on = !!s.check();
-        btn.classList.toggle('rg-cc-on', on);
-        btn.classList.toggle('rg-cc-off', !on);
-        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        btn.style.setProperty('--rg-cc-accent', s.accent);
-        btn.style.setProperty('--rg-cc-icon', s.icon);
+        var prev = btn.getAttribute('aria-pressed');
+        var next = on ? 'true' : 'false';
+        if (!btn.__rgCcStyled) {
+          btn.__rgCcStyled = true;
+          btn.style.setProperty('--rg-cc-accent', s.accent);
+          btn.style.setProperty('--rg-cc-icon', s.icon);
+        }
+        if (prev !== next) {
+          btn.classList.toggle('rg-cc-on', on);
+          btn.classList.toggle('rg-cc-off', !on);
+          btn.setAttribute('aria-pressed', next);
+        }
       });
+    }
+    function scheduleSyncCC() {
+      if (ccRaf) return;
+      ccRaf = requestAnimationFrame(syncCC);
     }
 
     syncCC();
     var uiCtrl = document.getElementById('ui-controls');
     if (uiCtrl) {
-      uiCtrl.addEventListener('click', function () { setTimeout(syncCC, 35); }, { passive: true });
+      uiCtrl.addEventListener('click', function () { setTimeout(scheduleSyncCC, 35); }, { passive: true });
     }
     if (typeof MutationObserver === 'function') {
-      var obs = new MutationObserver(syncCC);
+      var obs = new MutationObserver(scheduleSyncCC);
       obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
       obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
       var sm = document.getElementById('settings-modal');
@@ -445,7 +462,7 @@
     }
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.176';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.177';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })
@@ -457,7 +474,8 @@
       var badge = document.getElementById('gp-instant-shell-badge');
       if (badge && wasm.rg_build_boot_status && wasm.rg_get_boot_status_len) {
         var isDark = document.documentElement.classList.contains('dark') ? 1 : 0;
-        var ptr = wasm.rg_build_boot_status(isDark, 24, 245, 166);
+        var vm = /v?(\d+)\.(\d+)\.(\d+)/.exec(String(window.ONBOARDING_VERSION || '24.245.177'));
+        var ptr = wasm.rg_build_boot_status(isDark, vm ? +vm[1] : 24, vm ? +vm[2] : 245, vm ? +vm[3] : 177);
         var len = wasm.rg_get_boot_status_len();
         badge.textContent = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, ptr, len));
       }
