@@ -143,7 +143,7 @@
   }
 
   function step(now) {
-    if (!activeEl || !wasm) { rafId = 0; return; }
+    if (!activeEl || !wasm || document.hidden || isFlatDesignRequired()) { rafId = 0; return; }
     var dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0.016;
     lastTime = now;
     var moving = wasm.rg_spring_step(targetX, targetY, 260, 26, dt) === 1;
@@ -511,7 +511,7 @@
     }
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.187';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.188';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })
@@ -523,7 +523,7 @@
       var badge = document.getElementById('gp-instant-shell-badge');
       if (badge && wasm.rg_build_boot_status && wasm.rg_get_boot_status_len) {
         var isDark = document.documentElement.classList.contains('dark') ? 1 : 0;
-        var vm = /v?(\d+)\.(\d+)\.(\d+)/.exec(String(window.ONBOARDING_VERSION || '24.245.187'));
+        var vm = /v?(\d+)\.(\d+)\.(\d+)/.exec(String(window.ONBOARDING_VERSION || '24.245.188'));
         var ptr = wasm.rg_build_boot_status(isDark, vm ? +vm[1] : 24, vm ? +vm[2] : 245, vm ? +vm[3] : 177);
         var len = wasm.rg_get_boot_status_len();
         badge.textContent = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, ptr, len));
@@ -549,17 +549,21 @@
     setInterval(function () { if (!document.hidden) syncOptics(); }, 2500);
 
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var activeRect = null;
+    window.addEventListener('resize', function () { activeRect = null; }, { passive: true });
+    window.addEventListener('scroll', function () { activeRect = null; }, { passive: true });
     document.addEventListener('pointermove', function (e) {
-      if (!wasm || document.body.classList.contains('low-end') || document.body.classList.contains('standby-mode')) return;
+      if (!wasm || document.hidden || isFlatDesignRequired() || document.body.classList.contains('low-end') || document.body.classList.contains('standby-mode')) return;
       var el = e.target && e.target.closest ? e.target.closest(SELECTOR) : null;
       if (el !== activeEl) {
         if (activeEl) activeEl.style.setProperty('--rg-glow', '0');
         activeEl = el;
+        activeRect = null;
         if (activeEl) {
-          var rect = activeEl.getBoundingClientRect();
-          if (rect.width && rect.height) {
-            targetX = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-            targetY = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+          activeRect = activeEl.getBoundingClientRect();
+          if (activeRect.width && activeRect.height) {
+            targetX = Math.max(0, Math.min(100, ((e.clientX - activeRect.left) / activeRect.width) * 100));
+            targetY = Math.max(0, Math.min(100, ((e.clientY - activeRect.top) / activeRect.height) * 100));
             wasm.rg_spring_reset(targetX, targetY);
             activeEl.style.setProperty('--rg-gx', targetX.toFixed(2) + '%');
             activeEl.style.setProperty('--rg-gy', targetY.toFixed(2) + '%');
@@ -568,10 +572,10 @@
         }
       }
       if (activeEl) {
-        var r2 = activeEl.getBoundingClientRect();
-        if (r2.width && r2.height) {
-          targetX = Math.max(0, Math.min(100, ((e.clientX - r2.left) / r2.width) * 100));
-          targetY = Math.max(0, Math.min(100, ((e.clientY - r2.top) / r2.height) * 100));
+        if (!activeRect) activeRect = activeEl.getBoundingClientRect();
+        if (activeRect.width && activeRect.height) {
+          targetX = Math.max(0, Math.min(100, ((e.clientX - activeRect.left) / activeRect.width) * 100));
+          targetY = Math.max(0, Math.min(100, ((e.clientY - activeRect.top) / activeRect.height) * 100));
           if (!rafId) { lastTime = 0; rafId = requestAnimationFrame(step); }
         }
       }
