@@ -1,7 +1,7 @@
 {
-  "version": "24.245.183",
+  "version": "24.245.184",
   "buildTime": "2026-12-18T18:05:00.000Z",
   "shortNotes": [
-    "⚡ Audit-Tuning: Tier-2-Leak geschlossen, WASM-Style-Recalc gedrosselt, Arcade/Wrapped-DOM lazy & Baseline-Cache geschützt (v24.245.183)"
+    "⚡ Audit-Tuning: Tier-2-Leak geschlossen, WASM-Style-Recalc gedrosselt, Arcade/Wrapped-DOM lazy & Baseline-Cache geschützt (v24.245.184)"
   ]
 }
