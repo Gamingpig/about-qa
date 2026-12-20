@@ -8,9 +8,14 @@ html.gp-flat-design,html.gp-flat-design *{--rg-rim-alpha:0!important;--rg-shadow
 
 #audience-hub .grid{position:relative}#audience-hub .aud-btn{position:relative;z-index:2;pointer-events:auto!important;cursor:pointer}#audience-hub .rg-lens-blob{pointer-events:none!important;z-index:1}html.gp-flat-design .rg-lens-blob{display:none!important}html.gp-flat-design body.ambient-color-active{background-image:radial-gradient(circle at 50% 0%,rgba(var(--ambient-rgb,59,130,246),.18),transparent 72%)!important}html:not(.dark).gp-flat-design body.ambient-color-active{background-image:radial-gradient(circle at 50% 0%,rgba(var(--ambient-rgb,59,130,246),.12),transparent 72%)!important}
 
-/* v24.245.188: Desktop GPU/CPU relief for Liquid Glass + Lyrics/Word-Sync & clean line clipping */
-#lyrics-container .lyric-line{position:relative;line-height:1.45!important;margin-block:.35rem;contain:layout style;overflow-wrap:break-word;will-change:auto}
+/* v24.245.188 + v24.245.189: Desktop GPU/CPU relief, readable Lyrics spacing, Canvas dim & safe-area header */
+#lyrics-container .lyric-line{position:relative;line-height:1.72!important;margin-block:.65rem;padding-block:.15rem;contain:layout style;overflow-wrap:break-word;will-change:auto}
 #lyrics-container .lyric-line.active{z-index:2;will-change:transform,opacity}
 #lyrics-container.lyrics-dim-deep .lyric-line:not(.active){opacity:.42!important;filter:none!important}
+#main-music-card.lyrics-open #lyrics-canvas-video{opacity:.2!important;filter:blur(6px) brightness(.52)!important}
+#main-music-card.lyrics-open #lyrics-canvas-tint{background:rgba(2,6,23,.86)!important}
+#lyrics-overlay>div:first-of-type{overflow:hidden;padding-top:max(0px,env(safe-area-inset-top,0px))}
+#ui-controls{top:calc(env(safe-area-inset-top,0px) + .5rem)}
+@media (min-width:640px){#ui-controls{top:calc(env(safe-area-inset-top,0px) + 1.25rem)}}
 body:has(#main-music-card.lyrics-open) #liquid-blobs .blob,body:has(#main-music-card.lyrics-open) #particles-container{animation-play-state:paused!important}
 body.liquid-glass-active #main-music-card.lyrics-open #lyrics-overlay{-webkit-backdrop-filter:blur(12px) saturate(140%)!important;backdrop-filter:blur(12px) saturate(140%)!important}
