@@ -22,9 +22,38 @@
     }
   }
 
+  function isFlatDesignRequired() {
+    var body = document.body;
+    var root = document.documentElement;
+    if (!body) return false;
+    var isLiquid = body.classList.contains('liquid-glass-active');
+    var isLowEnd = body.classList.contains('low-end') || root.getAttribute('data-gp-render-tier') === 'eco';
+    return !isLiquid || isLowEnd;
+  }
+
+  function applyFlatDesignState(isFlat) {
+    var root = document.documentElement;
+    root.classList.toggle('gp-flat-design', !!isFlat);
+    if (isFlat) {
+      root.style.setProperty('--rg-rim-alpha', '0');
+      root.style.setProperty('--rg-shadow-alpha', '0');
+      root.style.removeProperty('--rg-shadow-tint');
+      if (activeEl) {
+        activeEl.style.setProperty('--rg-glow', '0');
+        activeEl = null;
+      }
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+  }
+
   function syncReducedTransparencyWithLiquid() {
     var isLiquid = !!(document.body && document.body.classList.contains('liquid-glass-active'));
-    if (!isLiquid) {
+    var isFlat = isFlatDesignRequired();
+    applyFlatDesignState(isFlat);
+    if (!isLiquid || isFlat) {
       applyReducedTransparencyState(true);
     } else {
       var saved = false;
@@ -72,6 +101,13 @@
 
   var _lastOpticsKey = '';
   function syncOptics() {
+    if (isFlatDesignRequired()) {
+      if (_lastOpticsKey !== 'flat') {
+        _lastOpticsKey = 'flat';
+        applyFlatDesignState(true);
+      }
+      return;
+    }
     if (!wasm) return;
     var hex = window.currentVibrantColor;
     var r = 99, g = 102, b = 241;
@@ -455,14 +491,14 @@
     }
     if (typeof MutationObserver === 'function') {
       var obs = new MutationObserver(scheduleSyncCC);
-      obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-gp-render-tier'] });
       obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
       var sm = document.getElementById('settings-modal');
       if (sm) obs.observe(sm, { attributes: true, attributeFilter: ['class'] });
     }
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.179';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.180';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })
@@ -474,7 +510,7 @@
       var badge = document.getElementById('gp-instant-shell-badge');
       if (badge && wasm.rg_build_boot_status && wasm.rg_get_boot_status_len) {
         var isDark = document.documentElement.classList.contains('dark') ? 1 : 0;
-        var vm = /v?(\d+)\.(\d+)\.(\d+)/.exec(String(window.ONBOARDING_VERSION || '24.245.179'));
+        var vm = /v?(\d+)\.(\d+)\.(\d+)/.exec(String(window.ONBOARDING_VERSION || '24.245.180'));
         var ptr = wasm.rg_build_boot_status(isDark, vm ? +vm[1] : 24, vm ? +vm[2] : 245, vm ? +vm[3] : 177);
         var len = wasm.rg_get_boot_status_len();
         badge.textContent = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, ptr, len));
