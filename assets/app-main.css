@@ -12,8 +12,6 @@ html.gp-flat-design,html.gp-flat-design *{--rg-rim-alpha:0!important;--rg-shadow
 #lyrics-container .lyric-line{position:relative;line-height:1.72!important;margin-block:.65rem;padding-block:.15rem;contain:layout style;overflow-wrap:break-word;will-change:auto}
 #lyrics-container .lyric-line.active{z-index:2;will-change:transform,opacity}
 #lyrics-container.lyrics-dim-deep .lyric-line:not(.active){opacity:.42!important;filter:none!important}
-#main-music-card.lyrics-open #lyrics-canvas-video{opacity:.2!important;filter:blur(6px) brightness(.52)!important}
-#main-music-card.lyrics-open #lyrics-canvas-tint{background:rgba(2,6,23,.86)!important}
 #lyrics-overlay>div:first-of-type{overflow:hidden;padding-top:max(0px,env(safe-area-inset-top,0px))}
 #ui-controls{top:calc(env(safe-area-inset-top,0px) + .5rem)}
 @media (min-width:640px){#ui-controls{top:calc(env(safe-area-inset-top,0px) + 1.25rem)}}
