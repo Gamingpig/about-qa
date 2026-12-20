@@ -36,6 +36,9 @@
     root.classList.toggle('gp-flat-design', !!isFlat);
     var rgStyle = document.getElementById('rust-glass-wasm-style');
     if (rgStyle) rgStyle.disabled = !!isFlat;
+    if (!isFlat && wasm && (!rgStyle || !rgStyle.textContent)) {
+      injectRustCss(wasm);
+    }
     if (isFlat) {
       root.style.setProperty('--rg-rim-alpha', '0');
       root.style.setProperty('--rg-shadow-alpha', '0');
@@ -88,6 +91,7 @@
   var activeEl = null, rafId = 0, lastTime = 0, targetX = 50, targetY = 50;
 
   function injectRustCss(e) {
+    if (!e || isFlatDesignRequired()) return;
     var ptr = e.rg_get_css_ptr();
     var len = e.rg_get_css_len();
     var bytes = new Uint8Array(e.memory.buffer, ptr, len);
@@ -500,7 +504,7 @@
     }
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.181';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.182';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })
@@ -512,7 +516,7 @@
       var badge = document.getElementById('gp-instant-shell-badge');
       if (badge && wasm.rg_build_boot_status && wasm.rg_get_boot_status_len) {
         var isDark = document.documentElement.classList.contains('dark') ? 1 : 0;
-        var vm = /v?(\d+)\.(\d+)\.(\d+)/.exec(String(window.ONBOARDING_VERSION || '24.245.181'));
+        var vm = /v?(\d+)\.(\d+)\.(\d+)/.exec(String(window.ONBOARDING_VERSION || '24.245.182'));
         var ptr = wasm.rg_build_boot_status(isDark, vm ? +vm[1] : 24, vm ? +vm[2] : 245, vm ? +vm[3] : 177);
         var len = wasm.rg_get_boot_status_len();
         badge.textContent = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, ptr, len));
@@ -520,8 +524,12 @@
     } catch (_) {}
     window.syncRustGlassTint = syncOptics;
     requestAnimationFrame(function () {
-      injectRustCss(wasm);
-      syncOptics();
+      if (isFlatDesignRequired()) {
+        applyFlatDesignState(true);
+      } else {
+        injectRustCss(wasm);
+        syncOptics();
+      }
       initSegmentedDroplets();
       initDraggableSwitches();
       initGelPush();
