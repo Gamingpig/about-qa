@@ -68,8 +68,14 @@
   }
 
   try {
-    if (document.body) syncReducedTransparencyWithLiquid();
-    else applyReducedTransparencyState(localStorage.getItem(REDUCED_KEY) === '1');
+    var lgSaved = localStorage.getItem('gp_liquid_glass_enabled');
+    var redSaved = localStorage.getItem(REDUCED_KEY) === '1';
+    if (lgSaved !== 'true') {
+      applyFlatDesignState(true);
+      applyReducedTransparencyState(true);
+    } else {
+      applyReducedTransparencyState(redSaved);
+    }
   } catch (_) {}
   if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', syncReducedTransparencyWithLiquid);
@@ -504,7 +510,7 @@
     }
   }
 
-  var url = 'js/rust-glass-engine.wasm?v=24.245.184';
+  var url = 'js/rust-glass-engine.wasm?v=24.245.185';
   (typeof WebAssembly.instantiateStreaming === 'function'
     ? WebAssembly.instantiateStreaming(fetch(url), {})
     : fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return WebAssembly.instantiate(b, {}); })
@@ -516,25 +522,29 @@
       var badge = document.getElementById('gp-instant-shell-badge');
       if (badge && wasm.rg_build_boot_status && wasm.rg_get_boot_status_len) {
         var isDark = document.documentElement.classList.contains('dark') ? 1 : 0;
-        var vm = /v?(\d+)\.(\d+)\.(\d+)/.exec(String(window.ONBOARDING_VERSION || '24.245.184'));
+        var vm = /v?(\d+)\.(\d+)\.(\d+)/.exec(String(window.ONBOARDING_VERSION || '24.245.185'));
         var ptr = wasm.rg_build_boot_status(isDark, vm ? +vm[1] : 24, vm ? +vm[2] : 245, vm ? +vm[3] : 177);
         var len = wasm.rg_get_boot_status_len();
         badge.textContent = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, ptr, len));
       }
     } catch (_) {}
     window.syncRustGlassTint = syncOptics;
-    requestAnimationFrame(function () {
+    var initGlassUI = function () {
       if (isFlatDesignRequired()) {
         applyFlatDesignState(true);
       } else {
         injectRustCss(wasm);
         syncOptics();
       }
-      initSegmentedDroplets();
-      initDraggableSwitches();
-      initGelPush();
-      initControlCenterStates();
-    });
+      setTimeout(function () {
+        initSegmentedDroplets();
+        initDraggableSwitches();
+        initGelPush();
+        initControlCenterStates();
+      }, 120);
+    };
+    if (document.readyState === 'complete') requestAnimationFrame(initGlassUI);
+    else window.addEventListener('load', function () { requestAnimationFrame(initGlassUI); }, { once: true });
     setInterval(function () { if (!document.hidden) syncOptics(); }, 2500);
 
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
