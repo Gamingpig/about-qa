@@ -34,6 +34,8 @@
   function applyFlatDesignState(isFlat) {
     var root = document.documentElement;
     root.classList.toggle('gp-flat-design', !!isFlat);
+    var rgStyle = document.getElementById('rust-glass-wasm-style');
+    if (rgStyle) rgStyle.disabled = !!isFlat;
     if (isFlat) {
       root.style.setProperty('--rg-rim-alpha', '0');
       root.style.setProperty('--rg-shadow-alpha', '0');
