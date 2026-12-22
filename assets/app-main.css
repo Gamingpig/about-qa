@@ -17,3 +17,4 @@ html.gp-flat-design,html.gp-flat-design *{--rg-rim-alpha:0!important;--rg-shadow
 @media (min-width:640px){#ui-controls{top:calc(env(safe-area-inset-top,0px) + 1.25rem)}}
 body:has(#main-music-card.lyrics-open) #liquid-blobs .blob,body:has(#main-music-card.lyrics-open) #particles-container{animation-play-state:paused!important}
 body.liquid-glass-active #main-music-card.lyrics-open #lyrics-overlay{-webkit-backdrop-filter:blur(12px) saturate(140%)!important;backdrop-filter:blur(12px) saturate(140%)!important}
+#cards-section,#support-section,#socials-section{content-visibility:auto;contain-intrinsic-size:auto 420px}

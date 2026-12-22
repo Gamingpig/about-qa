@@ -7,7 +7,7 @@
 // - Kontrollierte Übernahme: Nutzer-gesteuerte Aktivierung via Update-Center
 // ==============================================================================
 
-const SW_VERSION = "24.245.189";
+const SW_VERSION = "24.245.190";
 const CURRENT_CACHE_VERSION = `gamingpig-cache-v${SW_VERSION}`;
 const CACHE_NAME = CURRENT_CACHE_VERSION;
 const BASELINE_CACHE_KEY = "gamingpig-cache-v24.245.149";
@@ -23,6 +23,7 @@ const PRECACHE_URLS = [
     "./js/app-changelog.js",
     "./js/data/app-bundles.js",
     "./js/data/app-media-db.js",
+    "./js/data/app-lazy-templates.js",
     "./js/rust-glass-web.js",
     "./js/rust-glass-engine.wasm",
     "./js/core/storage.e856be99df567fd2.js",
