@@ -1,11 +1,5 @@
 {
-  "lastFailures": [
-    {
-      "id": "npc",
-      "name": "Spotify / NPC API",
-      "status": 502
-    }
-  ],
-  "lastChecked": 1798451147030,
-  "lastStatus": "degraded"
+  "lastFailures": [],
+  "lastChecked": 1798490030388,
+  "lastStatus": "operational"
 }
