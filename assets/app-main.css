@@ -31,3 +31,11 @@ body.liquid-glass-active #main-music-card.lyrics-open #lyrics-overlay{-webkit-ba
 #standby-overlay[data-custom-text="true"] #standby-track-title{font-size:calc(clamp(19px,5.6vw,28px) * var(--standby-text-scale,1))!important}
 #standby-overlay[data-custom-text="true"] #standby-track-artist{font-size:calc(clamp(14px,4vw,18px) * var(--standby-text-scale,1))!important}
 #standby-device-badge{max-width:100%;flex-wrap:wrap;line-height:1.3;backdrop-filter:blur(8px)}
+
+/* v24.245.196: Standby Pixel Bento-Chips & clean pill */
+#standby-device-badge[data-style="bento"]{background:transparent;border:none;backdrop-filter:none;padding:0;gap:6px;border-radius:0;margin-bottom:12px}
+.sb-bento-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:14px;background:rgba(15,23,42,.72);border:1px solid rgba(255,255,255,.14);font-size:11px;font-weight:700;color:#f8fafc;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.sb-bento-chip.sb-bento-bat{position:relative;overflow:hidden;padding-left:10px}
+.sb-bento-bat-fill{position:absolute;left:0;top:0;bottom:0;background:rgba(34,197,94,.28);pointer-events:none;z-index:0}
+.sb-bento-chip>span{position:relative;z-index:1}
+.sb-bento-sub{font-weight:600;color:rgba(255,255,255,.65);font-size:10px}
