@@ -24,3 +24,10 @@ body.liquid-glass-active #main-music-card.lyrics-open #lyrics-overlay{-webkit-ba
 #standby-device-badge{display:none;align-items:center;gap:6px;margin-bottom:10px;padding:3px 10px;border-radius:9999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:11px;font-weight:700;letter-spacing:.04em;color:rgba(255,255,255,.85);width:fit-content}
 #standby-device-badge.visible{display:inline-flex}
 #standby-overlay.standby-active.playing #standby-nowplaying:not(.standby-idle) #standby-eq span{animation-play-state:running!important}
+
+/* v24.245.193: Standby cover/clock/text sizes & rich tech badge */
+#standby-overlay[data-custom-art="true"] #standby-track-art-wrap{width:calc(clamp(120px,34vw,190px) * var(--standby-art-scale,1))!important;height:calc(clamp(120px,34vw,190px) * var(--standby-art-scale,1))!important}
+#standby-overlay[data-custom-clock="true"] #standby-clock{transform:scale(var(--standby-clock-scale,1));transform-origin:center}
+#standby-overlay[data-custom-text="true"] #standby-track-title{font-size:calc(clamp(19px,5.6vw,28px) * var(--standby-text-scale,1))!important}
+#standby-overlay[data-custom-text="true"] #standby-track-artist{font-size:calc(clamp(14px,4vw,18px) * var(--standby-text-scale,1))!important}
+#standby-device-badge{max-width:100%;flex-wrap:wrap;line-height:1.3;backdrop-filter:blur(8px)}

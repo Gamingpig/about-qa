@@ -1,7 +1,7 @@
 {
-  "version": "24.245.192",
-  "buildTime": "2026-12-31T00:45:00.000Z",
+  "version": "24.245.193",
+  "buildTime": "2026-12-31T00:55:00.000Z",
   "shortNotes": [
-    "⚡ Audit-Tuning: Tier-2-Leak geschlossen, WASM-Style-Recalc gedrosselt, Arcade/Wrapped-DOM lazy & Baseline-Cache geschützt (v24.245.192)"
+    "📱 StandBy-Upgrade: Exaktes Gerätemodell + Tech-Specs, Cover-/Uhr-/Textgrößen & Reset (v24.245.193)"
   ]
 }
